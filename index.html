@@ -8,6 +8,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             background-color: #1e293b;
@@ -1346,17 +1348,390 @@
             50% { opacity: 1; }
             100% { opacity: 0.8; }
         }
+
+        /* ===== Redesign v2: full-bleed dashboard, top bar, segmented control ===== */
+        body:has(#roomsDashboard:not(.hidden)) { background-color: #0d1117; justify-content: flex-start; }
+        #roomsDashboard {
+            max-width: 560px;
+            margin: 0;
+            padding: 14px 16px 24px;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            background: #0d1117;
+            text-align: left;
+        }
+        .rooms-grid { max-width: 560px; }
+        .top-bar-row { margin-bottom: 12px; }
+        .top-bar-row .area-pill-btn { text-align: center; flex: 1; background: transparent; border-color: transparent; font-size: 14px; }
+        .header-avatar-btn {
+            width: 38px; height: 38px; flex-shrink: 0; margin-bottom: 0; padding: 0;
+            border-radius: 50%; overflow: hidden; font-size: 16px;
+            background: #21262d; border: 1px solid #30363d; box-shadow: none;
+        }
+        .header-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .segmented-control {
+            display: flex; gap: 4px; padding: 4px; margin-bottom: 12px;
+            background: #161b22; border: 1px solid #21262d; border-radius: 999px;
+        }
+        .seg-btn {
+            flex: 1; margin-bottom: 0; padding: 9px 8px; font-size: 13px; font-weight: 700;
+            background: transparent; color: #8b949e; border: none; border-radius: 999px; box-shadow: none;
+            transition: all 0.15s ease;
+        }
+        .seg-btn.active { background: #21262d; color: #ffffff; }
+
+        /* ===== Polish v1: typography, icons, full-screen Chats ===== */
+        body, button, input, select, textarea { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { -webkit-font-smoothing: antialiased; letter-spacing: -0.1px; }
+        .ico { display: block; flex-shrink: 0; }
+        .icon-row-btn { display: flex; align-items: center; justify-content: center; color: #e6edf3; background: transparent; border-color: transparent; }
+        .seg-btn, .filter-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .bottom-nav-bar {
+            bottom: 0; left: 0; right: 0; transform: none; width: 100%; max-width: none;
+            border-radius: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+            background: rgba(13, 17, 23, 0.92); border: none; border-top: 1px solid rgba(255,255,255,0.06);
+            box-shadow: none;
+        }
+        .bottom-nav-item { font-size: 10.5px; font-weight: 600; gap: 4px; padding: 6px 4px; border-radius: 12px; color: #7d8590; }
+        .bottom-nav-item .bn-icon { font-size: 0; }
+        .bottom-nav-item.active { background: transparent; color: #ff3366; }
+        .bottom-nav-item.active .ico { stroke-width: 2.4; }
+        body.has-bottom-nav { padding-bottom: 76px; }
+
+        /* Chats list = full page (no window-over-window) */
+        #friendsModal {
+            top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            transform: none !important; width: 100% !important; max-width: none !important;
+            max-height: none !important; height: 100% !important; margin: 0 !important;
+            border-radius: 0 !important; border: none !important; box-shadow: none !important;
+            background: #0d1117 !important; z-index: 85 !important;
+            padding: 12px 16px 96px !important; text-align: left;
+        }
+        #friendsModal > div:first-child { position: sticky; top: -12px; z-index: 2; background: #0d1117; margin: -12px -16px 12px !important; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        /* Conversation = full screen, Instagram-style */
+        #dmModal {
+            top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            transform: none !important; width: 100% !important; max-width: none !important;
+            height: 100% !important; margin: 0 !important; border-radius: 0 !important; border: none !important;
+            box-shadow: none !important; background: #0b0f19 !important; z-index: 101 !important;
+        }
+        #dmModal:not(.hidden) { display: flex; flex-direction: column; }
+        #dmModal #dmMessages { flex: 1; height: auto; min-height: 0; }
+        #dmModal .discord-input-area { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+        .page-back-btn {
+            width: 38px; height: 38px; margin: 0; padding: 0; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: transparent; border: none; box-shadow: none; color: #e6edf3; border-radius: 50%;
+        }
+        .page-back-btn:hover { background: rgba(255,255,255,0.06); }
+        .page-title { margin: 0; font-size: 17px; font-weight: 700; color: #f0f6fc; flex: 1; text-align: center; }
+
+        /* ===== Polish v2: calendar + event cards ===== */
+        .calendar-month-label { font-size: 13px; font-weight: 700; color: #f0f6fc; margin: 4px 2px 8px; }
+        .calendar-day-strip { gap: 4px; padding: 0 0 6px; margin-bottom: 4px; }
+        .calendar-day-chip { flex: 0 0 46px; padding: 8px 0 7px; border-radius: 999px; gap: 3px; border: none; }
+        .calendar-day-chip .cal-dow { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; color: #7d8590; }
+        .calendar-day-chip .cal-daynum { font-size: 16px; font-weight: 700; }
+        .calendar-day-chip .cal-dot { width: 5px; height: 5px; }
+        .calendar-day-chip.no-events .cal-daynum { color: #6e7681; }
+        .calendar-day-chip.no-events::after { content: ""; width: 5px; height: 5px; }
+        .calendar-day-chip.is-today:not(.active) .cal-daynum, .calendar-day-chip.is-today:not(.active) .cal-dow { color: #ff3366; }
+        .calendar-day-chip.active { background: #ff3366; box-shadow: none; }
+
+        .event-list-group-header { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; border-bottom: none; margin: 18px 0 6px; padding-bottom: 0; }
+        .event-list-item {
+            gap: 14px; padding: 12px 0; margin-bottom: 0; background: transparent; border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.06); border-radius: 0; box-shadow: none;
+        }
+        .event-list-item:last-child { border-bottom: none; }
+        .event-list-item:hover { background: rgba(255,255,255,0.02); }
+        .event-list-thumb { width: 96px; height: 96px; border-radius: 16px; position: relative; background-color: #21262d; }
+        .event-thumb-cat {
+            position: absolute; left: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 12px;
+            background: rgba(13,17,23,0.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        }
+        .event-list-content { gap: 5px; }
+        .event-list-time { font-size: 12px; font-weight: 700; color: #ff3366; letter-spacing: 0.2px; display: flex; align-items: center; gap: 6px; }
+        .event-list-time.is-live { color: #3fb950; }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #3fb950; box-shadow: 0 0 0 3px rgba(63,185,80,0.2); }
+        .event-list-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+        .event-list-meta { font-size: 12.5px; color: #8b949e; }
+        .event-list-loc { display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .event-list-loc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .event-list-loc svg, .event-list-badge svg { flex-shrink: 0; }
+        .event-list-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 4px 9px; background: rgba(255,255,255,0.06); color: #c9d1d9; }
+        .event-list-badge.is-full { background: rgba(248,81,73,0.15); color: #f85149; }
+        .rooms-grid { padding: 0 16px; box-sizing: border-box; margin-top: 0; background: #0d1117; }
+        #roomsDashboard { padding-bottom: 0; }
+        .feed-empty { width: 100%; text-align: center; padding: 48px 20px; }
+        .feed-empty-icon { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,51,102,0.1); color: #ff3366; }
+        .feed-empty-title { font-size: 15px; font-weight: 700; color: #f0f6fc; margin-bottom: 4px; }
+        .feed-empty-sub { font-size: 13px; color: #8b949e; }
+
+        /* ===== Polish v3: Messenger-style Chats ===== */
+        #friendsModal label { font-size: 12px; color: #8b949e; font-weight: 600; }
+        .page-back-btn.active { color: #ff3366; background: rgba(255,51,102,0.1); }
+        .chat-search-bar {
+            display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
+            background: #161b22; border: 1px solid #21262d; border-radius: 999px; color: #7d8590;
+        }
+        .chat-search-bar input {
+            flex: 1; height: 100%; margin: 0; padding: 0; border: none !important; background: transparent !important;
+            box-shadow: none !important; color: #e6edf3; font-size: 14px; outline: none;
+        }
+        .add-friend-card { margin: 0 0 12px; padding: 12px; background: #161b22; border: 1px solid #21262d; border-radius: 16px; }
+        .add-friend-card input { margin-bottom: 0; }
+        .chat-section-label { font-size: 12px; font-weight: 700; color: #7d8590; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 6px; text-align: left; }
+        #pendingRequestsList .friend-row { background: #161b22; border-color: #21262d; padding: 10px 12px; }
+        .chat-row {
+            display: flex; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px;
+            border-radius: 14px; cursor: pointer; transition: background 0.12s ease;
+        }
+        .chat-row:hover, .chat-row:active { background: rgba(255,255,255,0.04); }
+        .chat-row .friend-avatar { width: 52px; height: 52px; font-size: 17px; }
+        .chat-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .chat-row-top, .chat-row-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .chat-row-name { font-size: 15px; font-weight: 600; color: #f0f6fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chat-row-time { font-size: 12px; color: #7d8590; flex-shrink: 0; }
+        .chat-row-preview { font-size: 13.5px; color: #7d8590; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chat-row.is-unread .chat-row-name, .chat-row.is-unread .chat-row-preview { color: #ffffff; font-weight: 700; }
+        .chat-row.is-unread .chat-row-time { color: #ff3366; font-weight: 600; }
+        .chat-unread-badge {
+            min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0;
+            background: #ff3366; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== Polish v4: event (room) page ===== */
+        body:has(#roomCard:not(.hidden)) { background-color: #0d1117; justify-content: flex-start; }
+        #roomCard {
+            max-width: 560px; margin: 0; padding: 0 16px 28px; border: none; border-radius: 0;
+            box-shadow: none; background: #0d1117; text-align: left;
+        }
+        .room-hero { position: relative; margin: 0 -16px 16px; height: 220px; }
+        .room-hero-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+        .room-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,17,23,0.35) 0%, rgba(13,17,23,0) 35%, rgba(13,17,23,0) 60%, #0d1117 100%); pointer-events: none; }
+        .hero-icon-btn {
+            position: absolute; top: 12px; left: 12px; z-index: 2; width: 40px; height: 40px; margin: 0; padding: 0;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+            background: rgba(13,17,23,0.55); border: 1px solid rgba(255,255,255,0.12); box-shadow: none;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .room-hero-tag {
+            position: absolute; top: 14px; right: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff;
+            background: rgba(13,17,23,0.55); border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .room-title { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; margin: 0 0 10px; text-align: left; color: #f0f6fc; }
+        .room-code-badge { display: flex; flex-wrap: wrap; gap: 8px; background: none; border: none; padding: 0; margin: 0 0 14px; font-family: inherit; font-size: 12.5px; color: #c9d1d9; text-align: left; }
+        .meta-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: #161b22; border: 1px solid #21262d; font-weight: 600; }
+        .meta-chip b { color: #ff3366; letter-spacing: 0.6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .members-box { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 12px 14px; margin: 0 0 10px; font-size: 14px; color: #e6edf3; }
+        .members-box-left { display: flex; align-items: center; gap: 10px; }
+        .members-box-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,51,102,0.12); color: #ff3366; }
+        .members-box span { color: #e6edf3; font-weight: 500; }
+        .members-box b { color: #f0f6fc; font-weight: 700; }
+        .members-box .members-box-icon { color: #ff3366; }
+        .members-box span.members-box-link { font-size: 13px; font-weight: 600; color: #ff3366; }
+        .room-code-badge .meta-chip:empty { display: none; }
+        #inviteFriendsBtn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; padding: 11px; font-size: 13.5px; font-weight: 600; border-radius: 14px; }
+        #inviteFriendsBtn.hidden { display: none; }
+
+        .discord-chat { background: #161b22; border: 1px solid #21262d; border-radius: 18px; box-shadow: none; margin-top: 14px; }
+        .discord-header { background: transparent; padding: 12px 14px; font-size: 14px; border-bottom: 1px solid #21262d; }
+        .notif-toggle-btn { background: transparent; border-color: transparent; }
+        .discord-messages { background: #0d1117; }
+        .discord-input-area { background: #161b22; border-top: 1px solid #21262d; padding: 8px 10px; }
+        .discord-input-area input { background: #0d1117; border-radius: 999px; padding: 10px 16px; font-size: 14px; border-color: #21262d; }
+        .emoji-trigger-btn { background: transparent; border-color: transparent; border-radius: 50%; }
+        .discord-input-area button.send-btn {
+            width: 40px; height: 40px; padding: 0; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; background: #ff3366; box-shadow: none;
+        }
+        .discord-text { box-shadow: none; }
+        .discord-msg-row.self .discord-text { background: #ff3366; }
+
+        .rsvp-btn { padding: 11px 6px; font-size: 13.5px; font-weight: 700; border-radius: 14px; background: #161b22; color: #c9d1d9; border: 1px solid #21262d; box-shadow: none; }
+        .rsvp-btn:hover:not(:disabled) { transform: none; background: #1c2129; }
+        .rsvp-btn.active-rsvp { box-shadow: none; color: #fff; border-color: transparent; }
+        .rsvp-btn[data-status="in"].active-rsvp { background: #2ea043; }
+        .rsvp-btn[data-status="maybe"].active-rsvp { background: #bb8009; }
+        .rsvp-btn[data-status="out"].active-rsvp { background: #da3633; }
+        #roomCard label { font-size: 12px; color: #8b949e; font-weight: 600; }
+        #locationSection iframe { border-radius: 16px !important; }
+        .leave-link { display: block; width: 100%; margin: 22px 0 0; padding: 12px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; background: rgba(248,81,73,0.08); border: 1px solid rgba(248,81,73,0.2); }
+
+        /* ===== Polish v5: global tokens, landing, create page, FAB ===== */
+        button { background: #ff3366; box-shadow: none; border-radius: 14px; font-weight: 700; transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease; }
+        button:active:not(:disabled) { transform: scale(0.98); }
+        .secondary-btn { background: #161b22; border: 1px solid #30363d; color: #e6edf3; }
+        input, select, textarea { background-color: #0d1117; border-color: #30363d; border-radius: 12px; font-size: 15px; }
+        input::placeholder { color: #6e7681; }
+        .filter-chip { background: #161b22; border-color: #262c36; color: #c9d1d9; }
+        .filter-chip.active { background: #ff3366; border-color: transparent; color: #fff; box-shadow: none; }
+        .vis-toggle-btn.active { background: #ff3366 !important; border-color: transparent !important; color: #fff !important; box-shadow: none !important; }
+        .card { background: #161b22; border: 1px solid #21262d; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+        #modalBackdrop { background: rgba(1,4,9,0.7) !important; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        .footer-link a { color: #ff3366; }
+
+        /* Landing */
+        body:has(#landingCard:not(.hidden)) { background: radial-gradient(120% 60% at 50% 0%, rgba(255,51,102,0.18), rgba(13,17,23,0) 60%), #0d1117; }
+        #landingCard { background: transparent; border: none; box-shadow: none; max-width: 400px; padding: 28px 22px; }
+        .brand-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 26px; }
+        .brand-mark { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #ff3366, #c2185b); box-shadow: 0 12px 32px rgba(255,51,102,0.35); margin-bottom: 14px; }
+        .brand-mark svg { width: 32px; height: 32px; }
+        .brand-name { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; color: #fff; }
+        .brand-tagline { font-size: 14px; color: #8b949e; margin-top: 4px; }
+        #authTitle { font-size: 18px; font-weight: 700; text-align: left; margin-bottom: 16px; }
+        #authBtn { padding: 14px; font-size: 15px; margin-top: 2px; }
+        .divider { border-top-color: #21262d; margin: 22px 0; }
+        .divider span { background: #0d1117; color: #6e7681; font-size: 11px; letter-spacing: 0.8px; }
+
+        /* Create event = full page */
+        #createEventModal {
+            top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            transform: none !important; width: 100% !important; max-width: none !important;
+            max-height: none !important; height: 100% !important; margin: 0 !important;
+            border-radius: 0 !important; border: none !important; box-shadow: none !important;
+            background: #0d1117 !important; z-index: 100 !important; padding: 0 16px 24px !important; text-align: left;
+        }
+        #createEventModal .dashboard-header-glass { margin: 0 -16px 16px; border-radius: 0; padding: 10px 16px; background: rgba(13,17,23,0.85); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        #createRoomPanel { max-width: 560px; margin: 0 auto; }
+        #createRoomPanel label { font-size: 13px; color: #c9d1d9; font-weight: 600; margin-top: 4px; }
+        .cover-upload-tile {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            height: 120px; margin-bottom: 14px; background: #161b22; color: #8b949e; font-weight: 600; font-size: 13px;
+            border: 1.5px dashed #30363d; border-radius: 16px;
+        }
+        .cover-upload-tile:hover { border-color: #ff3366; color: #ff3366; opacity: 1; }
+        #eventCoverPreview { height: 160px !important; border-radius: 16px !important; margin-top: -4px !important; }
+        #createRoomBtn { position: sticky; bottom: 12px; padding: 15px; font-size: 15px; margin-top: 10px; box-shadow: 0 10px 30px rgba(255,51,102,0.35); }
+
+
+        .room-section-label { font-size: 13px; font-weight: 700; color: #8b949e; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 10px; text-align: left; }
+        #inOutView > div:first-of-type { margin-bottom: 12px !important; }
+        #roomCard .discord-chat { margin: 14px 0 16px; }
+
+        /* ===== Polish v6: RSVP summary, create button fade ===== */
+        #roomCard .room-section-label { margin-top: 18px; }
+        #rsvpSummary { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 12px 14px 4px; }
+        .rsvp-group-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #e6edf3; margin-bottom: 8px; }
+        .rsvp-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .rsvp-count { margin-left: auto; font-size: 12px; font-weight: 600; color: #8b949e; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 999px; }
+        .rsvp-empty { color: #6e7681; font-size: 12.5px; }
+        #createRoomBtn { box-shadow: 0 -18px 24px 6px #0d1117, 0 10px 30px rgba(255,51,102,0.35); }
+
+        /* ===== Centre "+" in bottom nav ===== */
+        .bottom-nav-bar { justify-content: center; }
+        .bottom-nav-item { flex: 1 1 0; max-width: 110px; }
+        .bottom-nav-create {
+            flex: 0 0 auto; width: 52px; height: 40px; margin: 0 6px; padding: 0; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            background: #ff3366; color: #fff; box-shadow: 0 6px 18px rgba(255,51,102,0.35);
+        }
+
+        /* ===== Profile = full page ===== */
+        .profile-page {
+            position: fixed !important; inset: 0 !important; transform: none !important; width: auto !important;
+            background: #0d1117 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;
+            padding: 0 0 96px !important; z-index: 85 !important; overflow-y: auto; text-align: left;
+        }
+        .profile-page-header { position: sticky; top: 0; z-index: 2; padding: 14px 16px; background: rgba(13,17,23,0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .profile-page-inner { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+        .profile-hero { display: flex; flex-direction: column; align-items: center; padding: 26px 0 18px; }
+        .profile-avatar-wrap { position: relative; margin-bottom: 14px; }
+        .profile-avatar-lg { width: 96px !important; height: 96px !important; border-radius: 50% !important; padding: 0 !important; margin: 0 !important; overflow: hidden; border: 3px solid #161b22 !important; box-shadow: 0 0 0 2px #ff3366 !important; background: #21262d; font-size: 32px; }
+        .profile-avatar-lg span { font-size: 34px !important; }
+        .profile-avatar-edit { position: absolute; right: -2px; bottom: 2px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #ff3366; color: #fff; border: 3px solid #0d1117; pointer-events: none; }
+        .profile-name { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: #f0f6fc; }
+        .profile-email { font-size: 14px; color: #8b949e; margin-top: 3px; }
+        .profile-stats { display: flex; background: #161b22; border: 1px solid #21262d; border-radius: 18px; margin-bottom: 22px; }
+        .profile-stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 4px; }
+        .profile-stat + .profile-stat { border-left: 1px solid #21262d; }
+        .profile-stat b { font-size: 20px; font-weight: 800; color: #f0f6fc; }
+        .profile-stat span { font-size: 12px; color: #8b949e; font-weight: 600; }
+        .profile-group-label { font-size: 12px; font-weight: 700; color: #7d8590; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 4px 8px; }
+        .profile-group { background: #161b22; border: 1px solid #21262d; border-radius: 18px; overflow: hidden; margin-bottom: 22px; }
+        .profile-item {
+            display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 14px 14px; border-radius: 0;
+            background: transparent; color: #e6edf3; font-size: 15px; font-weight: 600; text-align: left; box-shadow: none;
+        }
+        .profile-item + .profile-item { border-top: 1px solid #21262d; }
+        .profile-item:hover { background: rgba(255,255,255,0.03); opacity: 1; }
+        .profile-item:active:not(:disabled) { transform: none; background: rgba(255,255,255,0.05); }
+        .profile-item-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,51,102,0.12); color: #ff3366; flex-shrink: 0; }
+        .profile-item-text { flex: 1; }
+        .profile-item-chev { color: #6e7681; display: flex; }
+        .profile-danger { background: transparent; color: #f85149; border: 1px solid rgba(248,81,73,0.25); font-size: 14px; font-weight: 600; padding: 13px; border-radius: 14px; }
+        .profile-danger:hover { background: rgba(248,81,73,0.08); opacity: 1; }
+        .profile-version { text-align: center; font-size: 12px; color: #484f58; margin: 18px 0 4px; }
+
+        /* ===== Desktop: Chats + conversation in the same centred column as the rest ===== */
+        #friendsModal > * { max-width: 560px; margin-left: auto !important; margin-right: auto !important; }
+        #friendsModal > div:first-child { margin: -12px auto 12px !important; padding: 12px 0 !important; }
+        #dmModal > * { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+        @media (min-width: 600px) {
+            #dmModal > * { border-left: 1px solid #21262d; border-right: 1px solid #21262d; }
+        }
+
+        /* ===== Decision methods: options, wheel, poll, result ===== */
+        #optionList { list-style: none; padding: 0; margin: 0 0 6px; max-height: none; background: #161b22; border: 1px solid #21262d; border-radius: 16px; overflow: hidden; }
+        #optionList:empty { display: none; }
+        .option-row { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 12px; font-size: 14.5px; font-weight: 600; color: #e6edf3; }
+        .option-row + .option-row { border-top: 1px solid #21262d; }
+        .option-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .option-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .delete-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; color: #6e7681; flex-shrink: 0; }
+        .delete-btn:hover { background: rgba(248,81,73,0.12); color: #f85149; }
+        #adminControls label { font-size: 13px; color: #c9d1d9; margin-top: 16px; }
+
+        #spinView { padding: 6px 0 4px; }
+        .wheel-container { width: 260px; height: 260px; margin: 14px auto 18px; }
+        .wheel-container::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, rgba(255,51,102,0.18), rgba(255,51,102,0) 70%); z-index: 0; }
+        #wheelCanvas { position: relative; z-index: 1; width: 260px !important; height: 260px !important; border: none; box-shadow: 0 18px 44px rgba(0,0,0,0.55); }
+        .wheel-pointer { top: -14px; border-left-width: 12px; border-right-width: 12px; border-top: 24px solid #ffffff; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
+        .wheel-center-knob { width: 34px; height: 34px; background: #0d1117; border: 4px solid #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.6); z-index: 6; }
+        #spinBtn { padding: 15px; font-size: 15px; border-radius: 16px; }
+        #spinBtn:disabled { background: #21262d; color: #6e7681; opacity: 1; }
+
+        #pollView { margin: 6px 0 !important; }
+        .poll-hint { font-size: 12.5px; color: #8b949e; margin: 0 2px 10px; }
+        .poll-option-card { background: #161b22; border: 1.5px solid #21262d; border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; transition: border-color 0.15s ease, transform 0.1s ease; }
+        .poll-option-card:hover { border-color: #3d444d; }
+        .poll-option-card:active { transform: scale(0.99); }
+        .poll-option-card.winner { background: #161b22; border-color: #21262d; }
+        .poll-option-card.mine { border-color: #ff3366; }
+        .poll-progress-bar { background: rgba(255,51,102,0.14); border-radius: 0; transition: width 0.4s ease; }
+        .poll-option-card.mine .poll-progress-bar { background: rgba(255,51,102,0.22); }
+        .poll-content { gap: 10px; font-size: 14.5px; }
+        .poll-check { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid #3d444d; color: #fff; }
+        .poll-option-card.mine .poll-check { background: #ff3366; border-color: #ff3366; }
+        .poll-name { flex: 1; min-width: 0; font-weight: 600; color: #f0f6fc; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+        .poll-lead { font-size: 10.5px; font-weight: 700; color: #3fb950; background: rgba(63,185,80,0.12); padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
+        .poll-pct { display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; color: #f0f6fc; font-size: 15px; line-height: 1.1; }
+        .poll-pct small { font-size: 11px; font-weight: 500; color: #8b949e; margin-top: 2px; }
+
+        #resultSection { padding-top: 6px; }
+        .result-card { text-align: center; padding: 26px 18px 22px; margin-bottom: 14px; border-radius: 20px; background: radial-gradient(120% 90% at 50% 0%, rgba(255,51,102,0.22), rgba(22,27,34,1) 65%); border: 1px solid rgba(255,51,102,0.3); }
+        .result-icon { width: 60px; height: 60px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #ff3366; color: #fff; box-shadow: 0 10px 28px rgba(255,51,102,0.45); }
+        .result-label { font-size: 12px; font-weight: 700; color: #ff8fab; text-transform: uppercase; letter-spacing: 0.8px; }
+        .result-winner { font-size: 26px; font-weight: 800; letter-spacing: -0.4px; color: #fff; margin-top: 6px; word-break: break-word; }
+
+        .rsvp-chip { padding: 4px 12px 4px 4px; font-size: 13px; font-weight: 500; background: #0d1117; border-color: #21262d; }
+        .rsvp-chip-avatar { width: 24px; height: 24px; font-size: 10px; }
+        #adminMethodContainer label { font-size: 13px; color: #c9d1d9; }
     </style>
 </head>
 <body>
 
     <!-- 1. Landing Screen / Auth -->
     <div class="card" id="landingCard">
-        <div class="app-logo-container">
-            <div class="app-logo-badge">
-                <div class="logo-icon-box">⚡</div>
-                <div class="logo-title-text">QaPoBojm</div>
-            </div>
+        <div class="brand-block">
+            <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg></div>
+            <div class="brand-name">QaPoBojm</div>
+            <div class="brand-tagline">Plan anything with your people.</div>
         </div>
         <h2 id="authTitle">Sign in to Dashboard</h2>
         
@@ -1399,20 +1774,14 @@
 
     <!-- 2. Dashboard -->
     <div class="card hidden" id="roomsDashboard">
-        <div class="dashboard-header-glass" style="justify-content: flex-start;">
-            <div class="app-logo-badge" style="padding: 5px 12px; background: transparent; border: none; box-shadow: none;">
-                <div class="logo-icon-box" style="width: 22px; height: 22px; font-size: 12px;">⚡</div>
-                <span class="logo-wordmark">QaPoBojm</span>
-            </div>
-        </div>
-
         <!-- All areas + njoftime + Public/Friends (të njëjtën madhësi si njoftimet) -->
-        <div class="area-filter-row" style="position: relative;">
-            <button type="button" id="areaPillBtn" class="area-pill-btn">📍 All areas ▾</button>
+        <div class="area-filter-row top-bar-row" style="position: relative;">
+            <button type="button" id="headerAvatarBtn" class="header-avatar-btn" title="Profile">👤</button>
+            <button type="button" id="areaPillBtn" class="area-pill-btn">All areas ▾</button>
 
             <div style="position: relative;">
                 <button type="button" id="notifBellBtn" title="Notifications" class="icon-row-btn">
-                    🔔
+                    <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
                     <span id="notifBadge" class="hidden" style="position: absolute; top: -3px; right: -3px; background: #ff3366; color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 3px; border: 2px solid #161b22;">0</span>
                 </button>
                 <div id="notifDropdown" class="hidden" style="position: absolute; top: 44px; right: -70px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 8px; width: 260px; max-height: 340px; overflow-y: auto; box-shadow: 0 14px 34px rgba(0,0,0,0.55); z-index: 80; text-align: left;">
@@ -1420,9 +1789,6 @@
                     <div id="notifList"></div>
                 </div>
             </div>
-
-            <button type="button" id="scopePublicBtn" class="scope-icon-btn active" title="Public Events">🌍</button>
-            <button type="button" id="scopeFriendsBtn" class="scope-icon-btn" title="Friends Events">👥</button>
 
             <!-- Popover i "All areas": qyteti + Near Me -->
             <div id="areaPopover" class="hidden" style="position: absolute; top: 46px; left: 0; width: 230px; background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 10px; box-shadow: 0 14px 34px rgba(0,0,0,0.55); z-index: 85; text-align: left;">
@@ -1433,6 +1799,11 @@
                 </div>
                 <button type="button" id="areaClearBtn" class="secondary-btn" style="margin: 0; padding: 7px; font-size: 11px;">All areas (clear)</button>
             </div>
+        </div>
+
+        <div class="segmented-control">
+            <button type="button" id="scopePublicBtn" class="seg-btn active" title="Public Events"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Public</button>
+            <button type="button" id="scopeFriendsBtn" class="seg-btn" title="Friends Events"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>Friends</button>
         </div>
 
         <!-- Kategoria + My Events (folded) + People + Join -->
@@ -1447,9 +1818,8 @@
                     <button type="button" class="dropdown-option-btn" data-category="Tjetër">🎉 Other</button>
                 </div>
             </div>
-            <button type="button" id="scopeMineBtn" class="filter-chip">🗂️ My Events</button>
-            <button type="button" id="peopleToggleBtn" class="filter-chip">🗺️ People</button>
-            <button type="button" id="joinToggleBtn" class="filter-chip">🔑 Join</button>
+            <button type="button" id="peopleToggleBtn" class="filter-chip"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>People</button>
+            <button type="button" id="joinToggleBtn" class="filter-chip"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Join</button>
         </div>
 
         <div id="joinCodeRow" style="display: none; gap: 6px; margin-bottom: 12px;">
@@ -1465,6 +1835,7 @@
         </div>
 
         <div id="calendarDayStripWrap" class="hidden">
+            <div id="calendarMonthLabel" class="calendar-month-label"></div>
             <div id="calendarDayStrip" class="calendar-day-strip"></div>
         </div>
 
@@ -1503,42 +1874,67 @@
     <div class="rooms-grid hidden" id="discoverGrid"></div>
     <div class="rooms-grid hidden" id="roomsGrid"></div>
 
-    <div id="profileMenuDropdown" class="hidden" style="position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 12px; width: 210px; box-shadow: 0 14px 34px rgba(0,0,0,0.6); z-index: 95; text-align: left;">
-        <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px 10px;">
-            <button type="button" id="profileAvatarBtn" title="Change photo" style="width: 40px; height: 40px; border-radius: 50%; padding: 0; margin: 0; box-shadow: none; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15);"></button>
-            <div style="min-width: 0;">
-                <div style="font-size: 10px; color: #8b949e;">Signed in as</div>
-                <b id="profileMenuName" style="color: #f0f6fc; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;">User</b>
+    <div id="profileMenuDropdown" class="hidden profile-page">
+        <div class="profile-page-header"><h3 class="page-title">Profile</h3></div>
+        <div class="profile-page-inner">
+            <div class="profile-hero">
+                <div class="profile-avatar-wrap">
+                    <button type="button" id="profileAvatarBtn" class="profile-avatar-lg" title="Change photo"></button>
+                    <span class="profile-avatar-edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg></span>
+                </div>
+                <b id="profileMenuName" class="profile-name">User</b>
+                <div id="profileEmail" class="profile-email"></div>
             </div>
+            <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+
+            <div class="profile-stats">
+                <div class="profile-stat"><b id="statCreated">–</b><span>Created</span></div>
+                <div class="profile-stat"><b id="statJoined">–</b><span>Joined</span></div>
+                <div class="profile-stat"><b id="statFriends">–</b><span>Friends</span></div>
+            </div>
+
+            <div class="profile-group-label">Account</div>
+            <div class="profile-group">
+                <button type="button" class="profile-item" id="profileMyEventsLink"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg></span><span class="profile-item-text">My events</span><span class="profile-item-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button type="button" class="profile-item" id="profileFriendsLink"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg></span><span class="profile-item-text">Friends &amp; chats</span><span class="profile-item-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button type="button" class="profile-item" id="openChangePasswordBtn"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span><span class="profile-item-text">Change password</span><span class="profile-item-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+
+            <div class="profile-group-label">More</div>
+            <div class="profile-group">
+                <button type="button" class="profile-item" id="profileShareBtn"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="profile-item-text">Invite friends to QaPoBojm</span><span class="profile-item-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button type="button" class="profile-item" id="backToLanding"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></span><span class="profile-item-text">Log out</span></button>
+            </div>
+
+            <button type="button" id="openDeactivateBtn" class="profile-danger">Deactivate account</button>
+            <div class="profile-version">QaPoBojm · version 2.0</div>
         </div>
-        <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
-        <button class="secondary-btn" id="openChangePasswordBtn" style="margin: 0 0 6px; font-size: 12px; padding: 8px;">🔒 Change Password</button>
-        <button class="secondary-btn" id="backToLanding" style="margin: 0 0 6px; font-size: 12px; padding: 8px;">🚪 Log out</button>
-        <button class="secondary-btn" id="openDeactivateBtn" style="margin: 0; font-size: 12px; padding: 8px; color: #f85149; border-color: rgba(248,81,73,0.3);">⚠️ Deactivate Account</button>
     </div>
 
     <!-- Fixed bottom navigation -->
     <nav id="bottomNavBar" class="bottom-nav-bar hidden">
-        <button type="button" id="bnHome" class="bottom-nav-item active"><span class="bn-icon">🏠</span>Home</button>
-        <button type="button" id="bnDiscover" class="bottom-nav-item"><span class="bn-icon">🧭</span>Discover</button>
+        <button type="button" id="bnHome" class="bottom-nav-item active"><span class="bn-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span>Home</button>
+        <button type="button" id="bnMyEvents" class="bottom-nav-item"><span class="bn-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg></span>My Events</button>
+        <button type="button" id="bnCreate" class="bottom-nav-create" title="Create event"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" id="bnChats" class="bottom-nav-item" style="position: relative;">
-            <span class="bn-icon">💬</span>Chats
+            <span class="bn-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg></span>Chats
             <span id="dmUnreadDot" class="hidden" style="position: absolute; top: 4px; right: 22%; width: 10px; height: 10px; background: #ff3366; border-radius: 50%; border: 2px solid #161b22;"></span>
         </button>
-        <button type="button" id="bnProfile" class="bottom-nav-item"><span class="bn-icon">👤</span>Profile</button>
+        <button type="button" id="bnProfile" class="bottom-nav-item"><span class="bn-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Profile</button>
     </nav>
 
     <!-- Create Event Modal -->
     <div id="modalBackdrop" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;"></div>
     <div class="card hidden" id="createEventModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; width: 88%; max-width: 380px; max-height: 86vh; overflow-y: auto;">
         <div class="dashboard-header-glass" style="justify-content: space-between;">
-            <h3 style="margin: 0; font-size: 16px;">Create Event</h3>
-            <button type="button" id="closeCreateModalBtn" style="width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e6edf3; font-size: 14px; margin-bottom: 0; box-shadow: none; padding: 0;">✕</button>
+            <button type="button" id="closeCreateModalBtn" class="page-back-btn" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            <h3 class="page-title">New event</h3>
+            <span style="width: 38px;"></span>
         </div>
 
         <div id="createRoomPanel">
             <label for="eventCoverInput">Event Cover Photo <span style="color:#8b949e; font-weight: 400;">- optional</span></label>
-            <button type="button" id="eventCoverTriggerBtn" class="secondary-btn" style="margin-bottom: 10px;">📷 Choose Cover Photo</button>
+            <button type="button" id="eventCoverTriggerBtn" class="cover-upload-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Add a cover photo</span></button>
             <input type="file" id="eventCoverInput" accept="image/*" class="hidden">
             <div id="eventCoverPreview" class="hidden" style="margin: -6px 0 14px; border-radius: 12px; overflow: hidden; height: 100px;"></div>
 
@@ -1568,7 +1964,7 @@
                 <div id="nearbySuggestionsList" style="display:flex; flex-direction:column; gap:6px; max-height: 220px; overflow-y:auto;"></div>
             </div>
 
-            <label for="newRoomName">Room / Event Name</label>
+            <label for="newRoomName">Event name</label>
             <input type="text" id="newRoomName" placeholder="e.g. Office Lunch, Friday Pizza...">
 
             <label>Decision Method</label>
@@ -1583,7 +1979,7 @@
                 <option value="poll">📊 Vote Poll</option>
             </select>
 
-            <label for="eventTime">Event Schedule (Time)</label>
+            <label for="eventTime">Date &amp; time</label>
             <input type="datetime-local" id="eventTime">
 
             <label for="eventCapacity">Max Capacity <span style="color:#8b949e; font-weight: 400;">- optional, leave empty for unlimited</span></label>
@@ -1615,23 +2011,24 @@
                 <input type="text" id="newRoomCity" placeholder="e.g. Prishtina">
             </div>
 
-            <button id="createRoomBtn">Create Room</button>
+            <button id="createRoomBtn">Create event</button>
         </div>
     </div>
 
     <!-- Friends Modal -->
     <div class="card hidden" id="friendsModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; width: 88%; max-width: 380px; max-height: 86vh; overflow-y: auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h3 style="margin: 0; font-size: 16px;">Friends</h3>
-            <button type="button" id="closeFriendsModalBtn" style="width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e6edf3; font-size: 14px; margin-bottom: 0; box-shadow: none; padding: 0;">✕</button>
+            <button type="button" id="closeFriendsModalBtn" class="page-back-btn" title="Back"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <h3 class="page-title">Chats</h3>
+            <button type="button" id="toggleAddFriendBtn" class="page-back-btn" title="Add friend"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.3-3.8 4-5.8 7-5.8s5.7 2 7 5.8"/><path d="M19 8v6M16 11h6"/></svg></button>
         </div>
 
-        <div class="dash-tabs" style="margin-bottom: 12px;">
+        <div class="dash-tabs hidden" style="margin-bottom: 12px;">
             <button type="button" id="friendsTabAdd" class="dash-tab active">➕ Add Friend</button>
             <button type="button" id="friendsTabSearch" class="dash-tab">🔍 Search Friends</button>
         </div>
 
-        <div id="addFriendPanel">
+        <div id="addFriendPanel" class="add-friend-card">
             <label for="friendSearchInput">Add a friend by email</label>
             <div style="display: flex; gap: 6px;">
                 <input type="text" id="friendSearchInput" placeholder="friend@email.com" style="margin-bottom: 0;">
@@ -1641,17 +2038,19 @@
         </div>
 
         <div id="searchFriendsPanel" class="hidden">
-            <label for="searchOwnFriendsInput">Search your friends by name</label>
-            <input type="text" id="searchOwnFriendsInput" placeholder="Type a name..." style="margin-bottom: 0;">
+            <div class="chat-search-bar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="text" id="searchOwnFriendsInput" placeholder="Search" autocomplete="off">
+            </div>
         </div>
 
-        <div style="margin-top: 18px;">
-            <h4 style="font-size: 12px; color: #8b949e; text-align: left; margin-bottom: 8px;">Pending Requests</h4>
+        <div id="pendingSection" class="hidden" style="margin-top: 14px;">
+            <h4 class="chat-section-label">Friend requests</h4>
             <div id="pendingRequestsList"><p style="font-size: 12px; color: #8b949e; margin: 0;">No pending requests.</p></div>
         </div>
 
-        <div style="margin-top: 18px;">
-            <h4 style="font-size: 12px; color: #8b949e; text-align: left; margin-bottom: 8px;">My Friends</h4>
+        <div style="margin-top: 14px;">
+            <h4 class="chat-section-label">Messages</h4>
             <div id="friendsList"><p style="font-size: 12px; color: #8b949e; margin: 0;">No friends yet — search above to add some!</p></div>
         </div>
     </div>
@@ -1668,21 +2067,21 @@
     <!-- Direct Message Modal (Instagram-style) -->
     <div class="card hidden" id="dmModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 101; width: 90%; max-width: 380px; padding: 0; overflow: hidden;">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #30363d;">
-            <div style="display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer;" id="dmHeaderInfo">
+            <button type="button" id="closeDmModalBtn" class="page-back-btn" title="Back"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer;" id="dmHeaderInfo">
                 <span class="friend-avatar" id="dmFriendAvatar" style="width: 32px; height: 32px; font-size: 12px;"></span>
                 <div style="min-width: 0; text-align: left;">
                     <div id="dmFriendName" style="font-size: 13.5px; font-weight: 700; color: #f0f6fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
                     <div id="dmFriendEmail" class="hidden" style="font-size: 10.5px; color: #8b949e;"></div>
                 </div>
             </div>
-            <button type="button" id="closeDmModalBtn" style="width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e6edf3; font-size: 14px; margin-bottom: 0; box-shadow: none; padding: 0; flex-shrink: 0;">✕</button>
         </div>
 
-        <div class="discord-messages" id="dmMessages" style="height: clamp(220px, 42vh, 340px); background: #0b0f19;"></div>
+        <div class="discord-messages" id="dmMessages" style="background: #0b0f19;"></div>
 
         <div class="discord-input-area">
             <input type="text" id="dmInput" placeholder="Message...">
-            <button class="send-btn" id="dmSendBtn">Send</button>
+            <button class="send-btn" id="dmSendBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
     </div>
 
@@ -1761,29 +2160,23 @@
 
     <!-- 3. Active Room Card -->
     <div class="card hidden" id="roomCard">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-            <button id="backToPortalBtn" title="Back" style="width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e6edf3; font-size: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0; box-shadow: none; padding: 0; flex-shrink: 0;">←</button>
-            <div class="app-logo-container" style="margin-bottom: 0;">
-                <div class="app-logo-badge" style="padding: 5px 14px;">
-                    <div class="logo-icon-box" id="roomCategoryIcon" style="width: 22px; height: 22px; font-size: 12px;">⚡</div>
-                    <div class="logo-title-text" id="roomCategoryTag" style="font-size: 13px;">QaPoBojm</div>
-                </div>
-            </div>
-            <div style="width: 32px; flex-shrink: 0;"></div>
+        <div class="room-hero">
+            <div id="roomCoverBanner" class="room-hero-img"></div>
+            <button id="backToPortalBtn" class="hero-icon-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="room-hero-tag"><span id="roomCategoryIcon">⚡</span><span id="roomCategoryTag">QaPoBojm</span></div>
         </div>
-        <div id="roomCoverBanner" class="hidden" style="height: 130px; border-radius: 16px; overflow: hidden; margin-bottom: 10px; background-size: cover; background-position: center;"></div>
-        <h2 id="roomTitle" style="margin-bottom: 6px; font-size: 19px;">Room Name</h2>
+        <h2 id="roomTitle" class="room-title">Room Name</h2>
 
-        <div class="room-code-badge" style="font-size: 11px; padding: 6px 10px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
-            <span>Code: <span id="displayRoomCode">----</span></span>
-            <span id="countdownInline" class="hidden" style="font-weight: 700;"></span>
+        <div class="room-code-badge">
+            <span class="meta-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Code <b id="displayRoomCode">----</b></span>
+            <span id="countdownInline" class="meta-chip hidden"></span>
         </div>
 
-        <div class="members-box" id="openMembersModal" style="margin-top: 8px;">
-            Connected Members: <span id="memberCount">1</span> 
-            <span style="font-size: 11px; color: #ff3366;">(View All)</span>
+        <div class="members-box" id="openMembersModal">
+            <span class="members-box-left"><span class="members-box-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg></span><span><b id="memberCount">1</b> members</span></span>
+            <span class="members-box-link">View all ›</span>
         </div>
-        <button type="button" class="secondary-btn hidden" id="inviteFriendsBtn" style="margin-top: 8px; font-size: 12px; padding: 8px;">👥 Invite Friends</button>
+        <button type="button" class="secondary-btn hidden" id="inviteFriendsBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.3-3.8 4-5.8 7-5.8s5.7 2 7 5.8"/><path d="M19 8v6M16 11h6"/></svg>Invite friends</button>
         <div style="text-align: center;">
             <span class="view-only-badge hidden" id="viewOnlyBadge">👁 View Only — only the admin can chat / vote / RSVP</span>
         </div>
@@ -1794,10 +2187,59 @@
             <div id="roomPendingRequestsList"></div>
         </div>
 
+        <div id="setupSection">
+            <div id="adminControls">
+                <label for="optionInput" id="optionInputLabel">Add Option</label>
+                <div style="display: flex; gap: 6px;">
+                    <input type="text" id="optionInput" placeholder="Name..." style="margin-bottom: 0;">
+                    <button id="addOptBtn" style="width: 80px; margin-bottom: 0;">Add</button>
+                </div>
+            </div>
+
+            <h4 id="optionsListHeading" class="room-section-label" style="margin-top: 14px;">Options</h4>
+            <ul id="optionList"></ul>
+
+            <!-- Spin Wheel View -->
+            <div id="spinView" class="hidden">
+                <div class="wheel-container">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel-center-knob"></div>
+                    <canvas id="wheelCanvas" width="200" height="200"></canvas>
+                </div>
+                <button id="spinBtn" disabled>Spin the wheel</button>
+            </div>
+
+            <!-- Poll View -->
+            <div id="pollView" class="hidden" style="margin: 15px 0;">
+                <div id="pollOptionsContainer" style="text-align: left; display:flex; flex-direction:column;"></div>
+            </div>
+
+            <!-- In / Out View -->
+            <div id="inOutView" class="hidden" style="margin: 4px 0 6px;">
+                <h4 class="room-section-label">Are you going?</h4>
+                <div style="display: flex; gap: 6px; margin-bottom: 14px;">
+                    <button id="rsvpInBtn" data-status="in" class="rsvp-btn">✓ In</button>
+                    <button id="rsvpMaybeBtn" data-status="maybe" class="rsvp-btn">? Maybe</button>
+                    <button id="rsvpOutBtn" data-status="out" class="rsvp-btn">✕ Out</button>
+                </div>
+                <div id="rsvpSummary" style="text-align: left;"></div>
+            </div>
+        </div>
+
+        <div id="resultSection" class="hidden">
+            <div class="result-card">
+                <div class="result-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+                <div class="result-label">The wheel picked</div>
+                <div id="winnerDisplay" class="result-winner"></div>
+            </div>
+            <button id="spinAgainBtn">Spin again</button>
+            <button id="backToRoomBtn" class="secondary-btn">Back to options</button>
+        </div>
+
         <!-- Discord Style Chat Box with Popup Emoji Panel -->
         <div class="discord-chat" id="discordChatContainer">
             <div class="discord-header">
-                <div class="discord-header-title">💬 Room Chat</div>
+                <div class="discord-header-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg>Chat</div>
                 <button class="notif-toggle-btn" id="notifToggleBtn" title="Toggle notifications">🔔</button>
             </div>
             <div class="chat-toast" id="chatToast"></div>
@@ -1820,17 +2262,8 @@
             <div class="discord-input-area" id="discordInputArea">
                 <button class="emoji-trigger-btn" id="toggleEmojiBtn" title="Open Emojis">😀</button>
                 <input type="text" id="chatInput" placeholder="Message #room...">
-                <button class="send-btn" id="sendChatBtn">Send</button>
+                <button class="send-btn" id="sendChatBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </div>
-        </div>
-
-        <div id="adminMethodContainer" class="hidden" style="margin-bottom: 12px; margin-top: 14px; text-align: left;">
-            <label for="changeMethodSelect" style="font-size: 12px; color: #8b949e;">Switch Decision Method:</label>
-            <select id="changeMethodSelect" style="margin-bottom: 0; padding: 6px; font-size: 13px;">
-                <option value="inout">✅ In / Out</option>
-                <option value="spin">🎡 Spin the Wheel</option>
-                <option value="poll">📊 Vote Poll</option>
-            </select>
         </div>
 
         <!-- Location / Map Section -->
@@ -1877,54 +2310,17 @@
             </div>
         </div>
 
-        <div id="setupSection">
-            <div id="adminControls">
-                <label for="optionInput" id="optionInputLabel">Add Option</label>
-                <div style="display: flex; gap: 6px;">
-                    <input type="text" id="optionInput" placeholder="Name..." style="margin-bottom: 0;">
-                    <button id="addOptBtn" style="width: 80px; margin-bottom: 0;">Add</button>
-                </div>
-            </div>
-
-            <h3 id="optionsListHeading" style="font-size: 12px; margin-top: 12px; color: #8b949e; text-align: left; margin-bottom: 4px;">Options List:</h3>
-            <ul id="optionList"></ul>
-
-            <!-- Spin Wheel View -->
-            <div id="spinView" class="hidden">
-                <div class="wheel-container">
-                    <div class="wheel-pointer"></div>
-                    <div class="wheel-center-knob"></div>
-                    <canvas id="wheelCanvas" width="200" height="200"></canvas>
-                </div>
-                <button id="spinBtn" disabled>Spin the Wheel!</button>
-            </div>
-
-            <!-- Poll View -->
-            <div id="pollView" class="hidden" style="margin: 15px 0;">
-                <div id="pollOptionsContainer" style="text-align: left; display:flex; flex-direction:column;"></div>
-            </div>
-
-            <!-- In / Out View -->
-            <div id="inOutView" class="hidden" style="margin: 15px 0;">
-                <div style="display: flex; gap: 6px; margin-bottom: 14px;">
-                    <button id="rsvpInBtn" data-status="in" class="rsvp-btn" style="background: linear-gradient(135deg, #3fb950, #2ea043);">✅ IN</button>
-                    <button id="rsvpMaybeBtn" data-status="maybe" class="rsvp-btn" style="background: linear-gradient(135deg, #d29922, #bb8009);">🤔 MAYBE</button>
-                    <button id="rsvpOutBtn" data-status="out" class="rsvp-btn" style="background: linear-gradient(135deg, #f85149, #da3633);">❌ OUT</button>
-                </div>
-                <div id="rsvpSummary" style="text-align: left;"></div>
-            </div>
-        </div>
-
-        <div id="resultSection" class="hidden">
-            <h3 style="color: #ff3366; margin-bottom: 5px;">Result / Winner Selected!</h3>
-            <div id="winnerDisplay" style="font-size: 18px; font-weight: bold; margin: 12px 0; color: #3fb950;"></div>
-            
-            <button id="spinAgainBtn">Spin Again</button>
-            <button id="backToRoomBtn" class="secondary-btn">Back to Room / Add More</button>
+        <div id="adminMethodContainer" class="hidden" style="margin-bottom: 12px; margin-top: 14px; text-align: left;">
+            <label for="changeMethodSelect" style="font-size: 12px; color: #8b949e;">Switch Decision Method:</label>
+            <select id="changeMethodSelect" style="margin-bottom: 0; padding: 6px; font-size: 13px;">
+                <option value="inout">✅ In / Out</option>
+                <option value="spin">🎡 Spin the Wheel</option>
+                <option value="poll">📊 Vote Poll</option>
+            </select>
         </div>
 
         <div>
-            <button class="leave-link" id="leaveRoomBtn">Leave the Room (Permanent)</button>
+            <button class="leave-link" id="leaveRoomBtn">Leave event</button>
         </div>
     </div>
 
@@ -2065,6 +2461,7 @@
         const pickRoomModal = document.getElementById('pickRoomModal');
         const closePickRoomModalBtn = document.getElementById('closePickRoomModalBtn');
         const profileAvatarBtn = document.getElementById('profileAvatarBtn');
+        const headerAvatarBtn = document.getElementById('headerAvatarBtn');
         const avatarFileInput = document.getElementById('avatarFileInput');
         const eventCoverInput = document.getElementById('eventCoverInput');
         const eventCoverTriggerBtn = document.getElementById('eventCoverTriggerBtn');
@@ -2081,13 +2478,12 @@
         const pickRoomList = document.getElementById('pickRoomList');
         const bottomNavBar = document.getElementById('bottomNavBar');
         const bnHome = document.getElementById('bnHome');
-        const bnDiscover = document.getElementById('bnDiscover');
+        const bnMyEvents = document.getElementById('bnMyEvents');
         const bnChats = document.getElementById('bnChats');
         const bnProfile = document.getElementById('bnProfile');
         const areaPillBtn = document.getElementById('areaPillBtn');
         const areaPopover = document.getElementById('areaPopover');
         const areaClearBtn = document.getElementById('areaClearBtn');
-        const scopeMineBtn = document.getElementById('scopeMineBtn');
         const peopleToggleBtn = document.getElementById('peopleToggleBtn');
         const joinToggleBtn = document.getElementById('joinToggleBtn');
         const joinCodeRow = document.getElementById('joinCodeRow');
@@ -2160,7 +2556,10 @@
 
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
-        const colors = ['#FF3366', '#33FF57', '#3357FF', '#F3FF33', '#FF33F3', '#33FFF0', '#FFA533', '#A533FF'];
+        // Rezolucion i lartë (3x) që rrota të duket e mprehtë; logjika vizaton në koordinata 200x200
+        canvas.width = 600; canvas.height = 600;
+        ctx.setTransform(3, 0, 0, 3, 0, 0);
+        const colors = ['#ff3366', '#7c5cff', '#2f81f7', '#14b8a6', '#f59e0b', '#ec4899', '#22c55e', '#f97316'];
         let startAngle = 0;
         let spinTimeout = null;
         let spinAngleStart = 0;
@@ -2733,21 +3132,27 @@
         // ekzistuese të tab-eve (tabDiscover/tabMyRooms/tabPeople) përmes .click() —
         // kështu s'rrezikojmë dyfishim ose mospërputhje të sjelljes.
         function setBottomNavActive(activeBtn) {
-            [bnHome, bnDiscover, bnChats, bnProfile].forEach(b => b.classList.remove('active'));
+            [bnHome, bnMyEvents, bnChats, bnProfile].forEach(b => b.classList.remove('active'));
             if (activeBtn) activeBtn.classList.add('active');
         }
         bnHome.addEventListener('click', () => {
             setBottomNavActive(bnHome);
+            closeAllModals();
             homePreselectToday = true;
             tabDiscover.click();
         });
-        bnDiscover.addEventListener('click', () => {
-            setBottomNavActive(bnDiscover);
-            tabDiscover.click();
+        bnMyEvents.addEventListener('click', () => {
+            setBottomNavActive(bnMyEvents);
+            closeAllModals();
+            tabMyRooms.click();
         });
         bnChats.addEventListener('click', () => {
             setBottomNavActive(bnChats);
             openFriendsModalBtn.click();
+        });
+        headerAvatarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenuBtn.click();
         });
         bnProfile.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2757,13 +3162,9 @@
 
         // "My Events" (folded into Discover) dhe "People" thjesht shtypin tab-et
         // origjinale ekzistuese; "Join" hap/mbyll rreshtin e kodit.
-        scopeMineBtn.addEventListener('click', () => {
-            tabMyRooms.click();
-            setBottomNavActive(bnDiscover);
-        });
         peopleToggleBtn.addEventListener('click', () => {
             tabPeople.click();
-            setBottomNavActive(bnDiscover);
+            setBottomNavActive(null);
         });
         joinToggleBtn.addEventListener('click', () => {
             const isOpen = joinCodeRow.style.display === 'flex';
@@ -2920,11 +3321,65 @@
         profileMenuBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             profileMenuDropdown.classList.toggle('hidden');
+            if (!profileMenuDropdown.classList.contains('hidden')) {
+                closeAllModals();
+                notifDropdown.classList.add('hidden');
+                setBottomNavActive(bnProfile);
+                loadProfilePage();
+            } else {
+                setBottomNavActive(tabMyRooms.classList.contains('active') ? bnMyEvents : bnHome);
+            }
         });
         document.addEventListener('click', (e) => {
-            if (!profileMenuDropdown.contains(e.target) && e.target !== profileMenuBtn) {
+            if (!profileMenuDropdown.contains(e.target) && e.target !== profileMenuBtn && !profileMenuDropdown.classList.contains('hidden')) {
+                // Modalet (p.sh. Change password / Deactivate) hapen mbi faqen e profilit — mos e mbyll
+                if (e.target.closest && e.target.closest('#changePasswordModal, #deactivateModal, #photoPermissionModal, #confirmActionModal, #modalBackdrop')) return;
                 profileMenuDropdown.classList.add('hidden');
+                if (bnProfile.classList.contains('active')) {
+                    setBottomNavActive(tabMyRooms.classList.contains('active') ? bnMyEvents : bnHome);
+                }
             }
+        });
+
+        // --- Profile page: të dhënat + lidhjet ---
+        async function loadProfilePage() {
+            document.getElementById('profileEmail').textContent = currentUser.email || '';
+            if (!currentUser.id) return;
+            const setStat = (id, val) => { document.getElementById(id).textContent = (val == null) ? '–' : val; };
+            try {
+                const [created, joined, friends] = await Promise.all([
+                    mySupabase.from('rooms').select('code', { count: 'exact', head: true }).eq('admin_id', currentUser.id),
+                    mySupabase.from('room_members').select('room_code', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                    mySupabase.from('friendships').select('id', { count: 'exact', head: true })
+                        .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`).eq('status', 'accepted')
+                ]);
+                setStat('statCreated', created.error ? null : created.count);
+                setStat('statJoined', joined.error ? null : joined.count);
+                setStat('statFriends', friends.error ? null : friends.count);
+            } catch (err) {
+                console.error('Profile stats error:', err);
+            }
+        }
+        document.getElementById('profileMyEventsLink').addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenuDropdown.classList.add('hidden');
+            bnMyEvents.click();
+        });
+        document.getElementById('profileFriendsLink').addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenuDropdown.classList.add('hidden');
+            bnChats.click();
+        });
+        document.getElementById('profileShareBtn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const shareData = { title: 'QaPoBojm', text: 'Plan anything with your people — join me on QaPoBojm!', url: 'https://qapobojm.com' };
+            const label = e.currentTarget.querySelector('.profile-item-text');
+            try {
+                if (navigator.share) { await navigator.share(shareData); return; }
+                await navigator.clipboard.writeText(shareData.url);
+                label.textContent = 'Link copied ✓';
+                setTimeout(() => { label.textContent = 'Invite friends to QaPoBojm'; }, 2000);
+            } catch (_) { /* përdoruesi e anuloi share-in */ }
         });
 
         // --- Modal system (Create Event / Friends / Invite Friends share one backdrop) ---
@@ -3024,6 +3479,10 @@
             fetchNearbySuggestions(eventCategorySelect.value);
         });
         closeCreateModalBtn.addEventListener('click', closeAllModals);
+        document.getElementById('bnCreate').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCreateModalBtn.click();
+        });
         modalBackdrop.addEventListener('click', closeAllModals);
 
         openFriendsModalBtn.addEventListener('click', async () => {
@@ -3031,15 +3490,25 @@
             notifDropdown.classList.add('hidden');
             closeAllModals();
             friendsModal.classList.remove('hidden');
-            modalBackdrop.classList.remove('hidden');
-            friendsTabAdd.classList.add('active');
-            friendsTabSearch.classList.remove('active');
-            addFriendPanel.classList.remove('hidden');
-            searchFriendsPanel.classList.add('hidden');
+            addFriendPanel.classList.add('hidden');
+            searchFriendsPanel.classList.remove('hidden');
+            toggleAddFriendBtn.classList.remove('active');
             searchOwnFriendsInput.value = '';
             await loadFriendsData();
         });
-        closeFriendsModalBtn.addEventListener('click', closeAllModals);
+        closeFriendsModalBtn.addEventListener('click', () => {
+            closeAllModals();
+            setBottomNavActive(tabMyRooms.classList.contains('active') ? bnMyEvents : bnHome);
+        });
+
+        const toggleAddFriendBtn = document.getElementById('toggleAddFriendBtn');
+        const pendingSection = document.getElementById('pendingSection');
+        toggleAddFriendBtn.addEventListener('click', () => {
+            const show = addFriendPanel.classList.contains('hidden');
+            addFriendPanel.classList.toggle('hidden', !show);
+            toggleAddFriendBtn.classList.toggle('active', show);
+            if (show) setTimeout(() => friendSearchInput.focus(), 50);
+        });
 
         friendsTabAdd.addEventListener('click', () => {
             friendsTabAdd.classList.add('active');
@@ -3095,6 +3564,9 @@
                 ? `<img src="${currentUser.avatarUrl}" style="width:100%; height:100%; object-fit:cover;">`
                 : getInitials(currentUser.name || '?');
             profileMenuBtn.innerHTML = currentUser.avatarUrl ? html : '👤';
+            headerAvatarBtn.innerHTML = currentUser.avatarUrl
+                ? html
+                : `<span style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:${getAvatarColor(currentUser.name || '?')}; color:#fff; font-weight:700; font-size:14px;">${getInitials(currentUser.name || '?')}</span>`;
             profileAvatarBtn.innerHTML = currentUser.avatarUrl
                 ? html
                 : `<span style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:${getAvatarColor(currentUser.name || '?')}; color:#fff; font-weight:700; font-size:14px;">${getInitials(currentUser.name || '?')}</span>`;
@@ -3252,8 +3724,9 @@
             const pending = pendingRows || [];
             const pendingProfiles = await fetchProfilesByIds(pending.map(r => r.requester_id));
 
+            pendingSection.classList.toggle('hidden', pending.length === 0);
             if (pending.length === 0) {
-                pendingRequestsList.innerHTML = `<p style="font-size:12px; color:#8b949e; margin:0;">No pending requests.</p>`;
+                pendingRequestsList.innerHTML = '';
             } else {
                 pendingRequestsList.innerHTML = pending.map(req => {
                     const p = pendingProfiles[req.requester_id] || { name: 'Unknown', email: '' };
@@ -3293,21 +3766,62 @@
             const friendProfiles = await fetchProfilesByIds(otherIds);
             const friends = otherIds.map(id => friendProfiles[id]).filter(Boolean);
 
+            // Mesazhi i fundit + numri i palexuarve për çdo shok (një query e vetme)
+            const lastByFriend = {};
+            const unreadByFriend = {};
+            if (friends.length > 0) {
+                const { data: recentDms } = await mySupabase
+                    .from('direct_messages')
+                    .select('sender_id, recipient_id, text, created_at, is_read')
+                    .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+                    .order('created_at', { ascending: false })
+                    .limit(300);
+                (recentDms || []).forEach(m => {
+                    const other = m.sender_id === currentUser.id ? m.recipient_id : m.sender_id;
+                    if (!lastByFriend[other]) lastByFriend[other] = m;
+                    if (m.recipient_id === currentUser.id && !m.is_read) unreadByFriend[other] = (unreadByFriend[other] || 0) + 1;
+                });
+                friends.sort((x, y) => {
+                    const tx = lastByFriend[x.id] ? new Date(lastByFriend[x.id].created_at).getTime() : 0;
+                    const ty = lastByFriend[y.id] ? new Date(lastByFriend[y.id].created_at).getTime() : 0;
+                    return ty - tx || (x.name || '').localeCompare(y.name || '');
+                });
+            }
+            const formatChatTime = (iso) => {
+                const d = new Date(iso);
+                const now = new Date();
+                if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                if ((now - d) < 6 * 86400000) return d.toLocaleDateString([], { weekday: 'short' });
+                return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+            };
+
             if (friends.length === 0) {
-                friendsList.innerHTML = `<p style="font-size:12px; color:#8b949e; margin:0;">No friends yet — search above to add some!</p>`;
+                friendsList.innerHTML = `
+                    <div class="feed-empty" style="padding: 36px 10px;">
+                        <div class="feed-empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg></div>
+                        <div class="feed-empty-title">No chats yet</div>
+                        <div class="feed-empty-sub">Tap the + icon above to add a friend by email.</div>
+                    </div>`;
             } else {
                 friendsList.innerHTML = friends.map(f => {
-                    const emailId = `email-friend-${f.id}`;
+                    const last = lastByFriend[f.id];
+                    const unread = unreadByFriend[f.id] || 0;
+                    const preview = last
+                        ? (last.sender_id === currentUser.id ? 'You: ' : '') + (last.text || '')
+                        : 'Tap to start chatting';
                     return `
-                        <div class="friend-row friend-row-clickable" data-open-dm="${f.id}" data-dm-name="${escapeHtml(f.name)}" data-dm-email="${escapeHtml(f.email)}" data-dm-avatar="${escapeHtml(f.avatar_url || '')}">
-                            <div class="friend-row-left">
-                                ${getFriendAvatarHtml(f.name, f.avatar_url)}
-                                <div style="min-width:0;">
-                                    <div class="friend-name">${escapeHtml(f.name)} <span class="info-toggle-btn" onclick="toggleEmailInfo(event, '${emailId}')">ⓘ</span></div>
-                                    <div class="friend-email hidden" id="${emailId}">${escapeHtml(f.email)}</div>
+                        <div class="chat-row friend-row-clickable ${unread ? 'is-unread' : ''}" data-open-dm="${f.id}" data-dm-name="${escapeHtml(f.name)}" data-dm-email="${escapeHtml(f.email)}" data-dm-avatar="${escapeHtml(f.avatar_url || '')}">
+                            ${getFriendAvatarHtml(f.name, f.avatar_url)}
+                            <div class="chat-row-body">
+                                <div class="chat-row-top">
+                                    <span class="chat-row-name">${escapeHtml(f.name)}</span>
+                                    ${last ? `<span class="chat-row-time">${formatChatTime(last.created_at)}</span>` : ''}
+                                </div>
+                                <div class="chat-row-bottom">
+                                    <span class="chat-row-preview">${escapeHtml(preview)}</span>
+                                    ${unread ? `<span class="chat-unread-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
                                 </div>
                             </div>
-                            <span style="font-size: 16px; color: #8b949e;">💬</span>
                         </div>
                     `;
                 }).join('');
@@ -3340,7 +3854,6 @@
 
             closeAllModals();
             dmModal.classList.remove('hidden');
-            modalBackdrop.classList.remove('hidden');
             await loadDmMessages();
         }
 
@@ -3402,7 +3915,10 @@
         }
         dmSendBtn.addEventListener('click', sendDmMessage);
         dmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendDmMessage(); });
-        closeDmModalBtn.addEventListener('click', closeAllModals);
+        closeDmModalBtn.addEventListener('click', () => {
+            closeAllModals();
+            if (bnChats.classList.contains('active')) openFriendsModalBtn.click();
+        });
 
         // Dëgjon vetëm mesazhet e ADRESUARA për mua (recipient_id = unë) — efikase dhe
         // e mjaftueshme, sepse mesazhet e mia dërguara i shfaq lokalisht menjëherë.
@@ -3427,6 +3943,8 @@
                         loadDmMessages();
                     } else {
                         dmUnreadDot.classList.remove('hidden');
+                        // Nëse lista e Chats është e hapur, rifreskoje që të dalë mesazhi i ri lart
+                        if (!friendsModal.classList.contains('hidden')) loadFriendsData();
                     }
                     playPingSound();
                 })
@@ -3554,7 +4072,6 @@
                     notifDropdown.classList.add('hidden');
                     closeAllModals();
                     friendsModal.classList.remove('hidden');
-                    modalBackdrop.classList.remove('hidden');
                     await loadFriendsData();
                 });
             });
@@ -3956,20 +4473,25 @@
             const days = [];
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            for (let i = 0; i < 7; i++) {
+            for (let i = 0; i < 14; i++) {
                 const d = new Date(today);
                 d.setDate(today.getDate() + i);
                 days.push(d);
             }
             const eventDateSet = new Set(feedRoomsCache.filter(r => r.event_time).map(r => new Date(r.event_time).toDateString()));
 
-            calendarDayStrip.innerHTML = days.map(d => {
+            const monthAnchor = selectedCalendarDate ? new Date(selectedCalendarDate) : today;
+            const monthLabelEl = document.getElementById('calendarMonthLabel');
+            if (monthLabelEl) monthLabelEl.textContent = monthAnchor.toLocaleDateString([], { month: 'long', year: 'numeric' });
+
+            calendarDayStrip.innerHTML = days.map((d, idx) => {
                 const dow = d.toLocaleDateString([], { weekday: 'short' }).toUpperCase();
                 const dateKey = d.toDateString();
                 const isSelected = selectedCalendarDate === dateKey;
                 const hasEvents = eventDateSet.has(dateKey);
+                const cls = ['calendar-day-chip', isSelected ? 'active' : '', idx === 0 ? 'is-today' : '', hasEvents ? 'has-events' : 'no-events'].join(' ');
                 return `
-                    <button type="button" class="calendar-day-chip ${isSelected ? 'active' : ''}" data-date="${dateKey}">
+                    <button type="button" class="${cls}" data-date="${dateKey}">
                         <span class="cal-dow">${dow}</span>
                         <span class="cal-daynum">${d.getDate()}</span>
                         ${hasEvents ? '<span class="cal-dot"></span>' : ''}
@@ -3992,7 +4514,18 @@
             const item = document.createElement('div');
             item.className = 'event-list-item';
 
-            const timeLabel = room.event_time ? new Date(room.event_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'No time set';
+            const timeLabel = room.event_time ? new Date(room.event_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Time TBA';
+            // Etiketa relative si te app-et profesionale: "NOW", "IN 20M", "IN 3H" (vetëm për sot)
+            let relLabel = '';
+            let isLive = false;
+            if (room.event_time) {
+                const start = new Date(room.event_time).getTime();
+                const diffMin = Math.round((start - Date.now()) / 60000);
+                if (diffMin <= 0 && diffMin > -120) { relLabel = 'NOW'; isLive = true; }
+                else if (diffMin > 0 && diffMin < 60) relLabel = `IN ${diffMin}M`;
+                else if (diffMin >= 60 && new Date(start).toDateString() === new Date().toDateString()) relLabel = `IN ${Math.round(diffMin / 60)}H`;
+            }
+            const isFull = room.capacity && (room.members || []).length >= room.capacity;
             const memberCount = (room.members || []).length;
             const distanceLabel = feedDistanceMapCache[room.code] != null ? formatDistance(feedDistanceMapCache[room.code]) : null;
             const capacityText = room.capacity ? `${memberCount}/${room.capacity}` : `${memberCount} joined`;
@@ -4000,13 +4533,15 @@
             const locationText = distanceLabel ? `~${distanceLabel} away` : (room.city || room.location || '');
 
             item.innerHTML = `
-                <div class="event-list-thumb" style="${thumbStyle}"></div>
+                <div class="event-list-thumb" style="${thumbStyle}">
+                    <span class="event-thumb-cat">${iconEmoji}</span>
+                </div>
                 <div class="event-list-content">
-                    <div class="event-list-time">${timeLabel}</div>
-                    <div class="event-list-title">${iconEmoji} ${escapeHtml(room.name)}</div>
+                    <div class="event-list-time ${isLive ? 'is-live' : ''}">${isLive ? '<span class="live-dot"></span>' : ''}${timeLabel}${relLabel ? ` · ${relLabel}` : ''}</div>
+                    <div class="event-list-title">${escapeHtml(room.name)}</div>
                     <div class="event-list-meta">
-                        <span>📍 ${escapeHtml(locationText)}</span>
-                        <span class="event-list-badge">${capacityText}</span>
+                        ${locationText ? `<span class="event-list-loc"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${escapeHtml(locationText)}</span></span>` : '<span></span>'}
+                        <span class="event-list-badge ${isFull ? 'is-full' : ''}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>${isFull ? 'Full' : capacityText}</span>
                     </div>
                 </div>
             `;
@@ -4036,7 +4571,12 @@
             grid.classList.remove('hidden');
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div style="text-align:center; color:#8b949e; font-size:12px; padding: 20px;">No events found.</div>`;
+                grid.innerHTML = `
+                    <div class="feed-empty">
+                        <div class="feed-empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg></div>
+                        <div class="feed-empty-title">${selectedCalendarDate ? 'Nothing planned this day' : 'No events yet'}</div>
+                        <div class="feed-empty-sub">${selectedCalendarDate ? 'Pick another day or clear the filter.' : 'Try another area or category, or create your own.'}</div>
+                    </div>`;
                 return;
             }
 
@@ -4090,7 +4630,23 @@
         let activeDiscoverCategory = '';
         let activeDiscoverScope = 'public';
 
+        // Nëse je te My Events ose People dhe prek një filtër (🌍/👥, kategori, qytet),
+        // kthehemi te pamja e Discover pa rikërkuar/resetuar filtrat.
+        function ensureDiscoverView() {
+            if (tabDiscover.classList.contains('active')) return;
+            tabDiscover.classList.add('active');
+            tabMyRooms.classList.remove('active');
+            tabPeople.classList.remove('active');
+            dashboardTitle.textContent = 'Discover Events';
+            discoverPanel.classList.remove('hidden');
+            myEventsPanel.classList.add('hidden');
+            peoplePanel.classList.add('hidden');
+            roomsGrid.classList.add('hidden');
+            setBottomNavActive(bnHome);
+        }
+
         function runDiscoverFetch() {
+            ensureDiscoverView();
             const city = discoverCityInput.value.trim();
             if (activeDiscoverScope === 'friends') {
                 fetchFriendsRoomsFeed(activeDiscoverCategory, city);
@@ -4158,6 +4714,7 @@
         // ruajtura te dhoma — njësoj metodologjikisht si kërkimi i restoranteve/fushave
         // sportive kur krijojmë event (Haversine mbi një set kandidatësh).
         async function fetchNearbyEvents() {
+            ensureDiscoverView();
             if (!navigator.geolocation) {
                 alert("Geolocation is not supported on this device/browser.");
                 return;
@@ -4245,6 +4802,7 @@
         }
 
         backToLanding.addEventListener('click', async () => {
+            profileMenuDropdown.classList.add('hidden');
             await mySupabase.auth.signOut();
             stopLocationUpdates();
             updateAppBadge(0);
@@ -4255,8 +4813,8 @@
         });
 
         // ==================== CHANGE PASSWORD ====================
-        openChangePasswordBtn.addEventListener('click', () => {
-            profileMenuDropdown.classList.add('hidden');
+        openChangePasswordBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
             closeAllModals();
             newPasswordInput.value = '';
             confirmPasswordInput.value = '';
@@ -4296,8 +4854,8 @@
         // lokacion) dhe e nxjerr nga sesioni — praktikisht një "reset total" i
         // llogarisë. Fshirja e VËRTETË e kredencialeve kërkon Supabase Edge Function
         // (shiko shënimin në fund të përgjigjes).
-        openDeactivateBtn.addEventListener('click', () => {
-            profileMenuDropdown.classList.add('hidden');
+        openDeactivateBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
             closeAllModals();
             deactivateConfirmInput.value = '';
             deactivateModal.classList.remove('hidden');
@@ -4742,16 +5300,11 @@
             currentUser.isAdmin = !!currentUser.isAuthenticated && (room.admin === currentUser.name);
             inviteFriendsBtn.classList.toggle('hidden', !currentUser.isAuthenticated);
 
-            if (room.cover_url) {
-                roomCoverBanner.style.backgroundImage = `url(${room.cover_url})`;
-                roomCoverBanner.classList.remove('hidden');
-            } else {
-                roomCoverBanner.classList.add('hidden');
-            }
+            roomCoverBanner.style.backgroundImage = room.cover_url ? `url(${room.cover_url})` : getCategoryGradient(room.category);
 
             const catEmoji = getCategoryEmoji(room.category);
             document.getElementById('roomTitle').textContent = room.name;
-            document.getElementById('roomCategoryTag').textContent = `${catEmoji} ${room.category}`;
+            document.getElementById('roomCategoryTag').textContent = ({ 'Ushqim': 'Food', 'Termin': 'Sports', 'Shetitje': 'Travel', 'Tjetër': 'Other' })[room.category] || room.category || 'Event';
             document.getElementById('roomCategoryIcon').textContent = catEmoji;
             displayRoomCode.textContent = room.code;
 
@@ -5170,12 +5723,12 @@
             });
             rsvpInBtn.disabled = isFull;
             rsvpInBtn.title = isFull ? 'Event is full' : '';
-            rsvpInBtn.innerHTML = isFull ? '🚫 FULL' : '✅ IN';
+            rsvpInBtn.innerHTML = isFull ? 'Full' : '✓ In';
 
             const rows = [
-                { key: 'in', emoji: '✅', label: 'IN', color: '#3fb950' },
-                { key: 'maybe', emoji: '🤔', label: 'MAYBE', color: '#d29922' },
-                { key: 'out', emoji: '❌', label: 'OUT', color: '#f85149' }
+                { key: 'in', label: 'Going', color: '#3fb950' },
+                { key: 'maybe', label: 'Maybe', color: '#d29922' },
+                { key: 'out', label: "Can't go", color: '#f85149' }
             ];
 
             rsvpSummary.innerHTML = rows.map(row => {
@@ -5188,12 +5741,12 @@
                             <span>${escapeHtml(n)}</span>
                         </div>
                       `).join('')
-                    : `<span style="color:#8b949e; font-style: italic; font-size: 11px;">No one yet</span>`;
+                    : `<span class="rsvp-empty">No one yet</span>`;
 
                 return `
                     <div class="rsvp-group">
-                        <div class="rsvp-group-header" style="color: ${row.color};">
-                            ${row.emoji} ${row.label} <span class="rsvp-count">(${countLabel})</span>
+                        <div class="rsvp-group-header">
+                            <span class="rsvp-dot" style="background: ${row.color};"></span>${row.label} <span class="rsvp-count">${countLabel}</span>
                         </div>
                         <div class="rsvp-chip-list">${chips}</div>
                     </div>
@@ -5211,12 +5764,21 @@
             optionList.innerHTML = '';
             opts.forEach((opt, index) => {
                 const li = document.createElement('li');
-                li.textContent = opt;
+                li.className = 'option-row';
+                const sw = document.createElement('span');
+                sw.className = 'option-swatch';
+                sw.style.background = colors[index % colors.length];
+                const label = document.createElement('span');
+                label.className = 'option-label';
+                label.textContent = opt;
+                li.appendChild(sw);
+                li.appendChild(label);
                 
                 if (currentUser.isAdmin) {
                     const delBtn = document.createElement('button');
                     delBtn.className = 'delete-btn';
-                    delBtn.textContent = 'Delete';
+                    delBtn.title = 'Remove option';
+                    delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
                     delBtn.addEventListener('click', async () => {
                         const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                         if (data) {
@@ -5259,19 +5821,29 @@
                 }
             });
 
+            const myVote = votes[currentUser.name];
+            const hint = document.createElement('div');
+            hint.className = 'poll-hint';
+            hint.textContent = opts.length === 0
+                ? 'No options yet.'
+                : `${myVote ? 'Tap another option to change your vote' : 'Tap an option to vote'} · ${totalVotes} vote${totalVotes === 1 ? '' : 's'}`;
+            container.appendChild(hint);
+
             opts.forEach(opt => {
                 const count = voteCounts[opt];
                 const percentage = totalVotes > 0 ? (count / totalVotes) * 100 : 0;
                 const isWinner = maxVotes > 0 && count === maxVotes;
+                const isMine = myVote === opt;
 
                 const card = document.createElement('div');
-                card.className = `poll-option-card ${isWinner ? 'winner' : ''}`;
+                card.className = `poll-option-card ${isWinner ? 'winner' : ''} ${isMine ? 'mine' : ''}`;
 
                 card.innerHTML = `
                     <div class="poll-progress-bar" style="width: ${percentage}%;"></div>
                     <div class="poll-content">
-                        <span><b>${opt}</b> ${isWinner && count > 0 ? '👑' : ''}</span>
-                        <span>Votes: <b>${count}</b> (${Math.round(percentage)}%)</span>
+                        <span class="poll-check">${isMine ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
+                        <span class="poll-name">${escapeHtml(opt)}${isWinner && count > 0 ? '<span class="poll-lead">Leading</span>' : ''}</span>
+                        <span class="poll-pct">${Math.round(percentage)}%<small>${count} vote${count === 1 ? '' : 's'}</small></span>
                     </div>
                 `;
 
@@ -5288,19 +5860,26 @@
 
         function drawWheel(opts) {
             ctx.clearRect(0, 0, 200, 200);
-            const outsideRadius = 90;
-            const textRadius = 55;
+            const outsideRadius = 96;
+            const textRadius = 60;
             const center = 100;
+            const FONT = '"Inter", -apple-system, "Segoe UI", sans-serif';
 
             if (opts.length === 0) {
                 ctx.fillStyle = '#161b22';
                 ctx.beginPath();
                 ctx.arc(center, center, outsideRadius, 0, 2 * Math.PI);
                 ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#30363d';
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
                 ctx.fillStyle = '#8b949e';
-                ctx.font = '11px sans-serif';
+                ctx.font = `600 10px ${FONT}`;
                 ctx.textAlign = 'center';
-                ctx.fillText('Add options...', center, center);
+                ctx.fillText('Add at least 2 options', center, center + 30);
+                ctx.textAlign = 'start';
                 return;
             }
 
@@ -5310,23 +5889,40 @@
                 ctx.fillStyle = colors[i % colors.length];
 
                 ctx.beginPath();
+                ctx.moveTo(center, center);
                 ctx.arc(center, center, outsideRadius, angle, angle + arc, false);
-                ctx.arc(center, center, 0, angle + arc, angle, true);
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#0b0f19';
-                ctx.stroke();
+                ctx.closePath();
                 ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#0d1117';
+                ctx.stroke();
 
+                // Teksti radial (nga qendra jashtë), i shkurtuar nëse është i gjatë
                 ctx.save();
-                ctx.fillStyle = "#ffffff"; 
-                ctx.translate(center + Math.cos(angle + arc / 2) * textRadius, 
-                            center + Math.sin(angle + arc / 2) * textRadius);
-                ctx.rotate(angle + arc / 2 + Math.PI / 2);
-                const text = opts[i];
-                ctx.font = 'bold 10px sans-serif';
-                ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
+                ctx.translate(center, center);
+                const mid = ((angle + arc / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                // Në gjysmën e majtë rrotullohet 180° që teksti të mos dalë përmbys
+                const flip = mid > Math.PI / 2 && mid < 3 * Math.PI / 2;
+                ctx.rotate(angle + arc / 2 + (flip ? Math.PI : 0));
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${opts.length > 8 ? 8 : 9.5}px ${FONT}`;
+                ctx.textAlign = flip ? 'left' : 'right';
+                ctx.textBaseline = 'middle';
+                let text = String(opts[i]);
+                const maxW = outsideRadius - 30;
+                while (text.length > 1 && ctx.measureText(text).width > maxW) text = text.slice(0, -1);
+                if (text !== String(opts[i])) text = text.slice(0, -1) + '…';
+                ctx.fillText(text, flip ? -(outsideRadius - 10) : (outsideRadius - 10), 0);
                 ctx.restore();
             }
+            // Unaza e jashtme
+            ctx.beginPath();
+            ctx.arc(center, center, outsideRadius, 0, 2 * Math.PI);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+            ctx.stroke();
+            ctx.textAlign = 'start';
+            ctx.textBaseline = 'alphabetic';
         }
 
         spinBtn.addEventListener('click', async () => {
@@ -5360,7 +5956,7 @@
 
             document.getElementById('setupSection').classList.add('hidden');
             document.getElementById('resultSection').classList.remove('hidden');
-            document.getElementById('winnerDisplay').textContent = "🎉 " + winner + " 🎉";
+            document.getElementById('winnerDisplay').textContent = winner;
         }
 
         function easeOut(t, b, c, d) {
