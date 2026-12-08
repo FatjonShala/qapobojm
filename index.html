@@ -1722,6 +1722,260 @@
         .rsvp-chip { padding: 4px 12px 4px 4px; font-size: 13px; font-weight: 500; background: #0d1117; border-color: #21262d; }
         .rsvp-chip-avatar { width: 24px; height: 24px; font-size: 10px; }
         #adminMethodContainer label { font-size: 13px; color: #c9d1d9; }
+
+        /* ===== Share invite / Add to calendar ===== */
+        .room-actions { display: flex; gap: 8px; margin: 0 0 12px; }
+        .room-action-wrap { position: relative; flex: 1; min-width: 0; }
+        .room-action-btn {
+            width: 100%; margin: 0; padding: 10px 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
+            background: #161b22; border: 1px solid #21262d; color: #e6edf3; font-size: 13px; font-weight: 600; border-radius: 14px;
+        }
+        .room-action-btn:hover { border-color: #3d444d; opacity: 1; }
+        .action-menu {
+            position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 210px;
+            background: #1c2129; border: 1px solid #30363d; border-radius: 14px; padding: 6px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+        }
+        .room-action-wrap:last-child .action-menu { left: auto; right: 0; }
+        .action-menu-item {
+            width: 100%; margin: 0; padding: 10px 10px; display: flex; align-items: center; gap: 10px; text-align: left;
+            background: transparent; color: #e6edf3; font-size: 13.5px; font-weight: 600; border-radius: 10px;
+        }
+        .action-menu-item:hover { background: rgba(255,255,255,0.06); opacity: 1; }
+        .action-menu-item svg { color: #ff3366; }
+        .invite-banner {
+            display: flex; flex-direction: column; gap: 3px; text-align: left; margin: -8px 0 18px; padding: 12px 14px;
+            border-radius: 14px; background: rgba(255,51,102,0.1); border: 1px solid rgba(255,51,102,0.3); font-size: 13px; color: #c9d1d9;
+        }
+        .invite-banner > b { color: #fff; font-size: 14px; }
+        .invite-banner span b { color: #ff3366; letter-spacing: 0.6px; }
+
+        /* ===== New event form: sections, tiles, quick chips, stepper ===== */
+        #createRoomPanel small { color: #6e7681; font-weight: 500; font-size: 12px; }
+        .form-section { background: #161b22; border: 1px solid #21262d; border-radius: 18px; padding: 16px 14px 6px; margin-bottom: 14px; }
+        .form-section-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: #f0f6fc; margin-bottom: 14px; letter-spacing: -0.2px; }
+        .form-step { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: rgba(255,51,102,0.15); color: #ff3366; }
+        #createRoomPanel .form-section label { margin-top: 0; margin-bottom: 7px; display: block; }
+        #createRoomPanel .form-section input:not([type=file]) { background: #0d1117; margin-bottom: 14px; }
+        #createRoomPanel .cover-upload-tile { background: #0d1117; height: 96px; }
+        .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+        .tile-grid .filter-chip, .method-cards .filter-chip {
+            margin: 0; border-radius: 14px; background: #0d1117; border: 1.5px solid #262c36; color: #c9d1d9; box-shadow: none;
+        }
+        .tile-grid .filter-chip { flex-direction: column; gap: 4px; padding: 12px 4px; font-size: 12.5px; font-weight: 700; height: auto; }
+        .tile-emoji { font-size: 22px; line-height: 1; }
+        .tile-grid .filter-chip.active, .method-cards .filter-chip.active { background: rgba(255,51,102,0.1); border-color: #ff3366; color: #fff; }
+        .method-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .method-cards .filter-chip { justify-content: flex-start; gap: 12px; padding: 12px 14px; text-align: left; height: auto; }
+        .method-cards .filter-chip::after { content: ""; margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #3d444d; flex-shrink: 0; box-sizing: border-box; }
+        .method-cards .filter-chip.active::after { border: 5px solid #ff3366; background: #fff; }
+        .method-text { display: flex; flex-direction: column; gap: 1px; }
+        .method-text b { font-size: 14.5px; color: #f0f6fc; }
+        .method-text small { font-size: 12.5px !important; color: #8b949e !important; font-weight: 500; }
+        .quick-chips { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 -14px 14px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
+        .quick-chips::-webkit-scrollbar { display: none; }
+        .quick-chip { flex-shrink: 0; padding: 9px 13px !important; }
+        .quick-chip {
+            width: auto; margin: 0; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+            background: #0d1117; border: 1.5px solid #262c36; color: #c9d1d9; box-shadow: none;
+        }
+        .quick-chip.active { background: #ff3366; border-color: #ff3366; color: #fff; }
+        .quick-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+        #createRoomPanel .event-time-input { margin-bottom: 6px !important; font-size: 14px; color-scheme: dark; }
+        .field-hint { font-size: 12.5px; color: #8b949e; margin: 0 2px 14px; text-align: left; }
+        .field-hint.is-set { color: #3fb950; font-weight: 600; }
+        .field-hint.is-warning { color: #d29922; font-weight: 600; }
+        .field-error { font-size: 12.5px; color: #f85149; font-weight: 600; margin: -8px 2px 14px; text-align: left; }
+        #createRoomPanel input.input-error { border-color: #f85149 !important; }
+        .link-btn { width: auto; margin: 0; padding: 4px 8px; background: transparent; color: #ff3366; font-size: 12.5px; font-weight: 700; border-radius: 8px; box-shadow: none; }
+        .link-btn:hover { background: rgba(255,51,102,0.1); opacity: 1; }
+        #createRoomPanel .segmented-control { background: #0d1117; }
+        #createRoomPanel .segmented-control .vis-toggle-btn { flex: 1; background: transparent !important; color: #8b949e !important; border: none !important; padding: 9px 6px !important; font-size: 13px !important; }
+        #createRoomPanel .segmented-control .vis-toggle-btn.active { background: #ff3366 !important; color: #fff !important; }
+        .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 14px; padding: 6px; margin-bottom: 14px; }
+        .stepper-btn { width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 10px; font-size: 22px; font-weight: 600; background: #21262d; color: #f0f6fc; box-shadow: none; }
+        .stepper-btn:disabled { opacity: 0.35; }
+        .stepper-value { font-size: 15px; font-weight: 700; color: #8b949e; }
+        .stepper-value.is-set { color: #f0f6fc; }
+        .form-preview { padding-bottom: 4px; }
+        .form-preview .event-list-item { border-bottom: none; padding: 0 0 10px; }
+        #createRoomBtn:disabled { background: #21262d; color: #6e7681; box-shadow: 0 -18px 24px 6px #0d1117; opacity: 1; }
+
+        /* ===== Toasts ===== */
+        #toastStack {
+            position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom));
+            z-index: 1000; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 440px); pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px;
+            background: #1c2129; border: 1px solid #30363d; color: #f0f6fc; font-size: 14px; font-weight: 500; line-height: 1.35;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.55); cursor: pointer; animation: toastIn 0.22s ease-out;
+        }
+        .toast svg { flex-shrink: 0; margin-top: 1px; }
+        .toast-error { border-color: rgba(248,81,73,0.45); } .toast-error svg { color: #f85149; }
+        .toast-warning { border-color: rgba(210,153,34,0.45); } .toast-warning svg { color: #d29922; }
+        .toast-success { border-color: rgba(63,185,80,0.45); } .toast-success svg { color: #3fb950; }
+        .toast-info svg { color: #58a6ff; }
+        .toast.leaving { opacity: 0; transform: translateY(8px); transition: all 0.22s ease; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        /* ===== Notifications page ===== */
+        .notif-page { position: fixed; inset: 0; z-index: 86; background: #0d1117; overflow-y: auto; padding-bottom: 96px; text-align: left; }
+        .notif-page-header { display: flex; align-items: center; }
+        .notif-item { display: flex; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px; border-radius: 14px; background: transparent; border: none; }
+        .notif-item.unread { background: rgba(255,51,102,0.07); }
+        .notif-avatar { position: relative; width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; }
+        .notif-type-badge { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; background: #ff3366; border: 2px solid #0d1117; display: flex; align-items: center; justify-content: center; }
+        .notif-type-badge:empty { display: none; }
+        .notif-body { flex: 1; min-width: 0; }
+        .notif-text { font-size: 14px; color: #c9d1d9; line-height: 1.35; }
+        .notif-text b { color: #f0f6fc; font-weight: 700; }
+        .notif-time { font-size: 12px; color: #7d8590; margin-top: 2px; }
+        .notif-item.unread .notif-time { color: #ff3366; font-weight: 600; }
+        .notif-actions { flex-shrink: 0; }
+        .notif-btn { width: auto; margin: 0; padding: 8px 16px; font-size: 13px; border-radius: 10px; }
+
+        /* ===== Members bottom sheet ===== */
+        .bottom-sheet {
+            position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 105; width: 100%; max-width: 560px; box-sizing: border-box;
+            max-height: 75vh; display: flex; flex-direction: column; background: #161b22; border: 1px solid #21262d; border-bottom: none;
+            border-radius: 22px 22px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px rgba(0,0,0,0.5);
+            animation: sheetUp 0.25s ease-out; text-align: left;
+        }
+        @keyframes sheetUp { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: #30363d; margin: 2px auto 10px; }
+        .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+        .sheet-title { margin: 0; font-size: 18px; font-weight: 800; color: #f0f6fc; display: flex; align-items: center; gap: 8px; }
+        .sheet-count { font-size: 12px; font-weight: 700; color: #8b949e; background: rgba(255,255,255,0.06); padding: 2px 9px; border-radius: 999px; }
+        .sheet-list { list-style: none; padding: 0; margin: 0; max-height: none; overflow-y: auto; }
+        .sheet-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; margin: 0; font-size: 15px; }
+        .sheet-row + .sheet-row { border-top: 1px solid #21262d; }
+        .sheet-row .friend-avatar { width: 42px; height: 42px; font-size: 15px; }
+        .sheet-row-name { flex: 1; min-width: 0; color: #f0f6fc; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-you { color: #7d8590; font-weight: 500; }
+        .sheet-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
+        .sheet-tag.host { color: #ff3366; background: rgba(255,51,102,0.12); }
+        .sheet-tag.rsvp-in { color: #3fb950; background: rgba(63,185,80,0.12); }
+        .sheet-tag.rsvp-maybe { color: #d29922; background: rgba(210,153,34,0.12); }
+        .sheet-tag.rsvp-out { color: #f85149; background: rgba(248,81,73,0.12); }
+
+        /* ===== Waiting for approval ===== */
+        body:has(#pendingApprovalCard:not(.hidden)) { background: #0d1117; }
+        #pendingApprovalCard { background: transparent; border: none; box-shadow: none; max-width: 380px; padding: 48px 24px; }
+        #pendingApprovalTitle { font-size: 22px !important; font-weight: 800; letter-spacing: -0.3px; }
+        #pendingApprovalRoomName { font-size: 15px !important; color: #ff3366 !important; font-weight: 700; }
+        #pendingApprovalMessage { font-size: 14px !important; line-height: 1.5; }
+        .pending-icon { width: 84px; height: 84px; margin: 0 auto 22px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
+        .pending-icon.is-waiting { background: rgba(255,51,102,0.1); }
+        .pending-icon.is-waiting::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255,51,102,0.2); border-top-color: #ff3366; animation: spin 1s linear infinite; }
+        .pending-icon.is-waiting::after { content: ""; width: 26px; height: 26px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff3366' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+        .pending-icon.is-declined { background: rgba(248,81,73,0.12); }
+        .pending-icon.is-declined::after { content: ""; width: 34px; height: 34px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f85149' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15 9l-6 6M9 9l6 6'/%3E%3C/svg%3E"); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== Loading skeletons ===== */
+        .skeleton-wrap { width: 100%; }
+        .skeleton { background: linear-gradient(90deg, #161b22 0%, #21262d 50%, #161b22 100%); background-size: 200% 100%; animation: shimmer 1.2s ease-in-out infinite; border-radius: 8px; }
+        .skeleton-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .skeleton-thumb { width: 96px; height: 96px; border-radius: 16px; flex-shrink: 0; }
+        .skeleton-lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+        @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+        /* ===== Date poll ===== */
+        .date-option-row { margin-top: 10px; }
+        .date-opt-toggle { width: auto; margin: 0; padding: 8px 12px; display: inline-flex; align-items: center; gap: 7px; background: rgba(255,51,102,0.1); color: #ff3366; font-size: 13px; font-weight: 700; border-radius: 10px; }
+        .date-opt-toggle:hover { opacity: 1; background: rgba(255,51,102,0.16); }
+        .date-opt-inputs { display: flex; gap: 6px; margin-top: 8px; }
+        .date-opt-inputs input { margin: 0; flex: 1; color-scheme: dark; }
+        .date-opt-inputs button { width: 80px; margin: 0; }
+        .date-opt-hint { font-size: 12px; color: #7d8590; margin-top: 8px; }
+        .option-row.is-date .option-label { font-variant-numeric: tabular-nums; }
+        .poll-date-ico { flex-shrink: 0; color: #ff3366; }
+        .poll-set-time-row { position: relative; z-index: 2; margin-top: 10px; display: flex; justify-content: flex-end; }
+        .poll-set-time-btn { width: auto; margin: 0; padding: 7px 12px; font-size: 12.5px; border-radius: 10px; background: #3fb950; }
+
+        /* ===== Multi-date poll ===== */
+        .poll-option-card.multi .poll-check { border-radius: 7px; }
+        .poll-who { position: relative; z-index: 2; margin: 8px 0 0 32px; font-size: 12px; color: #8b949e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ===== Business offers ===== */
+        #createRoomPanel .offer-only, #createRoomPanel .offer-only-inline { display: none; }
+        #createRoomPanel.mode-offer .offer-only { display: block; }
+        #createRoomPanel.mode-offer .offer-only-inline { display: inline; }
+        #createRoomPanel.mode-offer .event-only, #createRoomPanel.mode-offer .event-only-inline { display: none !important; }
+        #createRoomPanel.mode-offer #publicCityContainer { display: block !important; }
+        #createRoomPanel #postTypeSwitch .seg-btn.active { background: #ff3366; color: #fff; }
+        #createRoomPanel #offerRepeatSwitch { background: #0d1117; }
+        #createRoomPanel #offerRepeatSwitch .seg-btn.active { background: #21262d; color: #fff; }
+        #offerDescriptionInput { width: 100%; box-sizing: border-box; resize: vertical; min-height: 76px; margin-bottom: 14px; padding: 12px 14px; background: #0d1117; border: 1px solid #30363d; border-radius: 12px; color: #e6edf3; font: inherit; font-size: 15px; }
+        .event-list-item.is-offer .event-list-time { color: #f59e0b; }
+        .event-list-item.is-offer .event-list-time.is-live { color: #3fb950; }
+        .offer-thumb-tag { position: absolute; left: 6px; top: 6px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px; color: #1a1205; background: #f59e0b; text-transform: uppercase; }
+        .offer-biz-line { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-weight: 600; color: #c9d1d9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .verified-ico { flex-shrink: 0; }
+        .profile-biz-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #58a6ff; background: rgba(47,129,247,0.12); }
+        .offer-page { position: fixed; inset: 0; z-index: 85; background: #0d1117; overflow-y: auto; padding-bottom: 96px; text-align: left; }
+        .offer-inner { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+        .offer-page .room-hero-tag { gap: 6px; color: #f59e0b; }
+        .offer-biz { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; }
+        .offer-biz .friend-avatar { width: 36px; height: 36px; font-size: 13px; }
+        .offer-biz-name { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 700; color: #f0f6fc; }
+        .offer-info-card { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 4px 14px; margin-bottom: 14px; }
+        .offer-info-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; font-size: 14.5px; color: #e6edf3; font-weight: 600; }
+        .offer-info-row + .offer-info-row { border-top: 1px solid #21262d; }
+        .offer-info-row > span:nth-child(2) { flex: 1; min-width: 0; }
+        .offer-info-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(245,158,11,0.12); color: #f59e0b; }
+        .offer-maps-link { color: #ff3366; font-size: 13px; font-weight: 700; text-decoration: none; flex-shrink: 0; }
+        .offer-desc { font-size: 15px; line-height: 1.55; color: #c9d1d9; margin: 0 2px 18px; white-space: pre-wrap; }
+        .offer-go-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 15px; font-size: 15.5px; border-radius: 16px; box-shadow: 0 10px 28px rgba(255,51,102,0.35); }
+        .offer-share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* ===== Event/offer page top bar (back button outside the photo) ===== */
+        .room-topbar {
+            position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
+            margin: 0 -16px; padding: 8px 12px; background: rgba(13,17,23,0.92);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .room-topbar-title { flex: 1; min-width: 0; text-align: center; font-size: 16px; font-weight: 700; color: #f0f6fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .room-topbar + .room-hero { margin-top: 0; height: 200px; }
+        .room-topbar + .room-hero::after { background: linear-gradient(180deg, rgba(13,17,23,0) 55%, #0d1117 100%); }
+        .room-topbar + .room-hero .room-hero-tag { top: 12px; }
+
+        /* ===== Notifications: tabs, nearby cards, settings ===== */
+        .notif-tabs { display: flex; gap: 6px; margin: 12px 0 4px; overflow-x: auto; scrollbar-width: none; }
+        .notif-tabs::-webkit-scrollbar { display: none; }
+        .notif-tab { flex-shrink: 0; width: auto; margin: 0; padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: #161b22; color: #8b949e; border: 1px solid #21262d; display: inline-flex; align-items: center; gap: 6px; }
+        .notif-tab.active { background: #f0f6fc; color: #0d1117; border-color: #f0f6fc; }
+        .notif-tab-count { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #ff3366; color: #fff; font-size: 10.5px; display: inline-flex; align-items: center; justify-content: center; }
+        .notif-toolbar { display: flex; justify-content: space-between; margin: 6px -8px 0; }
+        .notif-clear { color: #8b949e; }
+        .notif-thumb { position: relative; width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; background-size: cover; background-position: center; }
+        .notif-thumb-cat { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #0d1117; border: 2px solid #0d1117; }
+        .notif-kicker { font-size: 11.5px; font-weight: 700; color: #ff3366; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+        .notif-kicker.is-offer { color: #f59e0b; }
+        .notif-optin { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,51,102,0.16), rgba(255,51,102,0.04)); border: 1px solid rgba(255,51,102,0.3); }
+        .notif-optin-icon { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #ff3366; color: #fff; }
+        .notif-optin-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .notif-optin-body b { font-size: 14.5px; color: #f0f6fc; }
+        .notif-optin-body span { font-size: 12.5px; color: #c9d1d9; line-height: 1.35; }
+        .notif-settings-page { position: fixed; inset: 0; z-index: 88; background: #0d1117; overflow-y: auto; padding-bottom: 110px; text-align: left; }
+        .ns-notice { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #d29922; background: rgba(210,153,34,0.1); border: 1px solid rgba(210,153,34,0.35); }
+        .ns-card { background: #161b22; border: 1px solid #21262d; border-radius: 18px; padding: 4px 14px; margin-top: 14px; }
+        .ns-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; margin: 0; cursor: pointer; }
+        .ns-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .ns-row-text b { font-size: 15px; color: #f0f6fc; }
+        .ns-row-text small { font-size: 12.5px; color: #8b949e; font-weight: 500; line-height: 1.4; }
+        .ns-sub { border-top: 1px solid #21262d; padding: 12px 0 2px; }
+        .ns-sub-label { font-size: 12px; font-weight: 700; color: #7d8590; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .ns-sub.ns-disabled { opacity: 0.4; pointer-events: none; }
+        .ns-chips { flex-wrap: wrap; margin: 0 0 12px; padding: 0; overflow: visible; }
+        .ns-switch { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; flex-shrink: 0; margin: 0; padding: 0; border-radius: 999px; background: #30363d; border: none; position: relative; cursor: pointer; transition: background 0.18s ease; }
+        .ns-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.18s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .ns-switch:checked { background: #ff3366; }
+        .ns-switch:checked::after { transform: translateX(18px); }
+        .ns-loc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+        #nsCityInput { margin-bottom: 12px; }
+        #nsSaveBtn { padding: 15px; font-size: 15px; border-radius: 16px; }
     </style>
 </head>
 <body>
@@ -1732,6 +1986,10 @@
             <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg></div>
             <div class="brand-name">QaPoBojm</div>
             <div class="brand-tagline">Plan anything with your people.</div>
+        </div>
+        <div id="inviteBanner" class="invite-banner hidden">
+            <b>You're invited to an event</b>
+            <span>Sign in, or enter a nickname below to join as a guest. Code <b id="inviteBannerCode"></b></span>
         </div>
         <h2 id="authTitle">Sign in to Dashboard</h2>
         
@@ -1784,9 +2042,33 @@
                     <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
                     <span id="notifBadge" class="hidden" style="position: absolute; top: -3px; right: -3px; background: #ff3366; color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 3px; border: 2px solid #161b22;">0</span>
                 </button>
-                <div id="notifDropdown" class="hidden" style="position: absolute; top: 44px; right: -70px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 8px; width: 260px; max-height: 340px; overflow-y: auto; box-shadow: 0 14px 34px rgba(0,0,0,0.55); z-index: 80; text-align: left;">
-                    <div style="font-size: 12px; font-weight: 700; color: #f0f6fc; padding: 4px 6px 8px;">Notifications</div>
-                    <div id="notifList"></div>
+                <div id="notifDropdown" class="hidden notif-page">
+                    <div class="profile-page-header notif-page-header">
+                        <button type="button" id="closeNotifPageBtn" class="page-back-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                        <h3 class="page-title">Notifications</h3>
+                        <button type="button" id="openNotifSettingsBtn" class="page-back-btn" title="Notification settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+                    </div>
+                    <div class="profile-page-inner">
+                        <div id="notifOptInCard" class="notif-optin hidden">
+                            <div class="notif-optin-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/><path d="M12 2v1"/></svg></div>
+                            <div class="notif-optin-body">
+                                <b>Get alerts for things near you</b>
+                                <span>New sports games, dinners, trips and venue offers in your area.</span>
+                            </div>
+                            <button type="button" id="notifOptInBtn" class="notif-btn">Turn on</button>
+                        </div>
+                        <div id="notifTabs" class="notif-tabs">
+                            <button type="button" class="notif-tab active" data-tab="all">All<span class="notif-tab-count hidden">0</span></button>
+                            <button type="button" class="notif-tab" data-tab="invites">Invites<span class="notif-tab-count hidden">0</span></button>
+                            <button type="button" class="notif-tab" data-tab="nearby">Nearby<span class="notif-tab-count hidden">0</span></button>
+                            <button type="button" class="notif-tab" data-tab="offers">Offers<span class="notif-tab-count hidden">0</span></button>
+                        </div>
+                        <div id="notifToolbar" class="notif-toolbar hidden">
+                            <button type="button" id="notifMarkAllBtn" class="link-btn">Mark all as read</button>
+                            <button type="button" id="notifClearBtn" class="link-btn notif-clear">Clear all</button>
+                        </div>
+                        <div id="notifList"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1820,6 +2102,7 @@
             </div>
             <button type="button" id="peopleToggleBtn" class="filter-chip"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>People</button>
             <button type="button" id="joinToggleBtn" class="filter-chip"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Join</button>
+            <button type="button" id="offersToggleBtn" class="filter-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Offers</button>
         </div>
 
         <div id="joinCodeRow" style="display: none; gap: 6px; margin-bottom: 12px;">
@@ -1884,6 +2167,7 @@
                 </div>
                 <b id="profileMenuName" class="profile-name">User</b>
                 <div id="profileEmail" class="profile-email"></div>
+                <div id="profileBusinessBadge" class="profile-biz-badge hidden"><svg width="14" height="14" viewBox="0 0 24 24"><path fill="#2f81f7" d="M12 1.8l2.6 1.9 3.2-.2 1 3 2.7 1.8-1 3.1 1 3.1-2.7 1.8-1 3-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3-2.7-1.8 1-3.1-1-3.1 2.7-1.8 1-3 3.2.2z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Business account</div>
             </div>
             <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
 
@@ -1911,6 +2195,87 @@
         </div>
     </div>
 
+    <!-- Notification settings -->
+    <div id="notifSettingsPage" class="hidden notif-settings-page">
+        <div class="profile-page-header notif-page-header">
+            <button type="button" id="closeNotifSettingsBtn" class="page-back-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <h3 class="page-title">Notification settings</h3>
+            <span style="width: 38px;"></span>
+        </div>
+        <div class="profile-page-inner">
+            <div id="nsServerNotice" class="ns-notice hidden">Nearby alerts aren't switched on on the server yet. You can choose your settings, but saving will work once the setup is done.</div>
+
+            <div class="ns-card">
+                <label class="ns-row">
+                    <span class="ns-row-text"><b>New events nearby</b><small>Public events people create in your area</small></span>
+                    <input type="checkbox" id="nsEventsToggle" class="ns-switch">
+                </label>
+                <div id="nsEventCatsWrap" class="ns-sub"><div class="ns-sub-label">Categories</div><div id="nsEventCats" class="quick-chips ns-chips"></div></div>
+            </div>
+
+            <div class="ns-card">
+                <label class="ns-row">
+                    <span class="ns-row-text"><b>Offers from venues</b><small>Happy hours, live music and deals from verified places</small></span>
+                    <input type="checkbox" id="nsOffersToggle" class="ns-switch">
+                </label>
+                <div id="nsOfferCatsWrap" class="ns-sub"><div class="ns-sub-label">Categories</div><div id="nsOfferCats" class="quick-chips ns-chips"></div></div>
+            </div>
+
+            <div class="ns-card">
+                <div class="ns-row"><span class="ns-row-text"><b>Area</b><small>What counts as "near you"</small></span></div>
+                <div class="ns-sub">
+                    <div id="nsAreaMode" class="segmented-control" style="margin-bottom: 12px;">
+                        <button type="button" class="seg-btn active" data-mode="radius">Distance</button>
+                        <button type="button" class="seg-btn" data-mode="city">My city</button>
+                    </div>
+                    <div id="nsRadiusWrap">
+                        <div id="nsRadiusChips" class="quick-chips ns-chips"><button type="button" class="quick-chip" data-km="5">5 km</button><button type="button" class="quick-chip" data-km="10">10 km</button><button type="button" class="quick-chip" data-km="25">25 km</button><button type="button" class="quick-chip" data-km="50">50 km</button></div>
+                        <button type="button" id="nsUseLocationBtn" class="secondary-btn ns-loc-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Use my current location</button>
+                        <div id="nsLocationStatus" class="field-hint">No location saved yet.</div>
+                    </div>
+                    <div id="nsCityWrap" class="hidden">
+                        <input type="text" id="nsCityInput" placeholder="e.g. Prishtina" autocomplete="off">
+                        <div class="field-hint" style="margin-top: -6px;">Only events and offers with this city are sent to you.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ns-card">
+                <div class="ns-row"><span class="ns-row-text"><b>Always on</b><small>Event invites and friend requests. Chat sounds can be muted inside each event with the 🔔 button.</small></span></div>
+            </div>
+            <p class="field-hint" style="margin: 2px 4px 16px;">You'll get at most 5 nearby alerts a day. Only public events and offers are included — never private or friends-only ones.</p>
+            <button type="button" id="nsSaveBtn">Save settings</button>
+        </div>
+    </div>
+
+    <!-- Offer page (business offers) -->
+    <div id="offerPage" class="hidden offer-page">
+        <div class="offer-inner">
+            <div class="room-topbar">
+                <button type="button" id="closeOfferPageBtn" class="page-back-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <span class="room-topbar-title">Offer</span>
+                <span style="width: 38px;"></span>
+            </div>
+            <div class="room-hero">
+                <div id="offerHeroImg" class="room-hero-img"></div>
+                <div class="room-hero-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Offer</span></div>
+            </div>
+            <div class="offer-biz">
+                <span id="offerBizAvatar"></span>
+                <span id="offerBizName" class="offer-biz-name"></span>
+            </div>
+            <h2 id="offerTitle" class="room-title"></h2>
+            <div class="offer-info-card">
+                <div class="offer-info-row"><span class="offer-info-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span id="offerWhen"></span></div>
+                <div class="offer-info-row" id="offerPlaceRow"><span class="offer-info-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span id="offerPlace"></span><a id="offerMapsLink" class="offer-maps-link" target="_blank" rel="noopener">Map ›</a></div>
+            </div>
+            <p id="offerDescription" class="offer-desc hidden"></p>
+            <button type="button" id="offerGoBtn" class="offer-go-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>Go with friends</button>
+            <button type="button" id="offerShareBtn" class="secondary-btn offer-share-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share offer</button>
+            <button type="button" id="offerDeleteBtn" class="leave-link hidden">Delete offer</button>
+        </div>
+    </div>
+
     <!-- Fixed bottom navigation -->
     <nav id="bottomNavBar" class="bottom-nav-bar hidden">
         <button type="button" id="bnHome" class="bottom-nav-item active"><span class="bn-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span>Home</button>
@@ -1933,85 +2298,150 @@
         </div>
 
         <div id="createRoomPanel">
-            <label for="eventCoverInput">Event Cover Photo <span style="color:#8b949e; font-weight: 400;">- optional</span></label>
-            <button type="button" id="eventCoverTriggerBtn" class="cover-upload-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Add a cover photo</span></button>
-            <input type="file" id="eventCoverInput" accept="image/*" class="hidden">
-            <div id="eventCoverPreview" class="hidden" style="margin: -6px 0 14px; border-radius: 12px; overflow: hidden; height: 100px;"></div>
-
-            <label>Event Category</label>
-            <div class="filter-chips-row" id="eventCategoryChips" style="margin-bottom: 14px;">
-                <button type="button" class="filter-chip active" data-value="Ushqim">🍔 Food</button>
-                <button type="button" class="filter-chip" data-value="Termin">⚽ Sports</button>
-                <button type="button" class="filter-chip" data-value="Shetitje">🚗 Travel</button>
-                <button type="button" class="filter-chip" data-value="Tjetër">🎉 Other</button>
-            </div>
-            <select id="eventCategory" class="hidden">
-                <option value="Ushqim">🍔 Food / Restaurants</option>
-                <option value="Termin">⚽ Activity / Sports</option>
-                <option value="Shetitje">🚗 Trip / Travel</option>
-                <option value="Tjetër">🎉 Other</option>
-            </select>
-
-            <div id="nearbySuggestionsPanel" class="hidden" style="margin-bottom: 14px;">
-                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <label style="margin-bottom: 0;">📍 Nearby Suggestions</label>
-                    <button type="button" id="hideNearbySuggestionsBtn" class="secondary-btn" style="width: auto; margin-bottom: 0; padding: 4px 10px; font-size: 10px;">Hide</button>
+            <!-- 1. What -->
+            <section class="form-section">
+                <div class="form-section-title"><span class="form-step">1</span>What</div>
+                <div id="postTypeSwitch" class="segmented-control hidden" style="margin-bottom: 8px;">
+                    <button type="button" class="seg-btn active" data-type="event">Event</button>
+                    <button type="button" class="seg-btn" data-type="offer">Offer</button>
                 </div>
-                <div id="nearbySuggestionsSelectedRow" class="hidden" style="display:flex; justify-content:space-between; align-items:center; background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); border-radius: 10px; padding: 9px 10px; font-size: 12px; color:#3fb950;">
-                    <span id="nearbySuggestionsSelectedText"></span>
-                    <button type="button" id="changeNearbySuggestionBtn" class="secondary-btn" style="width: auto; margin-bottom: 0; padding: 4px 10px; font-size: 10px;">Change</button>
+                <p class="field-hint offer-only" style="margin: 0 0 14px;">Offers show on Home for everyone nearby. People don't join an offer — they tap "Go with friends" to plan a visit.</p>
+                <button type="button" id="eventCoverTriggerBtn" class="cover-upload-tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Add a cover photo <small>(optional)</small></span></button>
+                <input type="file" id="eventCoverInput" accept="image/*" class="hidden">
+                <div id="eventCoverPreview" class="hidden" style="margin: -6px 0 14px; border-radius: 12px; overflow: hidden; height: 100px;"></div>
+
+                <label for="newRoomName"><span class="event-only-inline">Event name</span><span class="offer-only-inline">Offer title</span></label>
+                <input type="text" id="newRoomName" placeholder="e.g. Friday pizza night" maxlength="60" autocomplete="off">
+                <div id="nameError" class="field-error hidden">Give your event a name.</div>
+                <div class="offer-only">
+                    <label for="offerDescriptionInput">Details <small>(optional)</small></label>
+                    <textarea id="offerDescriptionInput" rows="3" maxlength="400" placeholder="e.g. All cocktails €4, beer €2. Live DJ from 21:00."></textarea>
                 </div>
-                <div id="nearbySuggestionsList" style="display:flex; flex-direction:column; gap:6px; max-height: 220px; overflow-y:auto;"></div>
-            </div>
 
-            <label for="newRoomName">Event name</label>
-            <input type="text" id="newRoomName" placeholder="e.g. Office Lunch, Friday Pizza...">
+                <label>Category</label>
+                <div class="tile-grid" id="eventCategoryChips">
+                    <button type="button" class="filter-chip active" data-value="Ushqim"><span class="tile-emoji">🍔</span><span>Food</span></button>
+                    <button type="button" class="filter-chip" data-value="Termin"><span class="tile-emoji">⚽</span><span>Sports</span></button>
+                    <button type="button" class="filter-chip" data-value="Shetitje"><span class="tile-emoji">🚗</span><span>Trip</span></button>
+                    <button type="button" class="filter-chip" data-value="Tjetër"><span class="tile-emoji">🎉</span><span>Other</span></button>
+                </div>
+                <select id="eventCategory" class="hidden">
+                    <option value="Ushqim">🍔 Food / Restaurants</option>
+                    <option value="Termin">⚽ Activity / Sports</option>
+                    <option value="Shetitje">🚗 Trip / Travel</option>
+                    <option value="Tjetër">🎉 Other</option>
+                </select>
+            </section>
 
-            <label>Decision Method</label>
-            <div class="filter-chips-row" id="decisionMethodChips" style="margin-bottom: 14px;">
-                <button type="button" class="filter-chip active" data-value="inout">✅ In/Out</button>
-                <button type="button" class="filter-chip" data-value="spin">🎡 Spin</button>
-                <button type="button" class="filter-chip" data-value="poll">📊 Poll</button>
-            </div>
-            <select id="decisionMethod" class="hidden">
-                <option value="inout" selected>✅ In / Out</option>
-                <option value="spin">🎡 Spin the Wheel</option>
-                <option value="poll">📊 Vote Poll</option>
-            </select>
+            <!-- 2. When & where -->
+            <section class="form-section">
+                <div class="form-section-title"><span class="form-step">2</span>When &amp; where</div>
+                <label>Day</label>
+                <div class="quick-chips" id="quickDateChips">
+                    <button type="button" class="quick-chip" data-day="today">Today</button>
+                    <button type="button" class="quick-chip" data-day="tomorrow">Tomorrow</button>
+                    <button type="button" class="quick-chip" data-day="weekend">Weekend</button>
+                    <button type="button" class="quick-chip" data-day="custom">Pick date</button>
+                </div>
+                <label>Time</label>
+                <div class="quick-chips" id="quickTimeChips">
+                    <button type="button" class="quick-chip" data-time="18:00">18:00</button>
+                    <button type="button" class="quick-chip" data-time="19:00">19:00</button>
+                    <button type="button" class="quick-chip" data-time="20:00">20:00</button>
+                    <button type="button" class="quick-chip" data-time="21:00">21:00</button>
+                    <button type="button" class="quick-chip" data-time="custom">Other</button>
+                </div>
+                <input type="datetime-local" id="eventTime" class="event-time-input">
+                <div id="eventTimeSummary" class="field-hint">No date yet — you can also leave it open.</div>
+                <div class="offer-only">
+                    <div id="offerTimeError" class="field-error hidden">Pick when the offer starts.</div>
+                    <label for="offerEndTime">Ends at <small>(optional)</small></label>
+                    <input type="time" id="offerEndTime" class="event-time-input">
+                    <label>Repeats</label>
+                    <div id="offerRepeatSwitch" class="segmented-control" style="margin-bottom: 14px;">
+                        <button type="button" class="seg-btn active" data-repeat="none">Once</button>
+                        <button type="button" class="seg-btn" data-repeat="daily">Every day</button>
+                        <button type="button" class="seg-btn" data-repeat="weekly">Every week</button>
+                    </div>
+                </div>
 
-            <label for="eventTime">Date &amp; time</label>
-            <input type="datetime-local" id="eventTime">
+                <div id="standardLocationContainer">
+                    <label for="eventLocation">Where <small>(optional)</small></label>
+                    <input type="text" id="eventLocation" placeholder="Address or place name" autocomplete="off">
+                </div>
 
-            <label for="eventCapacity">Max Capacity <span style="color:#8b949e; font-weight: 400;">- optional, leave empty for unlimited</span></label>
-            <input type="number" id="eventCapacity" min="1" placeholder="e.g. 12">
+                <div id="travelLocationContainer" class="hidden">
+                    <label for="startPointInput">Start point <small>(optional)</small></label>
+                    <input type="text" id="startPointInput" placeholder="e.g. Prishtina Bus Station" autocomplete="off">
 
-            <div id="standardLocationContainer">
-                <label for="eventLocation">Event Location (address or place name) <span style="color:#8b949e; font-weight: 400;">- optional</span></label>
-                <input type="text" id="eventLocation" placeholder="e.g. Skanderbeg Square, Tirana">
-            </div>
+                    <label for="destinationInput">Destination <small>(optional)</small></label>
+                    <input type="text" id="destinationInput" placeholder="e.g. Ohrid, North Macedonia" autocomplete="off">
+                </div>
 
-            <div id="travelLocationContainer" class="hidden">
-                <label for="startPointInput">🚩 Start Point <span style="color:#8b949e; font-weight: 400;">- optional</span></label>
-                <input type="text" id="startPointInput" placeholder="e.g. Prishtina Bus Station">
+                <div id="nearbySuggestionsPanel" class="hidden" style="margin-bottom: 4px;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label style="margin: 0;">Suggestions near you</label>
+                        <button type="button" id="hideNearbySuggestionsBtn" class="link-btn">Hide</button>
+                    </div>
+                    <div id="nearbySuggestionsSelectedRow" class="hidden" style="display:flex; justify-content:space-between; align-items:center; background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); border-radius: 12px; padding: 9px 12px; font-size: 13px; color:#3fb950;">
+                        <span id="nearbySuggestionsSelectedText"></span>
+                        <button type="button" id="changeNearbySuggestionBtn" class="link-btn">Change</button>
+                    </div>
+                    <div id="nearbySuggestionsList" style="display:flex; flex-direction:column; gap:6px; max-height: 220px; overflow-y:auto;"></div>
+                </div>
+            </section>
 
-                <label for="destinationInput">🏁 Destination <span style="color:#8b949e; font-weight: 400;">- optional</span></label>
-                <input type="text" id="destinationInput" placeholder="e.g. Ohrid, North Macedonia">
-            </div>
+            <!-- 3. How to decide -->
+            <section class="form-section event-only">
+                <div class="form-section-title"><span class="form-step">3</span>How to decide</div>
+                <div class="method-cards" id="decisionMethodChips">
+                    <button type="button" class="filter-chip active" data-value="inout"><span class="tile-emoji">✅</span><span class="method-text"><b>In / Out</b><small>See who's coming</small></span></button>
+                    <button type="button" class="filter-chip" data-value="spin"><span class="tile-emoji">🎡</span><span class="method-text"><b>Spin the wheel</b><small>Let luck pick a place</small></span></button>
+                    <button type="button" class="filter-chip" data-value="poll"><span class="tile-emoji">📊</span><span class="method-text"><b>Poll</b><small>Vote on places or dates</small></span></button>
+                </div>
+                <select id="decisionMethod" class="hidden">
+                    <option value="inout" selected>✅ In / Out</option>
+                    <option value="spin">🎡 Spin the Wheel</option>
+                    <option value="poll">📊 Vote Poll</option>
+                </select>
+            </section>
 
-            <label>Room Visibility</label>
-            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <button type="button" id="visPrivateBtn" class="vis-toggle-btn active" style="padding: 10px 4px; font-size: 12px;">🔒 Private</button>
-                <button type="button" id="visFriendsBtn" class="vis-toggle-btn" style="padding: 10px 4px; font-size: 12px;">👥 Friends</button>
-                <button type="button" id="visPublicBtn" class="vis-toggle-btn" style="padding: 10px 4px; font-size: 12px;">🌍 Public</button>
-            </div>
-            <p id="visibilityHint" style="font-size: 10.5px; color: #8b949e; margin: -8px 0 12px; text-align: left;">Nobody can see this event unless you send them the code or invite them directly.</p>
+            <!-- 4. Who can join -->
+            <section class="form-section">
+                <div class="form-section-title"><span class="form-step"><span class="event-only-inline">4</span><span class="offer-only-inline">3</span></span><span class="event-only-inline">Who can join</span><span class="offer-only-inline">Where people find it</span></div>
+                <div class="event-only">
+                <div class="segmented-control" style="margin-bottom: 8px;">
+                    <button type="button" id="visPrivateBtn" class="seg-btn vis-toggle-btn active">Private</button>
+                    <button type="button" id="visFriendsBtn" class="seg-btn vis-toggle-btn">Friends</button>
+                    <button type="button" id="visPublicBtn" class="seg-btn vis-toggle-btn">Public</button>
+                </div>
+                <p id="visibilityHint" class="field-hint" style="margin: 0 0 12px;">Only people with the code or invite link can join.</p>
+                </div>
 
-            <div id="publicCityContainer" class="hidden">
-                <label for="newRoomCity">City (so people can find it) </label>
-                <input type="text" id="newRoomCity" placeholder="e.g. Prishtina">
-            </div>
+                <div id="publicCityContainer" class="hidden">
+                    <label for="newRoomCity">City <small>(so people nearby can find it)</small></label>
+                    <input type="text" id="newRoomCity" placeholder="e.g. Prishtina" autocomplete="off">
+                    <div id="cityError" class="field-error hidden">Add a city so people can find this public event.</div>
+                </div>
 
-            <button id="createRoomBtn">Create event</button>
+                <div class="event-only">
+                <label>Max people</label>
+                <div class="stepper">
+                    <button type="button" id="capMinusBtn" class="stepper-btn" title="Less">−</button>
+                    <span id="capValue" class="stepper-value">No limit</span>
+                    <button type="button" id="capPlusBtn" class="stepper-btn" title="More">+</button>
+                </div>
+                </div>
+                <input type="number" id="eventCapacity" min="1" class="hidden">
+            </section>
+
+            <!-- Preview -->
+            <section class="form-section form-preview">
+                <div class="form-section-title">Preview</div>
+                <div id="createPreview"></div>
+            </section>
+
+            <button id="createRoomBtn" disabled>Create event</button>
         </div>
     </div>
 
@@ -2141,7 +2571,7 @@
     </div>
 
     <!-- Photo Access Priming Modal -->
-    <div class="card hidden" id="photoPermissionModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 103; width: 86%; max-width: 320px; text-align: center;">
+    <div class="card hidden" id="photoPermissionModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 130; width: 86%; max-width: 320px; text-align: center;">
         <div style="font-size: 30px; margin-bottom: 8px;">🖼️</div>
         <h3 style="margin: 0 0 8px; font-size: 15px;">Access Your Photos?</h3>
         <p id="photoPermissionText" style="font-size: 12px; color: #8b949e; margin-bottom: 16px;">QaPoBojm would like to access your photos so you can upload an image.</p>
@@ -2151,18 +2581,22 @@
 
     <!-- Waiting for host approval -->
     <div class="card hidden" id="pendingApprovalCard" style="text-align: center;">
-        <div id="pendingApprovalIcon" style="font-size: 40px; margin-bottom: 10px;">⏳</div>
-        <h2 id="pendingApprovalTitle" style="font-size: 17px; margin-bottom: 6px;">Waiting for approval...</h2>
+        <div id="pendingApprovalIcon" class="pending-icon is-waiting"></div>
+        <h2 id="pendingApprovalTitle" style="font-size: 17px; margin-bottom: 6px;">Waiting for the host</h2>
         <p id="pendingApprovalRoomName" style="font-size: 13px; color: #8b949e; margin-bottom: 20px;"></p>
         <p id="pendingApprovalMessage" style="font-size: 12px; color: #8b949e; margin-bottom: 20px;">The host needs to approve your request before you can join this event.</p>
-        <button class="secondary-btn" id="cancelJoinRequestBtn">Cancel Request</button>
+        <button class="secondary-btn" id="cancelJoinRequestBtn">Cancel request</button>
     </div>
 
     <!-- 3. Active Room Card -->
     <div class="card hidden" id="roomCard">
+        <div class="room-topbar">
+            <button id="backToPortalBtn" class="page-back-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <span id="roomTopbarTitle" class="room-topbar-title"></span>
+            <span style="width: 38px;"></span>
+        </div>
         <div class="room-hero">
             <div id="roomCoverBanner" class="room-hero-img"></div>
-            <button id="backToPortalBtn" class="hero-icon-btn" title="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
             <div class="room-hero-tag"><span id="roomCategoryIcon">⚡</span><span id="roomCategoryTag">QaPoBojm</span></div>
         </div>
         <h2 id="roomTitle" class="room-title">Room Name</h2>
@@ -2170,6 +2604,25 @@
         <div class="room-code-badge">
             <span class="meta-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Code <b id="displayRoomCode">----</b></span>
             <span id="countdownInline" class="meta-chip hidden"></span>
+        </div>
+
+        <!-- Share invite + Add to calendar -->
+        <div class="room-actions">
+            <div class="room-action-wrap">
+                <button type="button" id="shareInviteBtn" class="room-action-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share invite</button>
+                <div id="shareInviteMenu" class="action-menu hidden">
+                    <button type="button" class="action-menu-item" id="shareNativeBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share via…</button>
+                    <button type="button" class="action-menu-item" id="shareWhatsappBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.8c.2 2.6 2.4 5 5.2 5.6l1.1-1.2-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg>WhatsApp</button>
+                    <button type="button" class="action-menu-item" id="shareCopyBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>Copy invite link</span></button>
+                </div>
+            </div>
+            <div class="room-action-wrap">
+                <button type="button" id="addToCalBtn" class="room-action-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18M12 13.5v4.5M9.75 15.75h4.5"/></svg>Add to calendar</button>
+                <div id="addToCalMenu" class="action-menu hidden">
+                    <button type="button" class="action-menu-item" id="calGoogleBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Google Calendar</button>
+                    <button type="button" class="action-menu-item" id="calIcsBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Apple / Outlook (.ics)</button>
+                </div>
+            </div>
         </div>
 
         <div class="members-box" id="openMembersModal">
@@ -2193,6 +2646,14 @@
                 <div style="display: flex; gap: 6px;">
                     <input type="text" id="optionInput" placeholder="Name..." style="margin-bottom: 0;">
                     <button id="addOptBtn" style="width: 80px; margin-bottom: 0;">Add</button>
+                </div>
+                <div id="dateOptionRow" class="date-option-row hidden">
+                    <button type="button" id="toggleDateOptBtn" class="date-opt-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18M12 13.5v4.5M9.75 15.75h4.5"/></svg>Add a date &amp; time option</button>
+                    <div id="dateOptInputs" class="date-opt-inputs hidden">
+                        <input type="datetime-local" id="dateOptInput">
+                        <button type="button" id="addDateOptBtn">Add</button>
+                    </div>
+                    <div class="date-opt-hint">Tip: add 2–4 dates and let everyone vote on "When can everyone?"</div>
                 </div>
             </div>
 
@@ -2330,13 +2791,61 @@
         <img id="avatarLightboxImg" src="" style="width: min(85vw, 420px); height: min(85vw, 420px); max-height: 80vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); object-fit: cover; background: #161b22;">
     </div>
 
-    <div class="card hidden" id="membersModal" style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; width:300px;">
-        <h3 style="margin-top: 0; color: #ff3366; font-size: 18px;">Room Members</h3>
-        <ul id="modalMembersList" style="text-align: left; max-height: 150px; overflow-y: auto;"></ul>
-        <button class="secondary-btn" id="closeModalBtn" style="margin-top: 15px; margin-bottom: 0;">Close</button>
+    <div class="hidden bottom-sheet" id="membersModal">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+            <h3 class="sheet-title">Members <span id="membersSheetCount" class="sheet-count"></span></h3>
+            <button type="button" class="page-back-btn" id="closeModalBtn" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <ul id="modalMembersList" class="sheet-list"></ul>
     </div>
 
     <script>
+        // ==================== DEMO EVENTS ====================
+        // Evente/oferta shembull që shfaqen gjithmonë te Home (vetëm për të parë dizajnin).
+        // KUJDES: i shohin edhe përdoruesit e vërtetë — ndryshoje në false para publikimit.
+        const SHOW_DEMO_EVENTS = true;
+
+        function getDemoRooms(category, city) {
+            if (!SHOW_DEMO_EVENTS) return [];
+            const at = (dayOffset, hh, mm = 0) => {
+                const d = new Date();
+                d.setDate(d.getDate() + dayOffset);
+                d.setHours(hh, mm, 0, 0);
+                const p = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+            };
+            const nowMinus = (min) => {
+                const d = new Date(Date.now() - min * 60000);
+                const p = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+            };
+            const people = (n) => ['Arta', 'Blerim', 'Dren', 'Elira', 'Fisnik', 'Gent', 'Hana', 'Ilir', 'Jeta', 'Kushtrim', 'Lira', 'Mal'].slice(0, n);
+            const list = [
+                { code: 'DEMO01', cover_url: 'demo-covers/basketball.jpg', name: 'Basketball 3v3', category: 'Termin', event_time: nowMinus(30), members: people(5), capacity: 6, location: 'Pallati i Rinisë, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO02', cover_url: 'demo-covers/futsal.jpg', name: 'Sunset futsal 5v5', category: 'Termin', event_time: at(0, 20, 0), members: people(8), capacity: 10, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO03', cover_url: 'demo-covers/burger.jpg', name: 'Burger night', category: 'Ushqim', event_time: at(0, 21, 30), members: people(4), capacity: null, location: 'Route 66, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO04', cover_url: 'demo-covers/cocktails.jpg', type: 'offer', name: 'Happy hour – cocktails €4', category: 'Ushqim', event_time: at(-1, 18, 0), end_time: at(-1, 20, 0), repeat: 'daily', admin: 'Route 66 Bar', admin_id: 'demo-biz-1', location: 'Route 66, Prishtina', city: 'Prishtina', description: 'All cocktails €4, beer €2 between 18:00 and 20:00. Bring your friends!', members: [] },
+                { code: 'DEMO05', name: 'Morning run – Germia', category: 'Termin', event_time: at(1, 8, 0), members: people(3), capacity: null, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO06', cover_url: 'demo-covers/boardgames.jpg', name: 'Board games & pizza', category: 'Tjetër', event_time: at(1, 19, 0), members: people(6), capacity: 8, location: 'Dit e Nat, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO07', cover_url: 'demo-covers/jazz.jpg', type: 'offer', name: 'Live jazz night', category: 'Tjetër', event_time: at(1, 21, 0), end_time: at(1, 23, 30), repeat: 'weekly', admin: 'Jazz Club Prishtina', admin_id: 'demo-biz-2', location: 'Jazz Club, Prishtina', city: 'Prishtina', description: 'Live band every week from 21:00. Free entry, table reservations recommended.', members: [] },
+                { code: 'DEMO08', name: 'Padel doubles', category: 'Termin', event_time: at(2, 18, 0), members: people(4), capacity: 4, location: 'Padel Club, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO09', cover_url: 'demo-covers/sushi.jpg', name: 'Sushi dinner', category: 'Ushqim', event_time: at(2, 20, 30), members: people(5), capacity: 6, location: 'Sushi Bar Tokyo, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO10', cover_url: 'demo-covers/ohrid.jpg', name: 'Weekend trip to Ohrid', category: 'Shetitje', event_time: at(3, 7, 0), members: people(9), capacity: 12, location: 'Prishtina Bus Station', destination: 'Ohrid, North Macedonia', city: 'Prishtina' },
+                { code: 'DEMO11', type: 'offer', name: '2-for-1 pizza', category: 'Ushqim', event_time: at(4, 12, 0), end_time: at(4, 22, 0), repeat: 'weekly', admin: 'Pizzeria Napoli', admin_id: 'demo-biz-3', location: 'Pizzeria Napoli, Prishtina', city: 'Prishtina', description: 'Order one pizza, get the second free — all day.', members: [] },
+                { code: 'DEMO12', name: 'Karaoke night', category: 'Tjetër', event_time: at(4, 21, 0), members: people(7), capacity: null, location: 'Soma Book Station, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO13', name: 'Hike to Rugova canyon', category: 'Shetitje', event_time: at(6, 9, 0), members: people(6), capacity: 15, location: 'Peja', destination: 'Rugova Canyon', city: 'Peja' }
+            ].map(r => ({ type: 'event', repeat: 'none', visibility: 'public', method: 'inout', admin: 'QaPoBojm', admin_id: 'demo-user', ...r, _demo: true }));
+            return list.filter(r => (!category || r.category === category) && (!city || String(r.city || '').toLowerCase().includes(String(city).toLowerCase())));
+        }
+        const DEMO_CREATOR_PROFILES = {
+            'demo-biz-1': { id: 'demo-biz-1', name: 'Route 66 Bar' },
+            'demo-biz-2': { id: 'demo-biz-2', name: 'Jazz Club Prishtina' },
+            'demo-biz-3': { id: 'demo-biz-3', name: 'Pizzeria Napoli' },
+            'demo-user': { id: 'demo-user', name: 'QaPoBojm' }
+        };
+        // ==================== END DEMO EVENTS ====================
+
         const SUPABASE_URL = 'https://tdgwfzisedycdgjbutjq.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_aOVuNValCURcypfvaLmX8A_68N58Mqq';
         const mySupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -2595,6 +3104,7 @@
             roomsGrid.classList.add('hidden');
             resetDiscoverFilterUI();
             fetchPublicRooms('', '');
+            setTimeout(consumePendingJoin, 0);
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -2645,10 +3155,10 @@
                     options: { data: { full_name: name } }
                 });
                 if (error) {
-                    alert('Signup Error: ' + error.message);
+                    showToast('Signup Error: ' + error.message);
                     return;
                 }
-                alert('Account created successfully! You can now log in.');
+                showToast('Account created successfully! You can now log in.');
                 isSignUp = false;
                 authTitle.textContent = "Sign in to Dashboard";
                 authBtn.textContent = "Sign in & Continue";
@@ -2660,7 +3170,7 @@
 
             const { data, error } = await mySupabase.auth.signInWithPassword({ email, password });
             if (error) {
-                alert('Login Error: ' + error.message);
+                showToast('Login Error: ' + error.message);
                 return;
             }
 
@@ -2684,6 +3194,7 @@
         // nga tipi i kolonës). Kjo garanton që dhomat e bashkuara TË MOS humbasin kurrë.
         async function fetchRoomsFromSupabase() {
             if (!currentUser.id) { renderRoomsGrid([]); return; }
+            showFeedSkeleton(roomsGrid);
 
             const { data: memberRows, error: memberError } = await mySupabase
                 .from('room_members')
@@ -2731,18 +3242,20 @@
             const nickname = guestNameInput.value.trim();
             const code = guestRoomCode.value.trim().toUpperCase();
 
-            if (!nickname) { alert("Please enter your nickname first!"); return; }
-            if (!code) { alert("Please enter a room code!"); return; }
+            if (!nickname) { showToast("Please enter your nickname first!"); return; }
+            if (!code) { showToast("Please enter a room code!"); return; }
 
             const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code).single();
             if (error || !data) {
-                alert("Room not found! Check the code.");
+                showToast("Room not found! Check the code.");
                 return;
             }
 
             currentUser.name = nickname;
             currentUser.isAdmin = false;
             currentUser.isAuthenticated = false;
+            try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) {}
+            document.getElementById('inviteBanner').classList.add('hidden');
 
             await requestToJoinRoom(data);
         });
@@ -2839,7 +3352,7 @@
                 pos = await getMyLocation();
             } catch (err) {
                 if (requestId === nearbySuggestionsRequestId) {
-                    nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">Enable location access on your device to see nearby suggestions — or just type the address manually below.</div>`;
+                    nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">Enable location access on your device to see nearby suggestions — or just type the address above.</div>`;
                 }
                 return;
             }
@@ -2879,17 +3392,27 @@
             } catch (err) {
                 console.error('Overpass fetch failed:', err);
                 if (requestId === nearbySuggestionsRequestId) {
-                    nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">Could not load nearby places right now. You can still type the location manually below.</div>`;
+                    nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">Could not load nearby places right now. You can still type the location above.</div>`;
                 }
             }
         }
 
+        // Vendi i zgjedhur nga sugjerimet: useri sheh vetëm emrin, koordinatat ruhen këtu
+        // dhe i bashkëngjiten lokacionit vetëm kur krijohet eventi (për pin të saktë në hartë).
+        let pickedSuggestion = null;
+        function getLocationForSave(rawText) {
+            const text = (rawText || '').trim();
+            if (pickedSuggestion && text === pickedSuggestion.name) {
+                return `${pickedSuggestion.name} (${pickedSuggestion.lat},${pickedSuggestion.lng})`;
+            }
+            return text;
+        }
         function renderNearbySuggestions(places) {
             nearbySuggestionsSelectedRow.classList.add('hidden');
             nearbySuggestionsList.classList.remove('hidden');
 
             if (places.length === 0) {
-                nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">No nearby places found in OpenStreetMap's data for this area. Type the location manually below.</div>`;
+                nearbySuggestionsList.innerHTML = `<div style="font-size:12px; color:#8b949e; padding:8px;">No nearby places found in OpenStreetMap's data for this area. Type the location above.</div>`;
                 return;
             }
             nearbySuggestionsList.innerHTML = places.map((p, i) => `
@@ -2902,7 +3425,9 @@
 
             nearbySuggestionsList.querySelectorAll('.nearby-suggestion-btn').forEach((btn, i) => {
                 btn.addEventListener('click', () => {
-                    eventLocationInput.value = `${places[i].name} (${places[i].lat},${places[i].lng})`;
+                    pickedSuggestion = { name: places[i].name, lat: places[i].lat, lng: places[i].lng };
+                    eventLocationInput.value = places[i].name;
+                    eventLocationInput.dispatchEvent(new Event('input'));
                     nearbySuggestionsSelectedText.textContent = `✅ Location set: ${places[i].name}`;
                     nearbySuggestionsList.classList.add('hidden');
                     nearbySuggestionsSelectedRow.classList.remove('hidden');
@@ -2950,9 +3475,9 @@
         });
 
         const VISIBILITY_HINTS = {
-            private: 'Nobody can see this event unless you send them the code or invite them directly.',
-            friends: 'Only your accepted friends will see this event, in their "Friends Events" feed.',
-            public: 'Anyone can find and join this event in "Discover Events".'
+            private: 'Only people with the code or invite link can join.',
+            friends: 'Your friends will see it in their Friends feed and can join.',
+            public: 'Anyone nearby can find it on Home and join.'
         };
         function setVisibility(value) {
             selectedVisibility = value;
@@ -2974,13 +3499,13 @@
             const capacityRaw = eventCapacityInput.value.trim();
             const capacity = capacityRaw ? parseInt(capacityRaw, 10) : null;
             const isTravel = category === 'Shetitje';
-            const location = isTravel ? startPointInput.value.trim() : eventLocationInput.value.trim();
+            const location = isTravel ? startPointInput.value.trim() : getLocationForSave(eventLocationInput.value);
             const destination = isTravel ? destinationInput.value.trim() : null;
             const city = newRoomCityInput.value.trim();
 
-            if (!roomName) { alert("Please give a name to the room!"); return; }
-            if (selectedVisibility === 'public' && !city) { alert("Please add a city so people can find this public event!"); return; }
-            if (capacityRaw && (isNaN(capacity) || capacity < 1)) { alert("Max Capacity must be a positive number."); return; }
+            if (!roomName) { showToast("Please give a name to the room!"); return; }
+            if (selectedVisibility === 'public' && !city) { showToast("Please add a city so people can find this public event!"); return; }
+            if (capacityRaw && (isNaN(capacity) || capacity < 1)) { showToast("Max Capacity must be a positive number."); return; }
 
             // Rate limiting: max 4 rooms per user per 24h, to prevent spam.
             const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -2990,8 +3515,9 @@
                 .eq('admin', currentUser.name)
                 .gte('created_at', since);
 
-            if (!countErr && count >= 4) {
-                alert("Keni arritur limitin e krijimit të dhomave për 24 orët e fundit.");
+            const isOfferPost = currentPostType === 'offer' && currentUser.isBusiness;
+            if (!isOfferPost && !countErr && count >= 4) {
+                showToast("You've reached the limit of 4 new events in 24 hours. Try again later.");
                 return;
             }
 
@@ -3015,6 +3541,8 @@
                 }
             }
 
+            if (!coverUrl && prefillCoverUrl) coverUrl = prefillCoverUrl; // foto nga oferta ("Go with friends")
+
             // Koordinatat e dhomës: nëse lokacioni u zgjodh nga "Nearby Suggestions" (ka
             // "(lat,lng)" të ngulitura), i përdorim ato direkt (precize, pa rrjet). Përndryshe
             // gjeokodojmë qytetin (nëse ka) përmes Nominatim, falas, për kërkim me rreze GPS.
@@ -3030,24 +3558,28 @@
                 location: location,
                 destination: destination,
                 cover_url: coverUrl,
-                visibility: selectedVisibility,
-                city: selectedVisibility === 'public' ? city : null,
+                visibility: isOfferPost ? 'public' : selectedVisibility,
+                city: (isOfferPost || selectedVisibility === 'public') ? city : null,
                 lat: coords.lat,
                 lng: coords.lng,
                 admin: currentUser.name,
                 admin_id: currentUser.id || null,
                 options: [],
                 votes: {},
-                members: [currentUser.name + " (Creator)"],
+                members: isOfferPost ? [] : [currentUser.name + " (Creator)"],
                 messages: []
             };
+            if (isOfferPost) {
+                Object.assign(newRoomData, buildOfferFields(eventTime));
+                newRoomData.capacity = null;
+            }
 
             const { error } = await mySupabase.from('rooms').insert([newRoomData]);
             createRoomBtn.disabled = false;
-            createRoomBtn.textContent = "Create Room";
+            createRoomBtn.textContent = "Create event";
 
             if (error) {
-                alert("Error creating room: " + error.message);
+                showToast("Error creating room: " + error.message);
                 return;
             }
 
@@ -3069,9 +3601,18 @@
             eventCoverPreview.style.backgroundImage = '';
             selectedCoverFile = null;
             setVisibility('private');
+            pickedSuggestion = null;
+            resetCreateFormExtras();
+            resetOfferFields();
             currentRoomCode = randomCode;
             await trackRoomMembership(randomCode);
             closeCreateModal();
+            if (isOfferPost) {
+                showToast('Offer published — it is now on Home for people nearby.', 'success');
+                if (typeof runDiscoverFetch === 'function') runDiscoverFetch();
+                openOfferPage(newRoomData);
+                return;
+            }
             enterRoom(newRoomData);
         });
 
@@ -3087,6 +3628,837 @@
                 eventCoverPreview.classList.add('hidden');
             }
         });
+
+
+        // ==================== NEW EVENT FORM: quick date/time, capacity, preview ====================
+        const quickDateChips = document.getElementById('quickDateChips');
+        const quickTimeChips = document.getElementById('quickTimeChips');
+        const eventTimeSummary = document.getElementById('eventTimeSummary');
+        const capValueEl = document.getElementById('capValue');
+        const createPreview = document.getElementById('createPreview');
+        const nameError = document.getElementById('nameError');
+        const cityError = document.getElementById('cityError');
+        let cityTouchedByUser = false;
+
+        const NAME_PLACEHOLDERS = {
+            'Ushqim': 'e.g. Friday pizza night',
+            'Termin': 'e.g. Sunday futsal 5v5',
+            'Shetitje': 'e.g. Weekend trip to Ohrid',
+            'Tjetër': 'e.g. Board games at my place'
+        };
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const toDateKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+        function quickDayDate(day) {
+            const d = new Date();
+            if (day === 'tomorrow') d.setDate(d.getDate() + 1);
+            if (day === 'weekend') {
+                const dow = d.getDay(); // 0 = Sun, 6 = Sat
+                if (dow !== 6 && dow !== 0) d.setDate(d.getDate() + (6 - dow));
+            }
+            return d;
+        }
+        function openNativePicker() {
+            try { if (eventTimeInput.showPicker) { eventTimeInput.showPicker(); return; } } catch (_) {}
+            eventTimeInput.focus();
+        }
+        function getEventParts() {
+            const v = eventTimeInput.value;
+            return v ? { date: v.slice(0, 10), time: v.slice(11, 16) } : { date: null, time: null };
+        }
+        function setEventParts(date, time) {
+            if (!date && !time) { eventTimeInput.value = ''; }
+            else eventTimeInput.value = `${date || toDateKey(new Date())}T${time || '19:00'}`;
+            syncDateTimeUI();
+        }
+        function syncDateTimeUI() {
+            const { date, time } = getEventParts();
+            const keys = { today: toDateKey(quickDayDate('today')), tomorrow: toDateKey(quickDayDate('tomorrow')), weekend: toDateKey(quickDayDate('weekend')) };
+            let matchedDay = false;
+            quickDateChips.querySelectorAll('.quick-chip').forEach(c => {
+                const on = !!date && c.dataset.day !== 'custom' && keys[c.dataset.day] === date && !matchedDay;
+                if (on) matchedDay = true;
+                c.classList.toggle('active', on);
+            });
+            quickDateChips.querySelector('[data-day="custom"]').classList.toggle('active', !!date && !matchedDay);
+            let matchedTime = false;
+            quickTimeChips.querySelectorAll('.quick-chip').forEach(c => {
+                const on = !!time && c.dataset.time === time;
+                if (on) matchedTime = true;
+                c.classList.toggle('active', on);
+                // Orët që kanë kaluar sot nuk mund të zgjidhen
+                if (c.dataset.time !== 'custom') {
+                    const past = date === keys.today && new Date(`${date}T${c.dataset.time}`) < new Date();
+                    c.disabled = past;
+                }
+            });
+            quickTimeChips.querySelector('[data-time="custom"]').classList.toggle('active', !!time && !matchedTime);
+
+            if (!date) {
+                eventTimeSummary.textContent = 'No date yet — you can also leave it open.';
+                eventTimeSummary.classList.remove('is-set', 'is-warning');
+            } else {
+                const when = new Date(eventTimeInput.value);
+                const isPast = when < new Date();
+                eventTimeSummary.textContent = (isPast ? 'This time has already passed · ' : '') +
+                    when.toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+                eventTimeSummary.classList.toggle('is-set', !isPast);
+                eventTimeSummary.classList.toggle('is-warning', isPast);
+            }
+            renderCreatePreview();
+        }
+        quickDateChips.querySelectorAll('.quick-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (chip.dataset.day === 'custom') { openNativePicker(); return; }
+                let { time } = getEventParts();
+                const date = toDateKey(quickDayDate(chip.dataset.day));
+                // Nëse zgjedh "Today" dhe ora ka kaluar, kalo te ora e plotë e ardhshme
+                if (chip.dataset.day === 'today' && (!time || new Date(`${date}T${time}`) < new Date())) {
+                    const next = new Date(); next.setMinutes(0, 0, 0); next.setHours(next.getHours() + 1);
+                    time = (!time && next.getHours() <= 19 && next.getDate() === new Date().getDate()) ? '19:00' : `${pad2(next.getHours())}:00`;
+                }
+                setEventParts(date, time);
+            });
+        });
+        quickTimeChips.querySelectorAll('.quick-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (chip.dataset.time === 'custom') { openNativePicker(); return; }
+                const { date } = getEventParts();
+                setEventParts(date || toDateKey(new Date()), chip.dataset.time);
+            });
+        });
+        eventTimeInput.addEventListener('input', syncDateTimeUI);
+        eventTimeInput.addEventListener('change', syncDateTimeUI);
+
+        // --- Capacity stepper (bosh = pa limit) ---
+        function setCapacity(val) {
+            eventCapacityInput.value = val ? String(val) : '';
+            capValueEl.textContent = val ? `${val} people` : 'No limit';
+            capValueEl.classList.toggle('is-set', !!val);
+            document.getElementById('capMinusBtn').disabled = !val;
+            renderCreatePreview();
+        }
+        document.getElementById('capPlusBtn').addEventListener('click', () => {
+            const cur = parseInt(eventCapacityInput.value, 10) || 0;
+            setCapacity(cur ? Math.min(cur + 1, 500) : 2);
+        });
+        document.getElementById('capMinusBtn').addEventListener('click', () => {
+            const cur = parseInt(eventCapacityInput.value, 10) || 0;
+            setCapacity(cur > 2 ? cur - 1 : null);
+        });
+
+        // --- City: plotësohet vetë nga lokacioni (mund ta ndryshojë useri) ---
+        function guessCityFromLocation(text) {
+            // "Route 66, Prishtina" → "Prishtina": merr pjesën e fundit pa numra (kodet postare, nr. rruge)
+            const all = String(text || '').replace(/\([^)]*\)/g, '').split(',').map(s => s.trim()).filter(Boolean);
+            if (all.length < 2) return '';
+            const candidates = all.slice(1).filter(s => !/\d/.test(s));
+            return candidates.length ? candidates[candidates.length - 1] : '';
+        }
+        function autoFillCity() {
+            if (cityTouchedByUser || newRoomCityInput.value.trim()) return;
+            const isTravel = eventCategorySelect.value === 'Shetitje';
+            const guess = guessCityFromLocation(isTravel ? startPointInput.value : eventLocationInput.value)
+                || (typeof discoverCityInput !== 'undefined' ? discoverCityInput.value.trim() : '');
+            if (guess) newRoomCityInput.value = guess;
+        }
+        newRoomCityInput.addEventListener('input', () => {
+            cityTouchedByUser = true;
+            cityError.classList.add('hidden');
+            newRoomCityInput.classList.remove('input-error');
+        });
+        [eventLocationInput, startPointInput, destinationInput].forEach(el => el.addEventListener('input', () => { autoFillCity(); renderCreatePreview(); }));
+        visPublicBtn.addEventListener('click', autoFillCity);
+
+        // --- Emri: butoni "Create event" aktiv vetëm kur ka emër ---
+        function updateCreateBtnState() {
+            createRoomBtn.disabled = !newRoomNameInput.value.trim();
+        }
+        newRoomNameInput.addEventListener('input', () => {
+            nameError.classList.add('hidden');
+            newRoomNameInput.classList.remove('input-error');
+            updateCreateBtnState();
+            renderCreatePreview();
+        });
+        eventCategorySelect.addEventListener('change', () => {
+            newRoomNameInput.placeholder = NAME_PLACEHOLDERS[eventCategorySelect.value] || 'Event name';
+            autoFillCity();
+            renderCreatePreview();
+        });
+        decisionMethodChips.addEventListener('click', renderCreatePreview);
+
+        // --- Preview: si do të duket eventi në listën e Home ---
+        function renderCreatePreview() {
+            const isTravel = eventCategorySelect.value === 'Shetitje';
+            const previewRoom = {
+                code: 'PREVIEW',
+                name: newRoomNameInput.value.trim() || 'Your event name',
+                category: eventCategorySelect.value,
+                event_time: eventTimeInput.value || null,
+                capacity: parseInt(eventCapacityInput.value, 10) || null,
+                location: (isTravel ? startPointInput.value : eventLocationInput.value).replace(/\s*\([^)]*\)\s*$/, '').trim(),
+                destination: isTravel ? destinationInput.value.trim() : null,
+                city: newRoomCityInput.value.trim(),
+                cover_url: (selectedCoverFile && eventCoverPreview.style.backgroundImage) ? eventCoverPreview.style.backgroundImage.slice(5, -2) : (prefillCoverUrl || null),
+                members: [currentUser.name || 'You'],
+                type: currentPostType,
+                admin: currentUser.name,
+                admin_id: currentUser.id,
+                end_time: (currentPostType === 'offer' && eventTimeInput.value && document.getElementById('offerEndTime').value)
+                    ? `${eventTimeInput.value.slice(0, 10)}T${document.getElementById('offerEndTime').value}` : null,
+                repeat: currentPostType === 'offer' ? getOfferRepeat() : 'none'
+            };
+            try {
+                const item = buildEventListItem(previewRoom);
+                item.style.pointerEvents = 'none';
+                createPreview.innerHTML = '';
+                createPreview.appendChild(item);
+            } catch (err) {
+                console.error('Preview error:', err);
+            }
+        }
+        eventCoverInput.addEventListener('change', () => setTimeout(renderCreatePreview, 0));
+
+        // Gabimet shfaqen nën fushë (jo me alert)
+        function showFieldError(input, errEl) {
+            errEl.classList.remove('hidden');
+            input.classList.add('input-error');
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+        }
+        createRoomBtn.addEventListener('click', (e) => {
+            if (!newRoomNameInput.value.trim()) {
+                e.stopImmediatePropagation();
+                showFieldError(newRoomNameInput, nameError);
+                return;
+            }
+            if (selectedVisibility === 'public' && !newRoomCityInput.value.trim()) {
+                e.stopImmediatePropagation();
+                showFieldError(newRoomCityInput, cityError);
+            }
+        }, true);
+
+        function resetCreateFormExtras() {
+            cityTouchedByUser = false;
+            eventTimeInput.value = '';
+            setCapacity(null);
+            nameError.classList.add('hidden');
+            cityError.classList.add('hidden');
+            newRoomNameInput.classList.remove('input-error');
+            newRoomCityInput.classList.remove('input-error');
+            newRoomNameInput.placeholder = NAME_PLACEHOLDERS[eventCategorySelect.value] || 'Event name';
+            syncDateTimeUI();
+            updateCreateBtnState();
+        }
+        openCreateModalBtn.addEventListener('click', () => {
+            if (typeof setPostType === 'function') setPostType(currentPostType);
+            syncDateTimeUI();
+            updateCreateBtnState();
+            renderCreatePreview();
+        });
+        setCapacity(null);
+        // ==================== END NEW EVENT FORM ====================
+
+        // ==================== BUSINESS OFFERS ====================
+        // Ofertat (happy hour, muzikë live...) ruhen te `rooms` me type = 'offer'.
+        // Nuk ka anëtarë/join/chat — përdoruesit shtypin "Go with friends" dhe krijojnë
+        // një event privat me miqtë te ai vend. Vetëm llogaritë me profiles.is_business
+        // mund t'i publikojnë (e garanton edhe RLS në Supabase).
+        // `var` (jo let/const) sepse disa nga këto lexohen nga funksione që thirren para këtij blloku gjatë ngarkimit
+        var currentPostType = 'event';
+        var prefillCoverUrl = null;
+        var offersOnly = false;
+        var feedCreatorProfilesCache = {};
+        var currentOfferRoom = null;
+
+        function isOfferRoom(r) { return !!r && r.type === 'offer'; }
+        var REPEAT_LABELS = { none: '', daily: 'Every day', weekly: 'Every week' };
+        var VERIFIED_SVG = '<svg class="verified-ico" width="15" height="15" viewBox="0 0 24 24"><path fill="#2f81f7" d="M12 1.8l2.6 1.9 3.2-.2 1 3 2.7 1.8-1 3.1 1 3.1-2.7 1.8-1 3-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3-2.7-1.8 1-3.1-1-3.1 2.7-1.8 1-3 3.2.2z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        function formatOfferTimeRange(room) {
+            if (!room.event_time) return 'Time TBA';
+            const fmt = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const start = new Date(room.event_time);
+            let text = fmt(start);
+            if (room.end_time) text += `–${fmt(new Date(room.end_time))}`;
+            return text;
+        }
+        function toLocalIso(d) {
+            const p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+        }
+
+        // Ofertat që përsëriten shfaqen në çdo ditë përkatëse të 14 ditëve të kalendarit
+        function expandRepeatingOffers(list) {
+            const out = [];
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const horizon = new Date(today); horizon.setDate(horizon.getDate() + 14);
+            list.forEach(r => {
+                if (!isOfferRoom(r) || !r.event_time || !r.repeat || r.repeat === 'none') { out.push(r); return; }
+                const base = new Date(r.event_time);
+                const durationMs = r.end_time ? (new Date(r.end_time) - base) : 0;
+                const stepDays = r.repeat === 'weekly' ? 7 : 1;
+                const occ = new Date(base);
+                // Kalo te ndodhja e parë që s'ka përfunduar ende
+                while (occ.getTime() + Math.max(durationMs, 0) < Date.now() && occ < horizon) occ.setDate(occ.getDate() + stepDays);
+                for (; occ < horizon; occ.setDate(occ.getDate() + stepDays)) {
+                    if (occ < today) continue;
+                    out.push({
+                        ...r,
+                        event_time: toLocalIso(occ),
+                        end_time: r.end_time ? toLocalIso(new Date(occ.getTime() + durationMs)) : null,
+                        _occurrence: true
+                    });
+                }
+            });
+            return out;
+        }
+
+        function getVisibleFeed() {
+            return offersOnly ? feedRoomsCache.filter(isOfferRoom) : feedRoomsCache;
+        }
+
+        // ---------- Offers chip (Home) ----------
+        const offersToggleBtn = document.getElementById('offersToggleBtn');
+        offersToggleBtn.addEventListener('click', () => {
+            offersOnly = !offersOnly;
+            offersToggleBtn.classList.toggle('active', offersOnly);
+            if (typeof ensureDiscoverView === 'function') ensureDiscoverView();
+            renderCalendarStrip();
+            renderEventListGrouped();
+        });
+
+        // ---------- Offer card in the feed ----------
+        function buildOfferListItem(room) {
+            const item = document.createElement('div');
+            item.className = 'event-list-item is-offer';
+            const biz = feedCreatorProfilesCache[room.admin_id] || {};
+            const bizName = biz.name || room.admin || 'Business';
+            const thumbStyle = room.cover_url ? `background-image:url(${room.cover_url});` : `background-image:${getCategoryGradient(room.category)};`;
+            const place = room.city || String(room.location || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+            let isLive = false;
+            if (room.event_time) {
+                const now = Date.now();
+                const s = new Date(room.event_time).getTime();
+                const e = room.end_time ? new Date(room.end_time).getTime() : s + 2 * 3600000;
+                isLive = now >= s && now <= e;
+            }
+            const repeatLabel = REPEAT_LABELS[room.repeat || 'none'];
+            item.innerHTML = `
+                <div class="event-list-thumb" style="${thumbStyle}">
+                    <span class="offer-thumb-tag">Offer</span>
+                </div>
+                <div class="event-list-content">
+                    <div class="event-list-time offer-time ${isLive ? 'is-live' : ''}">${isLive ? '<span class="live-dot"></span>On now · ' : ''}${formatOfferTimeRange(room)}${repeatLabel ? ` · ${repeatLabel}` : ''}</div>
+                    <div class="event-list-title">${escapeHtml(room.name)}</div>
+                    <div class="event-list-meta">
+                        <span class="offer-biz-line">${escapeHtml(bizName)}${VERIFIED_SVG}</span>
+                        ${place ? `<span class="event-list-badge">${escapeHtml(place)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+            item.addEventListener('click', () => openOfferPage(room));
+            return item;
+        }
+
+        // ---------- Offer page ----------
+        const offerPage = document.getElementById('offerPage');
+        async function openOfferPage(room) {
+            currentOfferRoom = room;
+            let biz = feedCreatorProfilesCache[room.admin_id];
+            if (!biz && room.admin_id) {
+                const map = await fetchProfilesByIds([room.admin_id]);
+                biz = map[room.admin_id];
+            }
+            biz = biz || {};
+            const bizName = biz.name || room.admin || 'Business';
+            document.getElementById('offerHeroImg').style.backgroundImage = room.cover_url ? `url(${room.cover_url})` : getCategoryGradient(room.category);
+            document.getElementById('offerBizAvatar').innerHTML = avatarHtml(bizName, biz.avatar_url, 'friend-avatar');
+            document.getElementById('offerBizName').innerHTML = `${escapeHtml(bizName)}${VERIFIED_SVG}`;
+            document.getElementById('offerTitle').textContent = room.name;
+            const when = room.event_time
+                ? `${new Date(room.event_time).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })} · ${formatOfferTimeRange(room)}`
+                : 'Time TBA';
+            const repeatLabel = REPEAT_LABELS[room.repeat || 'none'];
+            document.getElementById('offerWhen').textContent = repeatLabel ? `${repeatLabel} · ${formatOfferTimeRange(room)}` : when;
+            const loc = room.location ? parseLocationForMap(room.location) : null;
+            const placeText = loc ? loc.display : (room.city || '');
+            const placeRow = document.getElementById('offerPlaceRow');
+            placeRow.classList.toggle('hidden', !placeText);
+            document.getElementById('offerPlace').textContent = placeText + (loc && room.city && !placeText.includes(room.city) ? `, ${room.city}` : '');
+            const mapsLink = document.getElementById('offerMapsLink');
+            const q = loc ? loc.mapQuery : room.city;
+            mapsLink.classList.toggle('hidden', !q);
+            if (q) mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+            const desc = document.getElementById('offerDescription');
+            desc.textContent = room.description || '';
+            desc.classList.toggle('hidden', !room.description);
+            document.getElementById('offerDeleteBtn').classList.toggle('hidden', !(currentUser.id && room.admin_id === currentUser.id));
+            closeAllModals();
+            offerPage.classList.remove('hidden');
+            offerPage.scrollTop = 0;
+        }
+        function closeOfferPage() {
+            offerPage.classList.add('hidden');
+            currentOfferRoom = null;
+        }
+        document.getElementById('closeOfferPageBtn').addEventListener('click', closeOfferPage);
+        // Çdo prekje te menuja poshtë e mbyll faqen e ofertës
+        document.getElementById('bottomNavBar').addEventListener('click', () => {
+            if (!offerPage.classList.contains('hidden')) closeOfferPage();
+        }, true);
+
+        document.getElementById('offerShareBtn').addEventListener('click', async () => {
+            const room = currentOfferRoom;
+            if (!room) return;
+            const biz = feedCreatorProfilesCache[room.admin_id] || {};
+            const text = `${room.name} at ${biz.name || room.admin || 'QaPoBojm'} · ${formatOfferTimeRange(room)}${REPEAT_LABELS[room.repeat || 'none'] ? ' · ' + REPEAT_LABELS[room.repeat] : ''}`;
+            try {
+                if (navigator.share) { await navigator.share({ title: room.name, text, url: APP_URL }); return; }
+                await navigator.clipboard.writeText(`${text}\n${APP_URL}`);
+                showToast('Offer copied — paste it to your friends.', 'success');
+            } catch (_) {}
+        });
+
+        document.getElementById('offerDeleteBtn').addEventListener('click', async () => {
+            const room = currentOfferRoom;
+            if (!room) return;
+            const ok = await showConfirmAction({ title: 'Delete this offer?', message: 'It will disappear from Home for everyone.', confirmText: 'Delete', danger: true, icon: '🗑️' });
+            if (!ok) return;
+            const { error } = await mySupabase.from('rooms').delete().eq('code', room.code);
+            if (error) { showToast('Could not delete the offer: ' + error.message); return; }
+            showToast('Offer deleted.', 'success');
+            closeOfferPage();
+            if (typeof runDiscoverFetch === 'function') runDiscoverFetch();
+        });
+
+        // "Go with friends": hap formularin e eventit të plotësuar me vendin/orën e ofertës
+        document.getElementById('offerGoBtn').addEventListener('click', () => {
+            const room = currentOfferRoom;
+            if (!room) return;
+            closeOfferPage();
+            setPostType('event');
+            openCreateModalBtn.click();
+            const biz = feedCreatorProfilesCache[room.admin_id] || {};
+            newRoomNameInput.value = `${room.name}${biz.name ? ' @ ' + biz.name : ''}`.slice(0, 60);
+            const chip = eventCategoryChips.querySelector(`[data-value="${room.category}"]`);
+            if (chip) chip.click();
+            const loc = room.location ? parseLocationForMap(room.location) : null;
+            if (loc) {
+                const m = String(room.location).match(/\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*$/);
+                pickedSuggestion = m ? { name: loc.display, lat: parseFloat(m[1]), lng: parseFloat(m[2]) } : null;
+                if (room.category === 'Shetitje') startPointInput.value = loc.display;
+                else eventLocationInput.value = loc.display;
+            }
+            if (room.city) { newRoomCityInput.value = room.city; }
+            if (room.event_time) eventTimeInput.value = String(room.event_time).slice(0, 16);
+            if (room.cover_url) {
+                prefillCoverUrl = room.cover_url;
+                eventCoverPreview.style.backgroundImage = `url(${room.cover_url})`;
+                eventCoverPreview.style.backgroundSize = 'cover';
+                eventCoverPreview.style.backgroundPosition = 'center';
+                eventCoverPreview.classList.remove('hidden');
+            }
+            setVisibility('private');
+            syncDateTimeUI();
+            updateCreateBtnState();
+            renderCreatePreview();
+            showToast('Plan it with your friends — adjust anything, then tap Create event.', 'info');
+        });
+
+        // ---------- New event form: Event / Offer switch (vetëm për biznese) ----------
+        const postTypeSwitch = document.getElementById('postTypeSwitch');
+        function setPostType(type) {
+            currentPostType = (type === 'offer' && currentUser.isBusiness) ? 'offer' : 'event';
+            postTypeSwitch.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === currentPostType));
+            document.getElementById('createRoomPanel').classList.toggle('mode-offer', currentPostType === 'offer');
+            document.querySelector('#createEventModal .page-title').textContent = currentPostType === 'offer' ? 'New offer' : 'New event';
+            createRoomBtn.textContent = currentPostType === 'offer' ? 'Publish offer' : 'Create event';
+            newRoomNameInput.placeholder = currentPostType === 'offer'
+                ? 'e.g. Happy hour – cocktails €4'
+                : (NAME_PLACEHOLDERS[eventCategorySelect.value] || 'Event name');
+            if (currentPostType === 'offer') autoFillCity();
+            renderCreatePreview();
+        }
+        postTypeSwitch.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => setPostType(b.dataset.type)));
+        document.getElementById('offerRepeatSwitch').querySelectorAll('[data-repeat]').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('offerRepeatSwitch').querySelectorAll('[data-repeat]').forEach(x => x.classList.toggle('active', x === b));
+        }));
+        function getOfferRepeat() {
+            const active = document.querySelector('#offerRepeatSwitch [data-repeat].active');
+            return active ? active.dataset.repeat : 'none';
+        }
+        function applyBusinessUI() {
+            postTypeSwitch.classList.toggle('hidden', !currentUser.isBusiness);
+            const badge = document.getElementById('profileBusinessBadge');
+            if (badge) badge.classList.toggle('hidden', !currentUser.isBusiness);
+            if (!currentUser.isBusiness) setPostType('event');
+        }
+
+        // Validimi për ofertat (para handler-it kryesor të krijimit)
+        const offerTimeError = document.getElementById('offerTimeError');
+        createRoomBtn.addEventListener('click', (e) => {
+            if (currentPostType !== 'offer') return;
+            if (!eventTimeInput.value) {
+                e.stopImmediatePropagation();
+                offerTimeError.classList.remove('hidden');
+                eventTimeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (!newRoomCityInput.value.trim()) {
+                e.stopImmediatePropagation();
+                showFieldError(newRoomCityInput, cityError);
+            }
+        }, true);
+        eventTimeInput.addEventListener('change', () => offerTimeError.classList.add('hidden'));
+        quickDateChips.addEventListener('click', () => offerTimeError.classList.add('hidden'));
+
+        function buildOfferFields(eventTime) {
+            const endClock = document.getElementById('offerEndTime').value; // "HH:MM"
+            let endTime = null;
+            if (eventTime && endClock) {
+                const start = new Date(eventTime);
+                const end = new Date(`${eventTime.slice(0, 10)}T${endClock}`);
+                if (end <= start) end.setDate(end.getDate() + 1); // p.sh. 22:00–02:00
+                endTime = toLocalIso(end);
+            }
+            return {
+                type: 'offer',
+                end_time: endTime,
+                repeat: getOfferRepeat(),
+                description: document.getElementById('offerDescriptionInput').value.trim() || null
+            };
+        }
+        function resetOfferFields() {
+            document.getElementById('offerEndTime').value = '';
+            document.getElementById('offerDescriptionInput').value = '';
+            document.querySelectorAll('#offerRepeatSwitch [data-repeat]').forEach(x => x.classList.toggle('active', x.dataset.repeat === 'none'));
+            offerTimeError.classList.add('hidden');
+            prefillCoverUrl = null;
+        }
+        // ==================== END BUSINESS OFFERS ====================
+
+        // ==================== NOTIFICATIONS: tabs, nearby alerts, settings ====================
+        var notifItemsCache = [];
+        var notifTab = 'all';
+        var notifPrefsCache = null;
+        var notifPrefsTableReady = true;
+        const NOTIF_CATEGORIES = [
+            ['Termin', '⚽', 'Sports'],
+            ['Ushqim', '🍔', 'Food & drinks'],
+            ['Shetitje', '🚗', 'Trips'],
+            ['Tjetër', '🎉', 'Other']
+        ];
+        const notifCatLabel = (code) => {
+            const c = NOTIF_CATEGORIES.find(x => x[0] === code);
+            return c ? `${c[1]} ${c[2]}` : '';
+        };
+        const NOTIF_TAB_TYPES = {
+            invites: ['friend_request', 'room_invite'],
+            nearby: ['nearby_event'],
+            offers: ['nearby_offer']
+        };
+
+        function notifRelTime(iso) {
+            if (!iso) return '';
+            const diff = (Date.now() - new Date(iso).getTime()) / 60000;
+            if (diff < 1) return 'now';
+            if (diff < 60) return `${Math.floor(diff)}m`;
+            if (diff < 1440) return `${Math.floor(diff / 60)}h`;
+            if (diff < 2880) return 'Yesterday';
+            if (diff < 10080) return `${Math.floor(diff / 1440)}d`;
+            return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
+        }
+
+        function buildNotifItemHtml(n) {
+            const isNearby = n.type === 'nearby_event' || n.type === 'nearby_offer';
+            if (isNearby) {
+                const p = n.payload || {};
+                const isOffer = n.type === 'nearby_offer';
+                const thumb = p.cover_url ? `background-image:url(${escapeHtml(p.cover_url)});` : `background-image:${getCategoryGradient(p.category)};`;
+                const meta = [
+                    p.distance_km != null ? `${String(p.distance_km).replace(/\.0$/, '')} km away` : (p.city ? escapeHtml(p.city) : ''),
+                    p.event_time ? new Date(p.event_time).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ''
+                ].filter(Boolean).join(' · ');
+                return `
+                    <div class="notif-item ${n.is_read ? '' : 'unread'}">
+                        <div class="notif-thumb" style="${thumb}"><span class="notif-thumb-cat">${getCategoryEmoji(p.category)}</span></div>
+                        <div class="notif-body">
+                            <div class="notif-kicker ${isOffer ? 'is-offer' : ''}">${isOffer ? 'New offer nearby' : 'New event nearby'}${p.category ? ' · ' + escapeHtml(notifCatLabel(p.category).replace(/^\S+\s/, '')) : ''}</div>
+                            <div class="notif-text"><b>${escapeHtml(p.room_name || 'Untitled')}</b></div>
+                            <div class="notif-time">${meta ? meta + ' · ' : ''}${notifRelTime(n.created_at)}</div>
+                        </div>
+                        <div class="notif-actions"><button class="notif-btn" data-open-room="${escapeHtml(p.room_code || '')}" data-notif-id="${n.id}">View</button></div>
+                    </div>`;
+            }
+            let text = '';
+            let actions = '';
+            let badge = '';
+            if (n.type === 'friend_request') {
+                text = `<b>${escapeHtml(n.sender_name || '')}</b> sent you a friend request.`;
+                actions = `<button class="notif-btn" data-open-friends="1">View</button>`;
+                badge = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+            } else if (n.type === 'room_invite') {
+                text = `<b>${escapeHtml(n.sender_name || '')}</b> invited you to <b>${escapeHtml(n.payload?.room_name || 'an event')}</b>.`;
+                actions = `<button class="notif-btn" data-join-code="${escapeHtml(n.payload?.room_code || '')}" data-notif-id="${n.id}">Join</button>`;
+                badge = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>';
+            } else {
+                text = escapeHtml(n.sender_name || 'New notification');
+            }
+            const name = n.sender_name || '?';
+            return `
+                <div class="notif-item ${n.is_read ? '' : 'unread'}">
+                    <div class="notif-avatar" style="background:${getAvatarColor(name)};">${escapeHtml(getInitials(name))}<span class="notif-type-badge">${badge}</span></div>
+                    <div class="notif-body">
+                        <div class="notif-text">${text}</div>
+                        <div class="notif-time">${notifRelTime(n.created_at)}</div>
+                    </div>
+                    <div class="notif-actions">${actions}</div>
+                </div>`;
+        }
+
+        function renderNotifList() {
+            document.querySelectorAll('#notifTabs [data-tab]').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === notifTab);
+                const types = NOTIF_TAB_TYPES[b.dataset.tab];
+                const unread = notifItemsCache.filter(n => !n.is_read && (!types || types.includes(n.type))).length;
+                const dot = b.querySelector('.notif-tab-count');
+                if (dot) { dot.textContent = unread; dot.classList.toggle('hidden', unread === 0); }
+            });
+            const types = NOTIF_TAB_TYPES[notifTab];
+            const items = types ? notifItemsCache.filter(n => types.includes(n.type)) : notifItemsCache;
+            document.getElementById('notifToolbar').classList.toggle('hidden', notifItemsCache.length === 0);
+
+            if (items.length === 0) {
+                const emptyText = {
+                    all: ['You\'re all caught up', 'Invites, friend requests and nearby alerts will show up here.'],
+                    invites: ['No invites yet', 'Event invites and friend requests will show up here.'],
+                    nearby: ['No nearby events yet', 'Turn on nearby alerts in ⚙️ settings to hear about new events around you.'],
+                    offers: ['No offers yet', 'Turn on offer alerts in ⚙️ settings to hear about happy hours and deals nearby.']
+                }[notifTab];
+                notifList.innerHTML = `
+                    <div class="feed-empty">
+                        <div class="feed-empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></div>
+                        <div class="feed-empty-title">${emptyText[0]}</div>
+                        <div class="feed-empty-sub">${emptyText[1]}</div>
+                    </div>`;
+                return;
+            }
+            const groups = { New: [], Earlier: [] };
+            items.forEach(n => groups[n.is_read ? 'Earlier' : 'New'].push(n));
+            notifList.innerHTML = Object.entries(groups).filter(([, list]) => list.length).map(([label, list]) => `
+                <div class="chat-section-label" style="margin-top: 14px;">${label}</div>
+                ${list.map(buildNotifItemHtml).join('')}
+            `).join('');
+
+            notifList.querySelectorAll('[data-join-code]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const code = btn.dataset.joinCode;
+                    const notifId = btn.dataset.notifId;
+                    if (notifId) await mySupabase.from('notifications').update({ is_read: true }).eq('id', notifId);
+                    notifDropdown.classList.add('hidden');
+                    if (code) joinRoomByCode(code);
+                });
+            });
+            notifList.querySelectorAll('[data-open-friends]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    notifDropdown.classList.add('hidden');
+                    closeAllModals();
+                    friendsModal.classList.remove('hidden');
+                    await loadFriendsData();
+                });
+            });
+            notifList.querySelectorAll('[data-open-room]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const code = btn.dataset.openRoom;
+                    if (!code) return;
+                    const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                    if (!room) { showToast('This event is no longer available.'); return; }
+                    notifDropdown.classList.add('hidden');
+                    if (isOfferRoom(room)) openOfferPage(room);
+                    else await requestToJoinRoom(room);
+                });
+            });
+        }
+
+        document.querySelectorAll('#notifTabs [data-tab]').forEach(b => b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifTab = b.dataset.tab;
+            renderNotifList();
+        }));
+        document.getElementById('notifMarkAllBtn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            notifItemsCache = notifItemsCache.map(n => ({ ...n, is_read: true }));
+            renderNotifList();
+            await mySupabase.from('notifications').update({ is_read: true }).eq('recipient_id', currentUser.id).eq('is_read', false);
+        });
+        document.getElementById('notifClearBtn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const ok = await showConfirmAction({ title: 'Clear all notifications?', message: 'This removes every notification from your list.', confirmText: 'Clear all', danger: true, icon: '🗑️' });
+            if (!ok) return;
+            const { error } = await mySupabase.from('notifications').delete().eq('recipient_id', currentUser.id);
+            if (error) { showToast('Could not clear notifications: ' + error.message); return; }
+            notifItemsCache = [];
+            renderNotifList();
+            showToast('Notifications cleared.', 'success');
+        });
+
+        // ---------- Settings ----------
+        const notifSettingsPage = document.getElementById('notifSettingsPage');
+        const nsState = {
+            events_enabled: false, event_categories: [], offers_enabled: false, offer_categories: [],
+            area_mode: 'radius', radius_km: 10, home_lat: null, home_lng: null, home_city: ''
+        };
+
+        async function loadNotifPrefs() {
+            if (!currentUser.id) return null;
+            const { data, error } = await mySupabase.from('notification_prefs').select('*').eq('user_id', currentUser.id).maybeSingle();
+            notifPrefsTableReady = !error;
+            notifPrefsCache = data || null;
+            updateNotifOptInCard();
+            return data;
+        }
+        function updateNotifOptInCard() {
+            const on = notifPrefsCache && (notifPrefsCache.events_enabled || notifPrefsCache.offers_enabled);
+            document.getElementById('notifOptInCard').classList.toggle('hidden', !!on);
+        }
+
+        function renderCatChips(containerId, selected) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = NOTIF_CATEGORIES.map(([code, emoji, label]) =>
+                `<button type="button" class="quick-chip ${selected.includes(code) ? 'active' : ''}" data-cat="${code}">${emoji} ${label}</button>`).join('');
+            box.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+                const list = containerId === 'nsEventCats' ? nsState.event_categories : nsState.offer_categories;
+                const i = list.indexOf(b.dataset.cat);
+                if (i >= 0) list.splice(i, 1); else list.push(b.dataset.cat);
+                b.classList.toggle('active', i < 0);
+            }));
+        }
+        function renderNotifSettings() {
+            document.getElementById('nsEventsToggle').checked = nsState.events_enabled;
+            document.getElementById('nsOffersToggle').checked = nsState.offers_enabled;
+            document.getElementById('nsEventCatsWrap').classList.toggle('ns-disabled', !nsState.events_enabled);
+            document.getElementById('nsOfferCatsWrap').classList.toggle('ns-disabled', !nsState.offers_enabled);
+            renderCatChips('nsEventCats', nsState.event_categories);
+            renderCatChips('nsOfferCats', nsState.offer_categories);
+            document.querySelectorAll('#nsAreaMode [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === nsState.area_mode));
+            document.getElementById('nsRadiusWrap').classList.toggle('hidden', nsState.area_mode !== 'radius');
+            document.getElementById('nsCityWrap').classList.toggle('hidden', nsState.area_mode !== 'city');
+            document.querySelectorAll('#nsRadiusChips [data-km]').forEach(b => b.classList.toggle('active', Number(b.dataset.km) === Number(nsState.radius_km)));
+            const status = document.getElementById('nsLocationStatus');
+            if (nsState.home_lat != null) {
+                status.textContent = `Location saved${nsState.home_city ? ' · ' + nsState.home_city : ''}`;
+                status.className = 'field-hint is-set';
+            } else {
+                status.textContent = 'No location saved yet — distances are measured from this point.';
+                status.className = 'field-hint';
+            }
+            document.getElementById('nsCityInput').value = nsState.home_city || '';
+            document.getElementById('nsServerNotice').classList.toggle('hidden', notifPrefsTableReady);
+        }
+        async function openNotifSettings() {
+            const data = await loadNotifPrefs();
+            Object.assign(nsState, {
+                events_enabled: false, event_categories: ['Termin', 'Ushqim', 'Shetitje', 'Tjetër'],
+                offers_enabled: false, offer_categories: ['Ushqim', 'Tjetër'],
+                area_mode: 'radius', radius_km: 10, home_lat: null, home_lng: null, home_city: ''
+            }, (data && data.user_id) ? {
+                events_enabled: !!data.events_enabled, event_categories: [...(data.event_categories || [])],
+                offers_enabled: !!data.offers_enabled, offer_categories: [...(data.offer_categories || [])],
+                area_mode: data.area_mode || 'radius', radius_km: data.radius_km || 10,
+                home_lat: data.home_lat, home_lng: data.home_lng, home_city: data.home_city || ''
+            } : {});
+            renderNotifSettings();
+            notifSettingsPage.classList.remove('hidden');
+            notifSettingsPage.scrollTop = 0;
+        }
+        document.getElementById('openNotifSettingsBtn').addEventListener('click', (e) => { e.stopPropagation(); openNotifSettings(); });
+        document.getElementById('notifOptInBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNotifSettings().then(() => {
+                nsState.events_enabled = true;
+                renderNotifSettings();
+            });
+        });
+        document.getElementById('closeNotifSettingsBtn').addEventListener('click', (e) => { e.stopPropagation(); notifSettingsPage.classList.add('hidden'); });
+        // Kur ndizet një çelës pa asnjë kategori të zgjedhur, zgjidhen të gjitha automatikisht
+        document.getElementById('nsEventsToggle').addEventListener('change', (e) => {
+            nsState.events_enabled = e.target.checked;
+            if (e.target.checked && nsState.event_categories.length === 0) nsState.event_categories = NOTIF_CATEGORIES.map(c => c[0]);
+            renderNotifSettings();
+        });
+        document.getElementById('nsOffersToggle').addEventListener('change', (e) => {
+            nsState.offers_enabled = e.target.checked;
+            if (e.target.checked && nsState.offer_categories.length === 0) nsState.offer_categories = NOTIF_CATEGORIES.map(c => c[0]);
+            renderNotifSettings();
+        });
+        document.querySelectorAll('#nsAreaMode [data-mode]').forEach(b => b.addEventListener('click', () => { nsState.area_mode = b.dataset.mode; renderNotifSettings(); }));
+        document.querySelectorAll('#nsRadiusChips [data-km]').forEach(b => b.addEventListener('click', () => { nsState.radius_km = Number(b.dataset.km); renderNotifSettings(); }));
+        document.getElementById('nsCityInput').addEventListener('input', (e) => { nsState.home_city = e.target.value; });
+
+        document.getElementById('nsUseLocationBtn').addEventListener('click', () => {
+            const btn = document.getElementById('nsUseLocationBtn');
+            if (!navigator.geolocation) { showToast('Location is not supported on this device.'); return; }
+            btn.disabled = true;
+            btn.textContent = 'Getting location…';
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                // ~100 m saktësi mjafton për "afër meje" dhe ruan privatësinë
+                nsState.home_lat = Math.round(pos.coords.latitude * 1000) / 1000;
+                nsState.home_lng = Math.round(pos.coords.longitude * 1000) / 1000;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${nsState.home_lat}&lon=${nsState.home_lng}`);
+                    const j = await res.json();
+                    const a = j.address || {};
+                    nsState.home_city = a.city || a.town || a.village || a.municipality || nsState.home_city || '';
+                } catch (_) {}
+                btn.disabled = false;
+                btn.textContent = 'Update my location';
+                renderNotifSettings();
+            }, () => {
+                btn.disabled = false;
+                btn.textContent = 'Use my current location';
+                showToast('Could not access your location. Please allow location access.');
+            }, { enableHighAccuracy: false, timeout: 10000 });
+        });
+
+        document.getElementById('nsSaveBtn').addEventListener('click', async () => {
+            const anyOn = nsState.events_enabled || nsState.offers_enabled;
+            if (nsState.events_enabled && nsState.event_categories.length === 0) { showToast('Please pick at least one event category.'); return; }
+            if (nsState.offers_enabled && nsState.offer_categories.length === 0) { showToast('Please pick at least one offer category.'); return; }
+            if (anyOn && nsState.area_mode === 'radius' && nsState.home_lat == null) { showToast('Please save your location so we know what is nearby.'); return; }
+            if (anyOn && nsState.area_mode === 'city' && !String(nsState.home_city || '').trim()) { showToast('Please enter your city.'); return; }
+            const row = {
+                user_id: currentUser.id,
+                events_enabled: nsState.events_enabled,
+                event_categories: nsState.event_categories,
+                offers_enabled: nsState.offers_enabled,
+                offer_categories: nsState.offer_categories,
+                area_mode: nsState.area_mode,
+                radius_km: nsState.radius_km,
+                home_lat: nsState.home_lat,
+                home_lng: nsState.home_lng,
+                home_city: String(nsState.home_city || '').trim() || null,
+                updated_at: new Date().toISOString()
+            };
+            const { error } = await mySupabase.from('notification_prefs').upsert(row);
+            if (error) {
+                notifPrefsTableReady = false;
+                renderNotifSettings();
+                showToast('Could not save settings — nearby alerts are not set up on the server yet.');
+                return;
+            }
+            notifPrefsCache = row;
+            notifPrefsTableReady = true;
+            updateNotifOptInCard();
+            notifSettingsPage.classList.add('hidden');
+            showToast(anyOn ? 'Saved — you will get alerts for new events near you.' : 'Saved — nearby alerts are off.', 'success');
+        });
+        // Menuja poshtë mbyll edhe faqen e cilësimeve
+        document.getElementById('bottomNavBar').addEventListener('click', () => notifSettingsPage.classList.add('hidden'), true);
+        // ==================== END NOTIFICATIONS ====================
+
+
 
         // --- Dashboard tabs: Discover Events (default) vs My Events vs People ---
         tabMyRooms.addEventListener('click', () => {
@@ -3203,12 +4575,52 @@
         }
         // ==================== END BOTTOM NAV ====================
 
+
+        // ==================== TOASTS (zëvendësojnë alert() të browser-it) ====================
+        // Lloji gjendet vetë nga teksti nëse nuk jepet: error / warning / success / info.
+        function showToast(message, type) {
+            const msg = String(message == null ? '' : message);
+            if (!type) {
+                if (/error|could not|went wrong|rejected/i.test(msg)) type = 'error';
+                else if (/success|sent|updated|created|deleted|copied/i.test(msg)) type = 'success';
+                else if (/please|must|not found|do not match|too large|limit|not supported|is full|don't have/i.test(msg)) type = 'warning';
+                else type = 'info';
+            }
+            let stack = document.getElementById('toastStack');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'toastStack';
+                stack.setAttribute('aria-live', 'polite');
+                document.body.appendChild(stack);
+            }
+            const icons = {
+                error: '<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>',
+                warning: '<path d="M12 9v4M12 16.5h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+                success: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+                info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            toast.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[type] || icons.info}</svg><span></span>`;
+            toast.querySelector('span').textContent = msg;
+            const remove = () => {
+                toast.classList.add('leaving');
+                setTimeout(() => toast.remove(), 250);
+            };
+            toast.addEventListener('click', remove);
+            stack.appendChild(toast);
+            while (stack.children.length > 3) stack.firstChild.remove();
+            setTimeout(remove, Math.min(7000, 2600 + msg.length * 45));
+        }
+        // ==================== END TOASTS ====================
+
         // --- Join a room directly by code (works for logged-in users too, not just guests) ---
         async function joinRoomByCode(code) {
-            if (!code) { alert("Please enter a room code."); return; }
+            if (!code) { showToast("Please enter a room code."); return; }
             const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code.toUpperCase()).single();
             if (error || !data) {
-                alert("Room not found. Please check the code and try again.");
+                showToast("Room not found. Please check the code and try again.");
                 return;
             }
             await requestToJoinRoom(data);
@@ -3224,11 +4636,175 @@
             }
         });
 
+
+        // ==================== SHARE INVITE + ADD TO CALENDAR ====================
+        const APP_URL = 'https://qapobojm.com';
+        const shareInviteBtn = document.getElementById('shareInviteBtn');
+        const shareInviteMenu = document.getElementById('shareInviteMenu');
+        const addToCalBtn = document.getElementById('addToCalBtn');
+        const addToCalMenu = document.getElementById('addToCalMenu');
+
+        async function getCurrentRoomData() {
+            const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
+            return data;
+        }
+        function buildInviteLink(code) {
+            return `${APP_URL}/?join=${encodeURIComponent(code)}`;
+        }
+        function buildInviteText(room) {
+            const when = room.event_time
+                ? ' · ' + new Date(room.event_time).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+                : '';
+            return `Join "${room.name}" on QaPoBojm${when}\nCode: ${room.code}`;
+        }
+        function toggleActionMenu(menu, other) {
+            other.classList.add('hidden');
+            menu.classList.toggle('hidden');
+        }
+        shareInviteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('shareNativeBtn').classList.toggle('hidden', !navigator.share);
+            toggleActionMenu(shareInviteMenu, addToCalMenu);
+        });
+        addToCalBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleActionMenu(addToCalMenu, shareInviteMenu);
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest || !e.target.closest('.room-action-wrap')) {
+                shareInviteMenu.classList.add('hidden');
+                addToCalMenu.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('shareNativeBtn').addEventListener('click', async () => {
+            const room = await getCurrentRoomData();
+            if (!room) return;
+            shareInviteMenu.classList.add('hidden');
+            try {
+                await navigator.share({ title: room.name, text: buildInviteText(room), url: buildInviteLink(room.code) });
+            } catch (_) { /* useri e anuloi */ }
+        });
+        document.getElementById('shareWhatsappBtn').addEventListener('click', async () => {
+            const room = await getCurrentRoomData();
+            if (!room) return;
+            shareInviteMenu.classList.add('hidden');
+            const text = `${buildInviteText(room)}\n${buildInviteLink(room.code)}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        });
+        document.getElementById('shareCopyBtn').addEventListener('click', async (e) => {
+            const label = e.currentTarget.querySelector('span');
+            const link = buildInviteLink(currentRoomCode);
+            try {
+                await navigator.clipboard.writeText(link);
+            } catch (_) {
+                // Fallback për WebView të vjetra
+                const ta = document.createElement('textarea');
+                ta.value = link; document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (__) {}
+                ta.remove();
+            }
+            label.textContent = 'Link copied ✓';
+            setTimeout(() => { label.textContent = 'Copy invite link'; shareInviteMenu.classList.add('hidden'); }, 1400);
+        });
+
+        // --- Calendar ---
+        function getEventWindow(room) {
+            const start = new Date(room.event_time);
+            const end = new Date(start.getTime() + 2 * 60 * 60 * 1000); // kohëzgjatja e parazgjedhur: 2 orë
+            return { start, end };
+        }
+        function toCalStamp(d) {
+            return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        }
+        function getEventPlace(room) {
+            if (room.category === 'Shetitje' && room.destination) {
+                return room.location ? `${room.location} → ${room.destination}` : room.destination;
+            }
+            return room.location || room.city || '';
+        }
+        document.getElementById('calGoogleBtn').addEventListener('click', async () => {
+            const room = await getCurrentRoomData();
+            if (!room || !room.event_time) return;
+            addToCalMenu.classList.add('hidden');
+            const { start, end } = getEventWindow(room);
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: room.name,
+                dates: `${toCalStamp(start)}/${toCalStamp(end)}`,
+                details: `QaPoBojm event · code ${room.code}\n${buildInviteLink(room.code)}`,
+                location: getEventPlace(room)
+            });
+            window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank');
+        });
+        function buildIcs(room) {
+            const { start, end } = getEventWindow(room);
+            const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+            return [
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//QaPoBojm//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `UID:${room.code}-${start.getTime()}@qapobojm.com`,
+                `DTSTAMP:${toCalStamp(new Date())}`,
+                `DTSTART:${toCalStamp(start)}`,
+                `DTEND:${toCalStamp(end)}`,
+                `SUMMARY:${esc(room.name)}`,
+                `DESCRIPTION:${esc(`QaPoBojm event · code ${room.code}\n${buildInviteLink(room.code)}`)}`,
+                `LOCATION:${esc(getEventPlace(room))}`,
+                `URL:${buildInviteLink(room.code)}`,
+                'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${esc(room.name)}`, 'END:VALARM',
+                'END:VEVENT', 'END:VCALENDAR'
+            ].join('\r\n');
+        }
+        document.getElementById('calIcsBtn').addEventListener('click', async () => {
+            const room = await getCurrentRoomData();
+            if (!room || !room.event_time) return;
+            addToCalMenu.classList.add('hidden');
+            const blob = new Blob([buildIcs(room)], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(room.name || 'event').replace(/[^\w\- ]+/g, '').trim() || 'event'}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        });
+
+        // --- Hapja e linkut ?join=CODE ---
+        // Kodi ruhet derisa useri të hyjë (login) ose të shkruajë nickname si guest.
+        const PENDING_JOIN_KEY = 'qapobojm_pending_join';
+        (function capturePendingJoin() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const code = (params.get('join') || '').trim().toUpperCase();
+                if (!/^[A-Z0-9]{4,8}$/.test(code)) return;
+                sessionStorage.setItem(PENDING_JOIN_KEY, code);
+                params.delete('join');
+                const clean = window.location.pathname + (params.toString() ? `?${params}` : '') + window.location.hash;
+                window.history.replaceState({}, '', clean);
+                // Për guest: plotëso kodin dhe trego shiritin e ftesës
+                guestRoomCode.value = code;
+                document.getElementById('inviteBannerCode').textContent = code;
+                document.getElementById('inviteBanner').classList.remove('hidden');
+            } catch (_) {}
+        })();
+        function consumePendingJoin() {
+            let code = null;
+            try { code = sessionStorage.getItem(PENDING_JOIN_KEY); } catch (_) {}
+            if (!code) return;
+            try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) {}
+            document.getElementById('inviteBanner').classList.add('hidden');
+            joinRoomByCode(code);
+        }
+        // ==================== END SHARE + CALENDAR ====================
+
         // ==================== JOIN APPROVAL SYSTEM ====================
         // Çdo hyrje (guest, join-by-code, Discover) kalon nga këtu. Nëse je tashmë
         // anëtar i miratuar (ose je krijuesi), hyn direkt. Përndryshe krijohet një
         // kërkesë "pending" dhe shfaqet ekrani i pritjes deri sa admini të vendosë.
         async function requestToJoinRoom(room) {
+            if (isOfferRoom(room)) { openOfferPage(room); return; } // ofertat s'kanë "join"
+            if (room && room._demo) { showToast('This is a demo event — tap + to create a real one.', 'info'); return; }
             const members = room.members || [];
             if (room.admin === currentUser.name || members.includes(currentUser.name)) {
                 currentRoomCode = room.code;
@@ -3245,7 +4821,7 @@
             }, { onConflict: 'room_code,user_name' });
 
             if (error) {
-                alert("Could not send join request: " + error.message);
+                showToast("Could not send join request: " + error.message);
                 return;
             }
 
@@ -3264,11 +4840,11 @@
             roomCard.classList.add('hidden');
             if (currentUser.isAuthenticated) showBottomNav(); else hideBottomNav();
 
-            pendingApprovalIcon.textContent = '⏳';
-            pendingApprovalTitle.textContent = 'Waiting for approval...';
+            pendingApprovalIcon.className = 'pending-icon is-waiting';
+            pendingApprovalTitle.textContent = 'Waiting for the host';
             pendingApprovalMessage.textContent = 'The host needs to approve your request before you can join this event.';
             pendingApprovalRoomName.textContent = room.name;
-            cancelJoinRequestBtn.textContent = 'Cancel Request';
+            cancelJoinRequestBtn.textContent = 'Cancel request';
             pendingApprovalCard.classList.remove('hidden');
 
             subscribeToJoinRequestStatus(room.code);
@@ -3298,7 +4874,7 @@
                             enterRoom(freshRoom);
                         }
                     } else if (row.status === 'rejected') {
-                        pendingApprovalIcon.textContent = '🚫';
+                        pendingApprovalIcon.className = 'pending-icon is-declined';
                         pendingApprovalTitle.textContent = 'Request declined';
                         pendingApprovalMessage.textContent = 'The host did not approve your request to join this event.';
                         cancelJoinRequestBtn.textContent = 'Back';
@@ -3438,7 +5014,7 @@
 
         sendResetLinkBtn.addEventListener('click', async () => {
             const email = forgotPasswordEmailInput.value.trim();
-            if (!email) { alert('Please enter your email.'); return; }
+            if (!email) { showToast('Please enter your email.'); return; }
 
             sendResetLinkBtn.disabled = true;
             sendResetLinkBtn.textContent = 'Sending...';
@@ -3451,10 +5027,10 @@
             sendResetLinkBtn.textContent = 'Send Reset Link';
 
             if (error) {
-                alert('Could not send reset email: ' + error.message);
+                showToast('Could not send reset email: ' + error.message);
                 return;
             }
-            alert('If an account exists for that email, a password reset link has been sent.');
+            showToast('If an account exists for that email, a password reset link has been sent.');
             closeAllModals();
         });
 
@@ -3554,9 +5130,12 @@
             });
             if (error) console.error('Profile upsert failed:', error);
 
-            const { data } = await mySupabase.from('profiles').select('avatar_url').eq('id', currentUser.id).maybeSingle();
+            // select('*') që të funksionojë edhe para se të shtohet kolona is_business
+            const { data } = await mySupabase.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
             currentUser.avatarUrl = data?.avatar_url || null;
+            currentUser.isBusiness = !!data?.is_business;
             renderProfileButtonAvatar();
+            applyBusinessUI();
         }
 
         function renderProfileButtonAvatar() {
@@ -3581,18 +5160,25 @@
         function requestPhotoAccess(inputEl, contextLabel) {
             pendingPhotoInputEl = inputEl;
             photoPermissionText.textContent = `QaPoBojm would like to access your photos so you can upload ${contextLabel}.`;
-            closeAllModals();
+            // Mos i mbyll faqet e tjera (p.sh. "New event") — dritarja hapet sipër tyre
             photoPermissionModal.classList.remove('hidden');
             modalBackdrop.classList.remove('hidden');
         }
+        function closePhotoPermission() {
+            photoPermissionModal.classList.add('hidden');
+            // Backdrop-i mbetet vetëm nëse ka ende një dritare tjetër të hapur poshtë
+            const stillOpen = ['changePasswordModal', 'deactivateModal', 'membersModal', 'confirmActionModal']
+                .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+            if (!stillOpen) modalBackdrop.classList.add('hidden');
+        }
         photoPermissionAllowBtn.addEventListener('click', () => {
             const target = pendingPhotoInputEl;
-            closeAllModals();
+            closePhotoPermission();
             if (target) target.click();
         });
         photoPermissionDenyBtn.addEventListener('click', () => {
             pendingPhotoInputEl = null;
-            closeAllModals();
+            closePhotoPermission();
         });
 
         profileAvatarBtn.addEventListener('click', () => requestPhotoAccess(avatarFileInput, 'a profile picture'));
@@ -3601,13 +5187,13 @@
         avatarFileInput.addEventListener('change', async () => {
             const file = avatarFileInput.files[0];
             if (!file || !currentUser.id) return;
-            if (file.size > 5 * 1024 * 1024) { alert('Image too large — please choose one under 5MB.'); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast('Image too large — please choose one under 5MB.'); return; }
 
             const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
             const path = `${currentUser.id}.${ext}`;
 
             const { error: upErr } = await mySupabase.storage.from('avatars').upload(path, file, { upsert: true });
-            if (upErr) { alert('Could not upload photo: ' + upErr.message); return; }
+            if (upErr) { showToast('Could not upload photo: ' + upErr.message); return; }
 
             const { data: urlData } = mySupabase.storage.from('avatars').getPublicUrl(path);
             const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
@@ -3686,7 +5272,7 @@
                     status: 'pending'
                 });
                 if (reqError) {
-                    alert(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send request: ' + reqError.message);
+                    showToast(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send request: ' + reqError.message);
                     return;
                 }
                 await mySupabase.from('notifications').insert({
@@ -3701,7 +5287,7 @@
 
         async function respondToFriendRequest(friendshipId, status) {
             const { error } = await mySupabase.from('friendships').update({ status }).eq('id', friendshipId);
-            if (error) { alert('Could not update request: ' + error.message); return; }
+            if (error) { showToast('Could not update request: ' + error.message); return; }
             await loadFriendsData();
         }
 
@@ -3908,7 +5494,7 @@
                 text: text
             });
             if (error) {
-                alert("Could not send message: " + error.message);
+                showToast("Could not send message: " + error.message);
                 return;
             }
             await loadDmMessages();
@@ -4032,49 +5618,8 @@
             refreshAppBadge();
             notifBadge.classList.toggle('hidden', unreadCount === 0);
             notifBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-
-            if (items.length === 0) {
-                notifList.innerHTML = `<p style="font-size:12px; color:#8b949e; padding: 6px;">No notifications yet.</p>`;
-                return;
-            }
-
-            notifList.innerHTML = items.map(n => {
-                let text = '';
-                let actions = '';
-                if (n.type === 'friend_request') {
-                    text = `<b>${escapeHtml(n.sender_name || '')}</b> sent you a friend request.`;
-                    actions = `<button class="friend-action-btn" style="background:linear-gradient(135deg,#3fb950,#2ea043);" data-open-friends="1">View</button>`;
-                } else if (n.type === 'room_invite') {
-                    text = `<b>${escapeHtml(n.sender_name || '')}</b> invited you to <b>${escapeHtml(n.payload?.room_name || 'an event')}</b>.`;
-                    actions = `<button class="friend-action-btn" data-join-code="${escapeHtml(n.payload?.room_code || '')}" data-notif-id="${n.id}">Join</button>`;
-                } else {
-                    text = escapeHtml(n.sender_name || 'New notification');
-                }
-                return `
-                    <div class="notif-item ${n.is_read ? '' : 'unread'}">
-                        <div class="notif-text">${text}</div>
-                        <div class="notif-actions">${actions}</div>
-                    </div>
-                `;
-            }).join('');
-
-            notifList.querySelectorAll('[data-join-code]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const code = btn.dataset.joinCode;
-                    const notifId = btn.dataset.notifId;
-                    if (notifId) await mySupabase.from('notifications').update({ is_read: true }).eq('id', notifId);
-                    notifDropdown.classList.add('hidden');
-                    if (code) joinRoomByCode(code);
-                });
-            });
-            notifList.querySelectorAll('[data-open-friends]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    notifDropdown.classList.add('hidden');
-                    closeAllModals();
-                    friendsModal.classList.remove('hidden');
-                    await loadFriendsData();
-                });
-            });
+            notifItemsCache = items || [];
+            renderNotifList();
         }
 
         function subscribeToNotifications() {
@@ -4102,14 +5647,26 @@
             profileMenuDropdown.classList.add('hidden');
             notifDropdown.classList.toggle('hidden');
             if (!notifDropdown.classList.contains('hidden')) {
-                await mySupabase.from('notifications').update({ is_read: true }).eq('recipient_id', currentUser.id).eq('is_read', false);
-                await fetchNotifications();
+                closeAllModals();
+                loadNotifPrefs();
+                await fetchNotifications(); // shfaq "New" para se t'i shënojmë si të lexuara
+                notifBadge.classList.add('hidden');
+                notifUnreadCount = 0;
+                refreshAppBadge();
+                mySupabase.from('notifications').update({ is_read: true }).eq('recipient_id', currentUser.id).eq('is_read', false).then(() => {});
             }
         });
         document.addEventListener('click', (e) => {
-            if (!notifDropdown.contains(e.target) && e.target !== notifBellBtn) {
+            if (!notifDropdown.contains(e.target) && e.target !== notifBellBtn && !notifBellBtn.contains(e.target)
+                && !(e.target.closest && e.target.closest('#notifSettingsPage, #confirmActionModal, #modalBackdrop'))) {
                 notifDropdown.classList.add('hidden');
             }
+        });
+        // Faqja e njoftimeve jeton te <body> (që position:fixed të mos preket nga header-i)
+        document.body.appendChild(notifDropdown);
+        document.getElementById('closeNotifPageBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDropdown.classList.add('hidden');
         });
 
         // ==================== END FRIENDS & NOTIFICATIONS ====================
@@ -4194,7 +5751,7 @@
         // tashmë duke ndarë lokacionin thjesht ndryshon fushën `visibility`, pa kërkuar
         // GPS-in sërish. Aktivizimi i parë (nga Off) kërkon leje/fiksim të freskët GPS.
         async function setLocationVisibility(newVis) {
-            if (!currentUser.id) { alert('Please log in to share your location.'); return; }
+            if (!currentUser.id) { showToast('Please log in to share your location.'); return; }
             if (newVis === locationVisibility) return;
 
             if (newVis === 'off') {
@@ -4223,7 +5780,7 @@
                 console.error('Could not update location sharing:', err);
                 locationVisibility = previous;
                 updateLocationToggleUI();
-                alert('Could not access your location. Please allow location access in your browser.');
+                showToast('Could not access your location. Please allow location access in your browser.');
             }
         }
 
@@ -4330,7 +5887,7 @@
         async function openPickRoomModal(targetFriendId) {
             const { data: myRooms, error } = await mySupabase.from('rooms').select('*').eq('admin', currentUser.name);
             if (error || !myRooms || myRooms.length === 0) {
-                alert("You don't have any rooms yet. Create one first from Discover Events!");
+                showToast("You don't have any rooms yet. Create one first from Discover Events!");
                 return;
             }
 
@@ -4367,7 +5924,7 @@
                 sender_name: currentUser.name,
                 payload: { room_code: room.code, room_name: room.name }
             });
-            alert(`Invite sent for "${room.name}"!`);
+            showToast(`Invite sent for "${room.name}"!`);
         }
 
         closePickRoomModalBtn.addEventListener('click', closeAllModals);
@@ -4384,7 +5941,22 @@
             return map[category] || map['Tjetër'];
         }
 
+        // Karta gri "skeleton" ndërsa ngarkohen eventet (në vend të ekranit bosh)
+        function showFeedSkeleton(grid) {
+            if (!grid) return;
+            const row = `
+                <div class="skeleton-row">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton-lines">
+                        <div class="skeleton" style="width: 34%; height: 11px;"></div>
+                        <div class="skeleton" style="width: 78%; height: 15px;"></div>
+                        <div class="skeleton" style="width: 52%; height: 11px;"></div>
+                    </div>
+                </div>`;
+            grid.innerHTML = `<div class="skeleton-wrap"><div class="skeleton" style="width: 45%; height: 16px; margin: 6px 0 14px;"></div>${row.repeat(4)}</div>`;
+        }
         async function fetchPublicRooms(category, city) {
+            showFeedSkeleton(discoverGrid);
             let query = mySupabase.from('rooms').select('*').eq('visibility', 'public');
             if (category) query = query.eq('category', category);
             if (city) query = query.ilike('city', `%${city}%`);
@@ -4392,16 +5964,18 @@
             const { data, error } = await query;
             if (error) {
                 console.error("Error fetching public rooms:", error);
-                return;
+                if (!SHOW_DEMO_EVENTS) return;
             }
-            const rooms = data || [];
-            const creatorProfiles = await fetchProfilesByIds(rooms.map(r => r.admin_id).filter(Boolean));
-            renderDiscoverGrid(rooms, creatorProfiles);
+            const realRooms = data || [];
+            const creatorProfiles = await fetchProfilesByIds(realRooms.map(r => r.admin_id).filter(Boolean));
+            const rooms = realRooms.concat(getDemoRooms(category, city));
+            renderDiscoverGrid(rooms, Object.assign({}, DEMO_CREATOR_PROFILES, creatorProfiles));
         }
 
         // Eventet e miqve: vetëm miq të pranuar (friendships.status='accepted'), me
         // visibility='friends'. Nëse s'ke miq ende, kthen listë bosh.
         async function fetchFriendsRoomsFeed(category, city) {
+            showFeedSkeleton(discoverGrid);
             if (!currentUser.id) {
                 renderDiscoverGrid([], {});
                 return;
@@ -4445,7 +6019,9 @@
             feedTargetGrid = targetGrid;
             feedClickMode = clickMode || 'join';
             feedDistanceMapCache = distanceMap || {};
+            feedCreatorProfilesCache = Object.assign({}, feedCreatorProfilesCache, creatorProfiles || {});
             let list = rooms || [];
+            if ((clickMode || 'join') === 'join') list = expandRepeatingOffers(list);
 
             // Te Discover/Friends s'ka kuptim të shfaqen evente që kanë kaluar; te My Events
             // (clickMode 'open') mbahen të gjitha. Eventet pa orar mbeten gjithmonë.
@@ -4478,7 +6054,7 @@
                 d.setDate(today.getDate() + i);
                 days.push(d);
             }
-            const eventDateSet = new Set(feedRoomsCache.filter(r => r.event_time).map(r => new Date(r.event_time).toDateString()));
+            const eventDateSet = new Set(getVisibleFeed().filter(r => r.event_time).map(r => new Date(r.event_time).toDateString()));
 
             const monthAnchor = selectedCalendarDate ? new Date(selectedCalendarDate) : today;
             const monthLabelEl = document.getElementById('calendarMonthLabel');
@@ -4510,6 +6086,7 @@
         }
 
         function buildEventListItem(room) {
+            if (isOfferRoom(room)) return buildOfferListItem(room);
             const iconEmoji = getCategoryEmoji(room.category);
             const item = document.createElement('div');
             item.className = 'event-list-item';
@@ -4530,7 +6107,7 @@
             const distanceLabel = feedDistanceMapCache[room.code] != null ? formatDistance(feedDistanceMapCache[room.code]) : null;
             const capacityText = room.capacity ? `${memberCount}/${room.capacity}` : `${memberCount} joined`;
             const thumbStyle = room.cover_url ? `background-image:url(${room.cover_url});` : `background-image:${getCategoryGradient(room.category)};`;
-            const locationText = distanceLabel ? `~${distanceLabel} away` : (room.city || room.location || '');
+            const locationText = distanceLabel ? `~${distanceLabel} away` : (room.city || String(room.location || '').replace(/\s*\([^)]*\)\s*$/, '').trim());
 
             item.innerHTML = `
                 <div class="event-list-thumb" style="${thumbStyle}">
@@ -4562,10 +6139,27 @@
             const grid = feedTargetGrid;
             if (!grid) return;
 
-            let filtered = feedRoomsCache;
+            let filtered = getVisibleFeed();
             if (selectedCalendarDate) {
-                filtered = feedRoomsCache.filter(r => r.event_time && new Date(r.event_time).toDateString() === selectedCalendarDate);
+                filtered = filtered.filter(r => r.event_time && new Date(r.event_time).toDateString() === selectedCalendarDate);
+            } else {
+                // Pa ditë të zgjedhur: një ofertë që përsëritet shfaqet vetëm një herë (ndodhja e ardhshme)
+                const seenOffers = new Set();
+                filtered = [...filtered]
+                    .sort((a, b) => new Date(a.event_time || 0) - new Date(b.event_time || 0))
+                    .filter(r => {
+                        if (!isOfferRoom(r) || !r._occurrence) return true;
+                        if (seenOffers.has(r.code)) return false;
+                        seenOffers.add(r.code);
+                        return true;
+                    });
             }
+            // Brenda çdo dite: renditja sipas orës
+            filtered = [...filtered].sort((a, b) => {
+                if (!a.event_time) return 1;
+                if (!b.event_time) return -1;
+                return new Date(a.event_time) - new Date(b.event_time);
+            });
 
             grid.innerHTML = '';
             grid.classList.remove('hidden');
@@ -4574,8 +6168,8 @@
                 grid.innerHTML = `
                     <div class="feed-empty">
                         <div class="feed-empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg></div>
-                        <div class="feed-empty-title">${selectedCalendarDate ? 'Nothing planned this day' : 'No events yet'}</div>
-                        <div class="feed-empty-sub">${selectedCalendarDate ? 'Pick another day or clear the filter.' : 'Try another area or category, or create your own.'}</div>
+                        <div class="feed-empty-title">${offersOnly ? (selectedCalendarDate ? 'No offers this day' : 'No offers nearby yet') : (selectedCalendarDate ? 'Nothing planned this day' : 'No events yet')}</div>
+                        <div class="feed-empty-sub">${offersOnly ? 'Bars and venues in your area will post their deals here.' : (selectedCalendarDate ? 'Pick another day or clear the filter.' : 'Try another area or category, or create your own.')}</div>
                     </div>`;
                 return;
             }
@@ -4716,7 +6310,7 @@
         async function fetchNearbyEvents() {
             ensureDiscoverView();
             if (!navigator.geolocation) {
-                alert("Geolocation is not supported on this device/browser.");
+                showToast("Geolocation is not supported on this device/browser.");
                 return;
             }
             nearMeBtn.disabled = true;
@@ -4745,7 +6339,7 @@
                 const { data, error } = await query;
                 if (error) {
                     console.error(error);
-                    alert("Could not search nearby events right now.");
+                    showToast("Could not search nearby events right now.");
                     return;
                 }
 
@@ -4763,7 +6357,7 @@
                 renderDiscoverGrid(rooms, creatorProfiles, distanceMap);
             } catch (err) {
                 console.error(err);
-                alert("Could not access your location. Please allow location access, or type a city manually.");
+                showToast("Could not access your location. Please allow location access, or type a city manually.");
             } finally {
                 nearMeBtn.disabled = false;
                 nearMeBtn.textContent = "📍";
@@ -4827,8 +6421,8 @@
             const newPass = newPasswordInput.value;
             const confirmPass = confirmPasswordInput.value;
 
-            if (!newPass || newPass.length < 6) { alert("Password must be at least 6 characters."); return; }
-            if (newPass !== confirmPass) { alert("Passwords do not match."); return; }
+            if (!newPass || newPass.length < 6) { showToast("Password must be at least 6 characters."); return; }
+            if (newPass !== confirmPass) { showToast("Passwords do not match."); return; }
 
             submitChangePasswordBtn.disabled = true;
             submitChangePasswordBtn.textContent = "Updating...";
@@ -4839,11 +6433,11 @@
             submitChangePasswordBtn.textContent = "Update Password";
 
             if (error) {
-                alert("Could not update password: " + error.message);
+                showToast("Could not update password: " + error.message);
                 return;
             }
 
-            alert("Password updated successfully!");
+            showToast("Password updated successfully!");
             closeAllModals();
         });
 
@@ -4865,7 +6459,7 @@
 
         confirmDeactivateBtn.addEventListener('click', async () => {
             if (deactivateConfirmInput.value.trim().toUpperCase() !== 'DELETE') {
-                alert('Please type DELETE to confirm.');
+                showToast('Please type DELETE to confirm.');
                 return;
             }
             const reallySure = await showConfirmAction({
@@ -4911,9 +6505,9 @@
                 roomsDashboard.classList.add('hidden');
                 roomsGrid.classList.add('hidden');
                 landingCard.classList.remove('hidden');
-                alert('Your account data has been deleted. You have been logged out.');
+                showToast('Your account data has been deleted. You have been logged out.');
             } catch (err) {
-                alert('Something went wrong while deleting your account: ' + err.message);
+                showToast('Something went wrong while deleting your account: ' + err.message);
             } finally {
                 confirmDeactivateBtn.disabled = false;
                 confirmDeactivateBtn.textContent = 'Permanently Delete My Account';
@@ -5010,7 +6604,7 @@
                 }
             } catch (err) {
                 console.error("Error leaving room:", err);
-                alert("Could not leave the room (database rejected the change). This is usually caused by a Row Level Security policy in Supabase blocking guest writes. Please try again, or check your RLS policies on the 'rooms' table.");
+                showToast("Could not leave the room (database rejected the change). This is usually caused by a Row Level Security policy in Supabase blocking guest writes. Please try again, or check your RLS policies on the 'rooms' table.");
             } finally {
                 leaveRoomBtn.disabled = false;
                 leaveRoomBtn.textContent = "Leave the Room (Permanent)";
@@ -5037,25 +6631,29 @@
                     const isCreator = String(m).includes("(Creator)") || String(m).includes("(Admin)");
                     const profile = roomProfileCache[cleanName];
 
+                    const rsvpStatus = (data.rsvp || {})[cleanName];
+                    const rsvpLabel = { in: 'Going', maybe: 'Maybe', out: "Can't go" }[rsvpStatus] || '';
                     const li = document.createElement('li');
-                    li.style.display = 'flex';
-                    li.style.alignItems = 'center';
-                    li.style.gap = '8px';
-                    li.style.marginBottom = '10px';
-                    li.style.listStyle = 'none';
+                    li.className = 'sheet-row';
                     li.innerHTML = `
                         ${avatarHtml(cleanName, profile?.avatar_url, 'friend-avatar')}
-                        <span style="color:#c9d1d9; font-size: 13px;">${escapeHtml(cleanName)}${isCreator ? ' <span style="color:#ff3366; font-size:11px;">(Creator)</span>' : ''}</span>
+                        <span class="sheet-row-name">${escapeHtml(cleanName)}${cleanName === currentUser.name ? ' <span class="sheet-you">(you)</span>' : ''}</span>
+                        ${isCreator ? '<span class="sheet-tag host">Host</span>' : ''}
+                        ${rsvpLabel ? `<span class="sheet-tag rsvp-${rsvpStatus}">${rsvpLabel}</span>` : ''}
                     `;
                     modalMembersList.appendChild(li);
                 });
+                document.getElementById('membersSheetCount').textContent = data.members.length;
             }
             membersModal.classList.remove('hidden');
+            modalBackdrop.classList.remove('hidden');
         });
 
         closeModalBtn.addEventListener('click', () => {
             membersModal.classList.add('hidden');
+            modalBackdrop.classList.add('hidden');
         });
+        modalBackdrop.addEventListener('click', () => membersModal.classList.add('hidden'));
 
         toggleEmojiBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -5286,6 +6884,7 @@
         }
 
         async function enterRoom(room) {
+            if (isOfferRoom(room)) { openOfferPage(room); return; }
             landingCard.classList.add('hidden');
             roomsDashboard.classList.add('hidden');
             roomsGrid.classList.add('hidden');
@@ -5301,9 +6900,13 @@
             inviteFriendsBtn.classList.toggle('hidden', !currentUser.isAuthenticated);
 
             roomCoverBanner.style.backgroundImage = room.cover_url ? `url(${room.cover_url})` : getCategoryGradient(room.category);
+            document.getElementById('addToCalBtn').parentElement.classList.toggle('hidden', !room.event_time);
+            document.getElementById('shareInviteMenu').classList.add('hidden');
+            document.getElementById('addToCalMenu').classList.add('hidden');
 
             const catEmoji = getCategoryEmoji(room.category);
             document.getElementById('roomTitle').textContent = room.name;
+            document.getElementById('roomTopbarTitle').textContent = room.name;
             document.getElementById('roomCategoryTag').textContent = ({ 'Ushqim': 'Food', 'Termin': 'Sports', 'Shetitje': 'Travel', 'Tjetër': 'Other' })[room.category] || room.category || 'Event';
             document.getElementById('roomCategoryIcon').textContent = catEmoji;
             displayRoomCode.textContent = room.code;
@@ -5331,6 +6934,8 @@
             document.getElementById('spinView').classList.toggle('hidden', room.method !== 'spin');
             document.getElementById('pollView').classList.toggle('hidden', room.method !== 'poll');
             document.getElementById('inOutView').classList.toggle('hidden', !isInOut);
+            updateDateOptionRowVisibility(room.method);
+            lastSeenEventTime = room.event_time || null;
 
             memberCount.textContent = (room.members || []).length;
             renderOptionsList(room.options || []);
@@ -5398,7 +7003,7 @@
 
         async function respondToJoinRequest(requestId, status, userName, roomCode) {
             const { error } = await mySupabase.from('join_requests').update({ status }).eq('id', requestId);
-            if (error) { alert('Could not update request: ' + error.message); return; }
+            if (error) { showToast('Could not update request: ' + error.message); return; }
 
             if (status === 'approved' && userName) {
                 const { data: roomData } = await mySupabase.from('rooms').select('members').eq('code', roomCode).single();
@@ -5437,7 +7042,9 @@
             adminLocationControls.classList.toggle('hidden', !(currentUser.isAdmin && !isTravel));
             locationDisplay.classList.toggle('hidden', isTravel || !room.location);
             if (!isTravel) {
-                locationInput.value = room.location || '';
+                locationInput.value = room.location ? parseLocationForMap(room.location).display : '';
+                locationInput.dataset.original = room.location || '';
+                locationInput.dataset.display = locationInput.value;
                 if (room.location) {
                     const parsed = parseLocationForMap(room.location);
                     locationName.textContent = parsed.display;
@@ -5479,7 +7086,9 @@
 
         saveLocationBtn.addEventListener('click', async () => {
             if (!currentUser.isAdmin) return;
-            const newLocation = locationInput.value.trim();
+            let newLocation = locationInput.value.trim();
+            // Nëse admini s'e ndryshoi emrin, ruaj edhe koordinatat origjinale
+            if (newLocation && newLocation === locationInput.dataset.display) newLocation = locationInput.dataset.original;
             const { data, error } = await mySupabase
                 .from('rooms')
                 .update({ location: newLocation })
@@ -5488,7 +7097,7 @@
                 .single();
 
             if (error) {
-                alert("Could not save location: " + error.message);
+                showToast("Could not save location: " + error.message);
                 return;
             }
             renderLocation(data);
@@ -5506,7 +7115,7 @@
                 .single();
 
             if (error) {
-                alert("Could not save trip details: " + error.message);
+                showToast("Could not save trip details: " + error.message);
                 return;
             }
             renderLocation(data);
@@ -5532,7 +7141,7 @@
                     if (payload.eventType === 'DELETE') {
                         // Dhoma u fshi (u zbraz plotësisht) -> nxjerr këdo tjetër që ishte brenda saj
                         if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
-                        alert("This room has been closed because everyone left.");
+                        showToast("This room has been closed because everyone left.");
                         roomCard.classList.add('hidden');
                         if (timerInterval) clearInterval(timerInterval);
                         currentRoomCode = null;
@@ -5553,6 +7162,13 @@
                     document.getElementById('spinView').classList.toggle('hidden', updatedRoom.method !== 'spin');
                     document.getElementById('pollView').classList.toggle('hidden', updatedRoom.method !== 'poll');
                     document.getElementById('inOutView').classList.toggle('hidden', !isInOutNow);
+                    updateDateOptionRowVisibility(updatedRoom.method);
+                    // Nëse admini ndryshoi orën (p.sh. nga date poll), rifillo numëruesin për të gjithë
+                    if ((updatedRoom.event_time || null) !== lastSeenEventTime) {
+                        lastSeenEventTime = updatedRoom.event_time || null;
+                        startEventTimer(updatedRoom.event_time);
+                        document.getElementById('addToCalBtn').parentElement.classList.toggle('hidden', !updatedRoom.event_time);
+                    }
                     if (currentUser.isAdmin) {
                         adminControls.style.display = isInOutNow ? 'none' : 'block';
                         changeMethodSelect.value = updatedRoom.method;
@@ -5655,6 +7271,31 @@
         const rsvpOutBtn = document.getElementById('rsvpOutBtn');
         const rsvpSummary = document.getElementById('rsvpSummary');
 
+        let lastSeenEventTime = null;
+        document.getElementById('toggleDateOptBtn').addEventListener('click', () => {
+            const box = document.getElementById('dateOptInputs');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                const inp = document.getElementById('dateOptInput');
+                try { inp.showPicker && inp.showPicker(); } catch (_) { inp.focus(); }
+            }
+        });
+        document.getElementById('addDateOptBtn').addEventListener('click', async () => {
+            const inp = document.getElementById('dateOptInput');
+            const iso = (inp.value || '').slice(0, 16);
+            if (!iso) { showToast('Please pick a date and time first.'); return; }
+            if (!currentUser.isAdmin) return;
+            const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
+            if (!data) return;
+            const options = data.options || [];
+            const value = DATE_OPT_PREFIX + iso;
+            if (options.includes(value)) { showToast('That date is already an option.'); return; }
+            options.push(value);
+            await updateRoomInSupabase({ options });
+            renderOptionsList(options);
+            inp.value = '';
+        });
+
         addOptBtn.addEventListener('click', async () => {
             const val = optionInput.value.trim();
             if (val && currentUser.isAdmin) {
@@ -5689,7 +7330,7 @@
                     const inCount = Object.values(rsvp).filter(s => s === 'in').length;
                     const alreadyIn = rsvp[currentUser.name] === 'in';
                     if (!alreadyIn && inCount >= capacity) {
-                        alert("Event is full. You'll be able to join IN as soon as a spot opens up.");
+                        showToast("Event is full. You'll be able to join IN as soon as a spot opens up.");
                         renderInOut(rsvp);
                         return;
                     }
@@ -5699,7 +7340,7 @@
 
                 const { error } = await mySupabase.from('rooms').update({ rsvp }).eq('code', currentRoomCode);
                 if (error) {
-                    alert("Could not save your response: " + error.message);
+                    showToast("Could not save your response: " + error.message);
                     return;
                 }
                 renderInOut(rsvp);
@@ -5760,6 +7401,25 @@
             return div.innerHTML;
         }
 
+        // ==================== DATE POLL ("When can everyone?") ====================
+        // Një opsion-datë ruhet si tekst "📅 2026-12-12T19:00" brenda `options` (pa ndryshim
+        // në databazë); shfaqet i formatuar bukur dhe admini mund ta vendosë si orë të eventit.
+        const DATE_OPT_PREFIX = '📅 ';
+        function parseDateOption(opt) {
+            const m = String(opt || '').match(/^📅 (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/);
+            return m ? m[1] : null;
+        }
+        function formatOptionLabel(opt) {
+            const iso = parseDateOption(opt);
+            if (!iso) return String(opt);
+            return new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+        function updateDateOptionRowVisibility(method) {
+            const row = document.getElementById('dateOptionRow');
+            if (row) row.classList.toggle('hidden', method !== 'poll');
+        }
+        // ==================== END DATE POLL HELPERS ====================
+
         async function renderOptionsList(opts) {
             optionList.innerHTML = '';
             opts.forEach((opt, index) => {
@@ -5770,7 +7430,8 @@
                 sw.style.background = colors[index % colors.length];
                 const label = document.createElement('span');
                 label.className = 'option-label';
-                label.textContent = opt;
+                label.textContent = formatOptionLabel(opt);
+                if (parseDateOption(opt)) li.classList.add('is-date');
                 li.appendChild(sw);
                 li.appendChild(label);
                 
@@ -5807,49 +7468,92 @@
             container.innerHTML = '';
             const opts = roomData.options || [];
             const votes = roomData.votes || {};
+            // Kur të gjitha opsionet janë data ("When can everyone?"), secili mund të zgjedhë
+            // DISA data (si Doodle) → vota ruhet si array. Përndryshe mbetet një votë (string).
+            const allDates = opts.length > 0 && opts.every(o => parseDateOption(o));
+            const asList = (v) => Array.isArray(v) ? v : (v ? [v] : []);
 
             let voteCounts = {};
+            let votersByOpt = {};
             let maxVotes = 0;
             let totalVotes = 0;
+            const voterCount = Object.values(votes).filter(v => asList(v).length > 0).length;
 
             opts.forEach(opt => {
-                const count = Object.values(votes).filter(v => v === opt).length;
-                voteCounts[opt] = count;
-                totalVotes += count;
-                if (count > maxVotes) {
-                    maxVotes = count;
-                }
+                const voters = Object.entries(votes).filter(([, v]) => asList(v).includes(opt)).map(([name]) => name);
+                votersByOpt[opt] = voters;
+                voteCounts[opt] = voters.length;
+                totalVotes += voters.length;
+                if (voters.length > maxVotes) maxVotes = voters.length;
             });
 
-            const myVote = votes[currentUser.name];
+            const myVotes = asList(votes[currentUser.name]);
+            const myVote = myVotes.length > 0;
             const hint = document.createElement('div');
             hint.className = 'poll-hint';
             hint.textContent = opts.length === 0
                 ? 'No options yet.'
-                : `${myVote ? 'Tap another option to change your vote' : 'Tap an option to vote'} · ${totalVotes} vote${totalVotes === 1 ? '' : 's'}`;
+                : allDates
+                    ? `When can everyone? Tap every time that works for you · ${voterCount} ${voterCount === 1 ? 'person' : 'people'} answered`
+                    : `${myVote ? 'Tap another option to change your vote' : 'Tap an option to vote'} · ${totalVotes} vote${totalVotes === 1 ? '' : 's'}`;
             container.appendChild(hint);
 
             opts.forEach(opt => {
                 const count = voteCounts[opt];
-                const percentage = totalVotes > 0 ? (count / totalVotes) * 100 : 0;
+                // Për data: % e njerëzve që mund të vijnë; për opsione normale: % e votave
+                const base = allDates ? voterCount : totalVotes;
+                const percentage = base > 0 ? (count / base) * 100 : 0;
                 const isWinner = maxVotes > 0 && count === maxVotes;
-                const isMine = myVote === opt;
+                const isMine = myVotes.includes(opt);
+                const whoText = allDates && count > 0
+                    ? votersByOpt[opt].slice(0, 4).join(', ') + (count > 4 ? ` +${count - 4}` : '')
+                    : '';
 
                 const card = document.createElement('div');
-                card.className = `poll-option-card ${isWinner ? 'winner' : ''} ${isMine ? 'mine' : ''}`;
+                card.className = `poll-option-card ${isWinner ? 'winner' : ''} ${isMine ? 'mine' : ''} ${allDates ? 'multi' : ''}`;
 
                 card.innerHTML = `
                     <div class="poll-progress-bar" style="width: ${percentage}%;"></div>
                     <div class="poll-content">
                         <span class="poll-check">${isMine ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
-                        <span class="poll-name">${escapeHtml(opt)}${isWinner && count > 0 ? '<span class="poll-lead">Leading</span>' : ''}</span>
-                        <span class="poll-pct">${Math.round(percentage)}%<small>${count} vote${count === 1 ? '' : 's'}</small></span>
+                        <span class="poll-name">${parseDateOption(opt) ? '<svg class="poll-date-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>' : ''}${escapeHtml(formatOptionLabel(opt))}${isWinner && count > 0 ? '<span class="poll-lead">Leading</span>' : ''}</span>
+                        <span class="poll-pct">${allDates ? `${count}<small>can make it</small>` : `${Math.round(percentage)}%<small>${count} vote${count === 1 ? '' : 's'}</small>`}</span>
                     </div>
+                    ${whoText ? `<div class="poll-who">${escapeHtml(whoText)}</div>` : ''}
+                    ${currentUser.isAdmin && parseDateOption(opt) && isWinner && count > 0 ? `
+                        <div class="poll-set-time-row">
+                            <button type="button" class="poll-set-time-btn" data-set-time="${parseDateOption(opt)}">${roomData.event_time && String(roomData.event_time).slice(0, 16) === parseDateOption(opt) ? '✓ This is the event time' : 'Set as event time'}</button>
+                        </div>` : ''}
                 `;
+                const setTimeBtn = card.querySelector('[data-set-time]');
+                if (setTimeBtn) {
+                    setTimeBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const iso = setTimeBtn.dataset.setTime;
+                        const { error } = await mySupabase.from('rooms').update({ event_time: iso }).eq('code', currentRoomCode);
+                        if (error) { showToast('Could not set the event time: ' + error.message); return; }
+                        showToast(`Event time updated: ${formatOptionLabel(DATE_OPT_PREFIX + iso)}`, 'success');
+                        startEventTimer(iso);
+                        document.getElementById('addToCalBtn').parentElement.classList.remove('hidden');
+                        const { data: fresh } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
+                        if (fresh) renderPollOptions(fresh);
+                    });
+                }
 
                 card.addEventListener('click', async () => {
-                    votes[currentUser.name] = opt;
-                    await updateRoomInSupabase({ votes });
+                    // Lexo votat më të fundit para se t'i ndryshosh (që të mos fshihen votat e të tjerëve)
+                    const { data: latest } = await mySupabase.from('rooms').select('votes').eq('code', currentRoomCode).single();
+                    const freshVotes = (latest && latest.votes) || votes;
+                    if (allDates) {
+                        const mine = asList(freshVotes[currentUser.name]).filter(v => opts.includes(v));
+                        const idx = mine.indexOf(opt);
+                        if (idx >= 0) mine.splice(idx, 1); else mine.push(opt);
+                        if (mine.length) freshVotes[currentUser.name] = mine;
+                        else delete freshVotes[currentUser.name];
+                    } else {
+                        freshVotes[currentUser.name] = opt;
+                    }
+                    await updateRoomInSupabase({ votes: freshVotes });
                     const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                     if (data) renderPollOptions(data);
                 });
@@ -5908,10 +7612,10 @@
                 ctx.font = `700 ${opts.length > 8 ? 8 : 9.5}px ${FONT}`;
                 ctx.textAlign = flip ? 'left' : 'right';
                 ctx.textBaseline = 'middle';
-                let text = String(opts[i]);
+                let text = formatOptionLabel(opts[i]);
                 const maxW = outsideRadius - 30;
                 while (text.length > 1 && ctx.measureText(text).width > maxW) text = text.slice(0, -1);
-                if (text !== String(opts[i])) text = text.slice(0, -1) + '…';
+                if (text !== formatOptionLabel(opts[i])) text = text.slice(0, -1) + '…';
                 ctx.fillText(text, flip ? -(outsideRadius - 10) : (outsideRadius - 10), 0);
                 ctx.restore();
             }
@@ -5956,7 +7660,7 @@
 
             document.getElementById('setupSection').classList.add('hidden');
             document.getElementById('resultSection').classList.remove('hidden');
-            document.getElementById('winnerDisplay').textContent = winner;
+            document.getElementById('winnerDisplay').textContent = formatOptionLabel(winner);
         }
 
         function easeOut(t, b, c, d) {
