@@ -5123,15 +5123,15 @@
         // që të mund të kërkohet nga miq të tjerë përmes email-it.
         async function upsertProfile() {
             if (!currentUser.id) return;
+            // Email-i plotësohet nga Supabase vetë (nga llogaria e login-it), jo nga app-i
             const { error } = await mySupabase.from('profiles').upsert({
                 id: currentUser.id,
-                email: currentUser.email,
                 name: currentUser.name
             });
             if (error) console.error('Profile upsert failed:', error);
 
             // select('*') që të funksionojë edhe para se të shtohet kolona is_business
-            const { data } = await mySupabase.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            const { data } = await mySupabase.from('profiles').select('id, name, avatar_url, is_business').eq('id', currentUser.id).maybeSingle();
             currentUser.avatarUrl = data?.avatar_url || null;
             currentUser.isBusiness = !!data?.is_business;
             renderProfileButtonAvatar();
@@ -5231,9 +5231,14 @@
         async function fetchProfilesByIds(ids) {
             const unique = [...new Set(ids)].filter(Boolean);
             if (unique.length === 0) return {};
-            const { data } = await mySupabase.from('profiles').select('*').in('id', unique);
+            const { data } = await mySupabase.from('profiles').select('id, name, avatar_url, is_business').in('id', unique);
             const map = {};
-            (data || []).forEach(p => { map[p.id] = p; });
+            (data || []).forEach(p => { map[p.id] = { ...p, email: '' }; });
+            // Email-at nuk janë publike: merren vetëm për veten dhe miqtë (funksion i sigurt në Supabase)
+            if (currentUser.id && currentUser.isAuthenticated !== false) {
+                const { data: emails } = await mySupabase.rpc('get_profile_emails', { p_ids: unique });
+                (emails || []).forEach(e => { if (map[e.id]) map[e.id].email = e.email || ''; });
+            }
             return map;
         }
 
@@ -5246,7 +5251,8 @@
                 return;
             }
 
-            const { data, error } = await mySupabase.from('profiles').select('*').ilike('email', email).maybeSingle();
+            const { data: found, error } = await mySupabase.rpc('find_profile_by_email', { p_email: email });
+            const data = (found && found[0]) ? { ...found[0], email } : null;
             if (error || !data) {
                 friendSearchResult.innerHTML = `<p style="font-size:12px; color:#8b949e;">No user found with that email. They need to have logged in at least once.</p>`;
                 return;
@@ -6365,8 +6371,24 @@
         }
         nearMeBtn.addEventListener('click', fetchNearbyEvents);
 
+        // Ndryshimet direkte te eventi lejohen vetëm për hostin (rregull në Supabase)
         async function updateRoomInSupabase(updates) {
-            await mySupabase.from('rooms').update(updates).eq('code', currentRoomCode);
+            const { data, error } = await mySupabase.from('rooms').update(updates).eq('code', currentRoomCode).select('code');
+            if (error || !data || data.length === 0) {
+                showToast('Only the host can change this event.');
+                return false;
+            }
+            return true;
+        }
+        // Mesazhe të qarta për gabimet nga funksionet e eventit në Supabase
+        function roomActionError(error) {
+            const m = String(error && (error.message || error) || '');
+            if (m.includes('EVENT_FULL')) return "Event is full. You'll be able to join IN as soon as a spot opens up.";
+            if (m.includes('NOT_A_MEMBER')) return 'You are no longer a member of this event.';
+            if (m.includes('NOT_ALLOWED')) return 'This name belongs to another account. Please log in to continue.';
+            if (m.includes('ROOM_NOT_FOUND')) return 'This event no longer exists.';
+            if (m.includes('INVALID_OPTION')) return 'That option was removed. Please pick another one.';
+            return 'Something went wrong: ' + m;
         }
 
         changeMethodSelect.addEventListener('change', async () => {
@@ -6539,75 +6561,20 @@
             let leftSuccessfully = false;
 
             try {
-                // MAX_RETRIES mbron nga "race condition": nëse dy persona largohen njëkohësisht,
-                // secili rilexon versionin më të fundit para se të shkruajë, në vend që të mbishkruajë me një kopje të vjetër.
-                const MAX_RETRIES = 3;
-                for (let attempt = 0; attempt < MAX_RETRIES && !leftSuccessfully; attempt++) {
-                    const { data: roomData, error: fetchError } = await mySupabase
-                        .from('rooms')
-                        .select('*')
-                        .eq('code', roomCodeToLeave)
-                        .single();
-
-                    if (fetchError || !roomData) {
-                        // Dhoma nuk ekziston më (dikush tjetër e fshiu tashmë) -> ne konsiderohemi "jashtë"
-                        leftSuccessfully = true;
-                        break;
-                    }
-
-                    let members = roomData.members || [];
-                    const currentCleanName = currentUser.name.trim();
-
-                    const filteredMembers = members.filter(m => {
-                        const cleanMemberName = String(m).replace(" (Creator)", "").replace(" (Admin)", "").trim();
-                        return cleanMemberName !== currentCleanName;
-                    });
-
-                    if (filteredMembers.length === members.length) {
-                        // Emri ynë nuk ishte fare në listë (tashmë ishim larguar) -> mbaroi puna
-                        leftSuccessfully = true;
-                        break;
-                    }
-
-                    if (filteredMembers.length === 0) {
-                        // Nëse nuk ka mbetur askush, fshij dhomën përfundimisht
-                        const { error: delError } = await mySupabase
-                            .from('rooms')
-                            .delete()
-                            .eq('code', roomCodeToLeave);
-
-                        if (delError) {
-                            console.error("Delete failed (likely RLS policy blocking anon/guest delete):", delError);
-                            throw delError;
-                        }
-                        leftSuccessfully = true;
-                    } else {
-                        let updates = { members: filteredMembers };
-                        const roomAdminClean = String(roomData.admin || "").replace(" (Creator)", "").replace(" (Admin)", "").trim();
-
-                        if (roomAdminClean === currentCleanName || currentUser.isAdmin) {
-                            let newAdmin = String(filteredMembers[0]).replace(" (Creator)", "").replace(" (Admin)", "").trim();
-                            updates.admin = newAdmin;
-                        }
-
-                        const { error: updateError } = await mySupabase
-                            .from('rooms')
-                            .update(updates)
-                            .eq('code', roomCodeToLeave);
-
-                        if (updateError) {
-                            console.error("Update failed (likely RLS policy blocking anon/guest update):", updateError);
-                            throw updateError;
-                        }
-                        leftSuccessfully = true;
-                    }
-                }
+                // Një thirrje e vetme e sigurt në Supabase: të heq nga lista, nga In/Out e votat,
+                // kalon hostin te anëtari tjetër nëse largohet hosti, dhe e fshin eventin vetëm
+                // kur largohet hosti i fundit.
+                const { error: leaveErr } = await mySupabase.rpc('room_leave', {
+                    p_code: roomCodeToLeave, p_name: currentUser.name
+                });
+                if (leaveErr) throw leaveErr;
+                leftSuccessfully = true;
             } catch (err) {
                 console.error("Error leaving room:", err);
-                showToast("Could not leave the room (database rejected the change). This is usually caused by a Row Level Security policy in Supabase blocking guest writes. Please try again, or check your RLS policies on the 'rooms' table.");
+                showToast('Could not leave the event. ' + roomActionError(err));
             } finally {
                 leaveRoomBtn.disabled = false;
-                leaveRoomBtn.textContent = "Leave the Room (Permanent)";
+                leaveRoomBtn.textContent = "Leave event";
 
                 // Vetëm nëse VËRTET u konfirmua largimi në databazë, e nxjerrim userin nga UI-ja e dhomës.
                 // Kështu shmangim "false success" - useri të mendojë se u largua ndërkohë që në DB ende figuron.
@@ -6799,15 +6766,13 @@
             const text = chatInput.value.trim();
             if (!text) return;
 
-            const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
-            if (data) {
-                let messages = data.messages || [];
-                messages.push({ sender: currentUser.name, text: text, time: new Date().toISOString() });
-                await updateRoomInSupabase({ messages });
-                chatInput.value = '';
-                lastMessageCount = messages.length;
-                renderChat(messages);
-            }
+            const { data: messages, error } = await mySupabase.rpc('room_send_message', {
+                p_code: currentRoomCode, p_sender: currentUser.name, p_text: text
+            });
+            if (error) { showToast(roomActionError(error)); return; }
+            chatInput.value = '';
+            lastMessageCount = (messages || []).length;
+            renderChat(messages || []);
         }
 
         const AVATAR_COLORS = ['#ff3366', '#3fb950', '#58a6ff', '#d29922', '#a371f7', '#f778ba', '#39c5cf', '#ff8c42'];
@@ -7336,13 +7301,15 @@
                     }
                 }
 
-                rsvp[currentUser.name] = status;
-
-                const { error } = await mySupabase.from('rooms').update({ rsvp }).eq('code', currentRoomCode);
+                const { data: newRsvp, error } = await mySupabase.rpc('room_set_rsvp', {
+                    p_code: currentRoomCode, p_name: currentUser.name, p_status: status
+                });
                 if (error) {
-                    showToast("Could not save your response: " + error.message);
+                    showToast(roomActionError(error));
+                    renderInOut(rsvp);
                     return;
                 }
+                rsvp = newRsvp || rsvp;
                 renderInOut(rsvp);
             });
         });
@@ -7544,16 +7511,18 @@
                     // Lexo votat më të fundit para se t'i ndryshosh (që të mos fshihen votat e të tjerëve)
                     const { data: latest } = await mySupabase.from('rooms').select('votes').eq('code', currentRoomCode).single();
                     const freshVotes = (latest && latest.votes) || votes;
+                    let myVote = opt;
                     if (allDates) {
                         const mine = asList(freshVotes[currentUser.name]).filter(v => opts.includes(v));
                         const idx = mine.indexOf(opt);
                         if (idx >= 0) mine.splice(idx, 1); else mine.push(opt);
-                        if (mine.length) freshVotes[currentUser.name] = mine;
-                        else delete freshVotes[currentUser.name];
-                    } else {
-                        freshVotes[currentUser.name] = opt;
+                        myVote = mine.length ? mine : null;
                     }
-                    await updateRoomInSupabase({ votes: freshVotes });
+                    // Vetëm vota jote ndryshon — funksioni në Supabase s'prek votat e të tjerëve
+                    const { error: voteErr } = await mySupabase.rpc('room_set_vote', {
+                        p_code: currentRoomCode, p_name: currentUser.name, p_vote: myVote
+                    });
+                    if (voteErr) showToast(roomActionError(voteErr));
                     const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                     if (data) renderPollOptions(data);
                 });
