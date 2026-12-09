@@ -2139,6 +2139,76 @@
         }
         .guest-join summary::-webkit-details-marker { display: none; }
         .guest-join[open] summary { margin-bottom: 16px; }
+        /* ===== Stories ===== */
+        .story-bar { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; margin: 0 0 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .story-bar::-webkit-scrollbar { display: none; }
+        .story-bar.hidden { display: none; }
+        .story-item { flex: 0 0 auto; width: 68px; background: none; border: 0; padding: 0; color: #ececef; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font: inherit; }
+        .story-ring { position: relative; width: 62px; height: 62px; border-radius: 50%; padding: 2.5px; box-sizing: border-box; background: #2c2d33; }
+        .story-ring.is-business { background: conic-gradient(from 200deg, #ff7a18, #ffb347, #ff3d6e, #ff7a18); }
+        .story-ring.is-event { background: conic-gradient(from 200deg, #ec4899, #a855f7, #f472b6, #ec4899); }
+        .story-ring.is-seen { background: #3b3c42; }
+        .story-ring.is-empty { background: #1e1f23; }
+        .story-img { display: block; width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #0a0a0c; box-sizing: border-box; background: #141416 center/cover no-repeat; }
+        .story-live { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .5px; padding: 1px 5px; border-radius: 4px; border: 2px solid #0a0a0c; }
+        .story-add-badge { position: absolute; right: -1px; bottom: -1px; width: 22px; height: 22px; border-radius: 50%; background: #2f81f7; border: 2.5px solid #0a0a0c; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+        .story-label { font-size: 11.5px; line-height: 1.2; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4d4d8; }
+        body.story-open { overflow: hidden; }
+        .story-viewer { position: fixed; inset: 0; z-index: 110; background: #000; display: flex; align-items: center; justify-content: center; }
+        .story-viewer.hidden { display: none; }
+        .story-backdrop { position: absolute; inset: -40px; background: center/cover no-repeat; filter: blur(30px) brightness(.45); }
+        .story-frame { position: relative; width: 100%; max-width: 480px; height: 100%; max-height: 900px; background: transparent; overflow: hidden; }
+        @media (min-width: 520px) { .story-frame { height: 92vh; border-radius: 16px; } }
+        .story-image { position: absolute; inset: 0; background: center/contain no-repeat; }
+        .story-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 28px; background: linear-gradient(rgba(0,0,0,.55), transparent); z-index: 3; }
+        .story-progress { display: flex; gap: 4px; margin-bottom: 10px; }
+        .story-bar-seg { flex: 1; height: 2.5px; background: rgba(255,255,255,.3); border-radius: 2px; overflow: hidden; }
+        .story-bar-fill { display: block; height: 100%; width: 0; background: #fff; }
+        .story-bar-fill.done { width: 100%; }
+        .story-head { display: flex; align-items: center; gap: 9px; }
+        .story-head .friend-avatar { width: 34px; height: 34px; font-size: 13px; flex: 0 0 auto; }
+        .story-head-text { flex: 1; min-width: 0; }
+        .story-title { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+        .story-sub-event { font-weight: 500; color: rgba(255,255,255,.75); overflow: hidden; text-overflow: ellipsis; }
+        .story-time { font-size: 12px; color: rgba(255,255,255,.75); }
+        .story-icon-btn { background: rgba(0,0,0,.25); border: 0; color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex: 0 0 auto; }
+        .story-icon-btn.hidden { display: none; }
+        .story-menu { position: absolute; right: 56px; top: calc(52px + env(safe-area-inset-top)); background: #141416; border: 1px solid #2c2d33; border-radius: 12px; overflow: hidden; z-index: 5; min-width: 150px; }
+        .story-menu.hidden { display: none; }
+        .story-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #ececef; padding: 12px 14px; font-size: 14px; cursor: pointer; }
+        .story-menu button.hidden { display: none; }
+        .story-menu button.danger { color: #f85149; }
+        .story-tap { position: absolute; top: 90px; bottom: 120px; z-index: 2; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        #storyTapPrev { left: 0; width: 33%; }
+        #storyTapNext { right: 0; width: 67%; }
+        .story-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.7)); z-index: 3; }
+        .story-caption { color: #fff; font-size: 15px; line-height: 1.4; margin: 0 0 12px; text-shadow: 0 1px 3px rgba(0,0,0,.6); word-wrap: break-word; }
+        .story-caption.hidden { display: none; }
+        .story-actions { display: flex; gap: 8px; }
+        .story-cta { flex: 1; background: #fff; color: #0a0a0c; border: 0; border-radius: 999px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .story-cta.secondary { background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(6px); }
+        body.story-open #confirmActionModal { z-index: 125 !important; }
+        body.story-open #modalBackdrop { z-index: 120 !important; }
+        .story-composer { position: fixed; inset: 0; z-index: 115; background: rgba(10,10,12,.85); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+        .story-composer.hidden { display: none; }
+        .story-composer-card { width: 100%; max-width: 380px; background: #141416; border: 1px solid #2c2d33; border-radius: 18px; padding: 16px; box-sizing: border-box; }
+        .story-composer-card h3 { margin: 0 0 4px; font-size: 17px; }
+        .story-composer-card p { margin: 0 0 12px; font-size: 12.5px; color: #9a9ba3; }
+        .story-composer-preview { width: 100%; aspect-ratio: 9 / 14; max-height: 52vh; border-radius: 12px; background: #000 center/contain no-repeat; margin-bottom: 12px; }
+        .story-composer-card input[type=text] { width: 100%; box-sizing: border-box; margin: 0 0 12px; }
+        .story-composer-btns { display: flex; gap: 8px; }
+        .story-composer-btns button { flex: 1; margin: 0; }
+        .room-moments { margin: 0 0 10px; }
+        .room-moments.hidden { display: none; }
+        .room-moments-head { font-size: 13px; font-weight: 700; color: #9a9ba3; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .4px; }
+        .room-moments-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+        .room-moments-strip::-webkit-scrollbar { display: none; }
+        .moment-add, .moment-thumb { flex: 0 0 auto; width: 74px; height: 104px; border-radius: 12px; cursor: pointer; padding: 0; }
+        .moment-add { background: #141416; border: 1.5px dashed #3b3c42; color: #d4d4d8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; }
+        .moment-thumb { position: relative; border: 0; background: #141416 center/cover no-repeat; }
+        .moment-thumb span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 10.5px; color: #fff; text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.65)); border-radius: 0 0 12px 12px; }
+        .moments-empty { font-size: 13px; color: #9a9ba3; padding: 0 6px; }
+        body.mode-my-events #storyBar { display: none !important; }
     </style>
 </head>
 <body>
@@ -2246,6 +2316,8 @@
                 <button type="button" id="areaClearBtn" class="secondary-btn" style="margin: 0; padding: 7px; font-size: 11px;">All areas (clear)</button>
             </div>
         </div>
+
+        <div class="story-bar hidden" id="storyBar" aria-label="Stories"></div>
 
         <div class="segmented-control">
             <button type="button" id="scopePublicBtn" class="seg-btn active" title="Public Events"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Public</button>
@@ -2453,6 +2525,45 @@
     </nav>
 
     <!-- Create Event Modal -->
+    <!-- Stories: viewer + composer -->
+    <div class="story-viewer hidden" id="storyViewer" role="dialog" aria-label="Story">
+        <div class="story-backdrop" id="storyBackdrop"></div>
+        <div class="story-frame">
+            <div class="story-image" id="storyImage"></div>
+            <div class="story-top">
+                <div class="story-progress" id="storyProgress"></div>
+                <div class="story-head">
+                    <span id="storyAvatar"></span>
+                    <div class="story-head-text"><div class="story-title" id="storyTitle"></div><div class="story-time" id="storyTime"></div></div>
+                    <button type="button" class="story-icon-btn" id="storyMenuBtn" aria-label="More"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+                    <button type="button" class="story-icon-btn" id="storyCloseBtn" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </div>
+            </div>
+            <div class="story-menu hidden" id="storyMenu">
+                <button type="button" id="storyMenuReport">Report story</button>
+                <button type="button" id="storyMenuDelete" class="danger">Delete story</button>
+            </div>
+            <button type="button" class="story-tap" id="storyTapPrev" aria-label="Previous"></button>
+            <button type="button" class="story-tap" id="storyTapNext" aria-label="Next"></button>
+            <div class="story-bottom">
+                <p class="story-caption hidden" id="storyCaption"></p>
+                <div class="story-actions" id="storyActions"></div>
+            </div>
+        </div>
+    </div>
+    <div class="story-composer hidden" id="storyComposer">
+        <div class="story-composer-card">
+            <h3 id="storyComposerTitle">Go live</h3>
+            <p id="storyComposerHint"></p>
+            <div class="story-composer-preview" id="storyComposerPreview"></div>
+            <input type="text" id="storyCaptionInput" maxlength="140" placeholder="Add a caption (optional)">
+            <div class="story-composer-btns">
+                <button type="button" class="secondary-btn" id="storyComposerCancel">Cancel</button>
+                <button type="button" id="storyComposerPost">Share</button>
+            </div>
+        </div>
+    </div>
+    <input type="file" id="storyFileInput" accept="image/*" style="display:none">
     <div id="modalBackdrop" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;"></div>
     <div class="card hidden" id="createEventModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; width: 88%; max-width: 380px; max-height: 86vh; overflow-y: auto;">
         <div class="dashboard-header-glass" style="justify-content: space-between;">
@@ -2787,6 +2898,11 @@
                     <button type="button" class="action-menu-item" id="calIcsBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Apple / Outlook (.ics)</button>
                 </div>
             </div>
+        </div>
+
+        <div class="room-moments hidden" id="roomMoments">
+            <div class="room-moments-head">Moments · 24h</div>
+            <div class="room-moments-strip" id="roomMomentsStrip"></div>
         </div>
 
         <div class="members-box" id="openMembersModal">
@@ -3269,6 +3385,7 @@
             profileMenuDropdown.classList.add('hidden');
             showBottomNav();
             setBottomNavActive(bnHome);
+            loadStories();
 
             // Default View: Discover Events
             tabDiscover.classList.add('active');
@@ -6439,6 +6556,7 @@
         function runDiscoverFetch() {
             ensureDiscoverView();
             const city = discoverCityInput.value.trim();
+            try { renderStoryBar(); } catch (_) {}
             if (activeDiscoverScope === 'friends') {
                 fetchFriendsRoomsFeed(activeDiscoverCategory, city);
             } else {
@@ -7092,6 +7210,7 @@
             document.getElementById('inOutView').classList.toggle('hidden', !isInOut);
             updateDateOptionRowVisibility(room.method);
             lastSeenEventTime = room.event_time || null;
+            loadRoomMoments(room.code, room);
 
             memberCount.textContent = (room.members || []).length;
             renderOptionsList(room.options || []);
@@ -7842,6 +7961,439 @@
             const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
             drawWheel(data?.options || []);
         });
+
+        // ==================== STORIES (live photos from businesses + event moments) ====================
+        // Fotot zhduken pas 24 orësh (e garanton Supabase). Bizneset postojnë "live" nga vendi i tyre;
+        // anëtarët e loguar të një eventi postojnë "moments". Mysafirët (guest) vetëm shikojnë.
+        var storiesCache = [];
+        var storyGroupsHome = [];
+        var storyViewerState = null;
+        var storyComposerState = null;
+        var storyRoomNames = {};
+        const STORY_DURATION_MS = 5500;
+        const SEEN_STORIES_KEY = 'qapobojm_seen_stories';
+
+        function getSeenStories() {
+            try { return new Set(JSON.parse(localStorage.getItem(SEEN_STORIES_KEY) || '[]')); } catch (_) { return new Set(); }
+        }
+        function markStorySeen(id) {
+            try {
+                const s = getSeenStories(); s.add(id);
+                localStorage.setItem(SEEN_STORIES_KEY, JSON.stringify([...s].slice(-400)));
+            } catch (_) {}
+        }
+        function storyTimeAgo(iso) {
+            const min = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+            if (min < 1) return 'just now';
+            if (min < 60) return `${min}m ago`;
+            return `${Math.floor(min / 60)}h ago`;
+        }
+
+        function getDemoStories() {
+            if (!SHOW_DEMO_EVENTS) return [];
+            const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+            return [
+                { id: 'demo-s1', _demo: true, kind: 'business', author_id: 'demo-biz-1', author_name: 'Route 66 Bar', image_url: 'demo-covers/cocktails.jpg', caption: 'Happy hour is ON 🍹 cocktails €4 until 20:00', city: 'Prishtina', created_at: ago(18) },
+                { id: 'demo-s2', _demo: true, kind: 'business', author_id: 'demo-biz-1', author_name: 'Route 66 Bar', image_url: 'demo-covers/burger.jpg', caption: 'Kitchen open — try the new smash burger', city: 'Prishtina', created_at: ago(9) },
+                { id: 'demo-s3', _demo: true, kind: 'business', author_id: 'demo-biz-2', author_name: 'Jazz Club Prishtina', image_url: 'demo-covers/jazz.jpg', caption: 'Band warming up 🎷 first set at 21:00', city: 'Prishtina', created_at: ago(35) },
+                { id: 'demo-s4', _demo: true, kind: 'event', room_code: 'DEMO02', author_id: 'demo-user', author_name: 'Arta', image_url: 'demo-covers/futsal.jpg', caption: '2 spots left for tonight ⚽', visibility: 'public', city: 'Prishtina', created_at: ago(50) },
+                { id: 'demo-s5', _demo: true, kind: 'event', room_code: 'DEMO09', author_id: 'demo-user', author_name: 'Blerim', image_url: 'demo-covers/sushi.jpg', caption: 'Table booked for 6 🍣', visibility: 'public', city: 'Prishtina', created_at: ago(120) }
+            ];
+        }
+
+        // Grupo stories: një rreth për çdo biznes ose event
+        function groupStories(list) {
+            const map = new Map();
+            list.forEach(s => {
+                const key = s.kind === 'business' ? `b:${s.author_id}` : `e:${s.room_code}`;
+                if (!map.has(key)) map.set(key, { key, kind: s.kind, author_id: s.author_id, room_code: s.room_code || null, stories: [] });
+                map.get(key).stories.push(s);
+            });
+            const seen = getSeenStories();
+            const groups = [...map.values()].map(g => {
+                g.stories.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                const latest = g.stories[g.stories.length - 1];
+                g.title = g.kind === 'business' ? (latest.author_name || 'Business') : (storyRoomNames[g.room_code] || 'Event');
+                g.cover = latest.image_url;
+                g.latestAt = latest.created_at;
+                g.allSeen = g.stories.every(s => seen.has(s.id));
+                g.city = latest.city || '';
+                return g;
+            });
+            // Të pashikuarat para, pastaj më të rejat; bizneset para eventeve
+            return groups.sort((a, b) => (a.allSeen - b.allSeen) || ((a.kind === 'business' ? 0 : 1) - (b.kind === 'business' ? 0 : 1)) || (new Date(b.latestAt) - new Date(a.latestAt)));
+        }
+
+        async function loadStories() {
+            let list = [];
+            const { data, error } = await mySupabase.from('stories').select('*').order('created_at', { ascending: true }).limit(300);
+            if (!error && data) list = data;
+            list = list.concat(getDemoStories());
+            storiesCache = list;
+            const codes = [...new Set(list.filter(s => s.kind === 'event' && !storyRoomNames[s.room_code]).map(s => s.room_code))];
+            if (codes.length) {
+                const real = codes.filter(c => !String(c).startsWith('DEMO'));
+                if (real.length) {
+                    const { data: rooms } = await mySupabase.from('rooms').select('code, name').in('code', real);
+                    (rooms || []).forEach(r => { storyRoomNames[r.code] = r.name; });
+                }
+                getDemoRooms('', '').forEach(r => { storyRoomNames[r.code] = r.name; });
+            }
+            renderStoryBar();
+        }
+
+        function renderStoryBar() {
+            const bar = document.getElementById('storyBar');
+            if (!bar) return;
+            const city = (typeof discoverCityInput !== 'undefined' ? discoverCityInput.value.trim() : '').toLowerCase();
+            // Home tregon stories e bizneseve dhe "moments" nga eventet publike
+            const homeList = storiesCache.filter(s => s.kind === 'business' || s.visibility === 'public');
+            storyGroupsHome = groupStories(homeList).filter(g => !city || !g.city || g.city.toLowerCase().includes(city));
+            const canPost = !!(currentUser.id && currentUser.isBusiness);
+            if (!storyGroupsHome.length && !canPost) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+            const plus = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+            const mine = canPost ? storyGroupsHome.find(g => g.kind === 'business' && g.author_id === currentUser.id) : null;
+            let html = '';
+            if (canPost) {
+                html += `
+                    <button type="button" class="story-item story-add" data-story-add="1">
+                        <span class="story-ring ${mine ? 'is-business' : 'is-empty'}"><span class="story-img" style="${mine ? `background-image:url('${escapeHtml(mine.cover)}')` : ''}"></span><span class="story-add-badge">${plus}</span></span>
+                        <span class="story-label">${mine ? 'Your story' : 'Go live'}</span>
+                    </button>`;
+            }
+            storyGroupsHome.forEach((g, i) => {
+                if (mine && g === mine) return;
+                const live = g.kind === 'business' && (Date.now() - new Date(g.latestAt).getTime()) < 3 * 3600000;
+                html += `
+                    <button type="button" class="story-item" data-story-group="${i}">
+                        <span class="story-ring ${g.allSeen ? 'is-seen' : (g.kind === 'business' ? 'is-business' : 'is-event')}"><span class="story-img" style="background-image:url('${escapeHtml(g.cover)}')"></span>${live ? '<span class="story-live">LIVE</span>' : ''}</span>
+                        <span class="story-label">${escapeHtml(g.title)}</span>
+                    </button>`;
+            });
+            bar.innerHTML = html;
+            bar.classList.remove('hidden');
+            bar.querySelectorAll('[data-story-group]').forEach(b => b.addEventListener('click', () => openStoryViewer(storyGroupsHome, Number(b.dataset.storyGroup))));
+            const addBtn = bar.querySelector('[data-story-add]');
+            if (addBtn) addBtn.addEventListener('click', () => {
+                if (mine) openStoryViewer(storyGroupsHome, storyGroupsHome.indexOf(mine));
+                else startStoryComposer('business', null);
+            });
+        }
+
+        // ---------- Viewer ----------
+        const storyViewer = document.getElementById('storyViewer');
+        function openStoryViewer(groups, groupIndex, storyIndex = null) {
+            if (!groups[groupIndex]) return;
+            const g = groups[groupIndex];
+            const seen = getSeenStories();
+            const firstUnseen = g.stories.findIndex(s => !seen.has(s.id));
+            storyViewerState = { groups, gi: groupIndex, si: storyIndex != null ? storyIndex : (firstUnseen >= 0 ? firstUnseen : 0), timer: null, startedAt: 0, paused: false, elapsed: 0 };
+            storyViewer.classList.remove('hidden');
+            document.body.classList.add('story-open');
+            showCurrentStory();
+        }
+        function closeStoryViewer() {
+            if (!storyViewerState) return;
+            clearTimeout(storyViewerState.timer);
+            storyViewerState = null;
+            storyViewer.classList.add('hidden');
+            document.body.classList.remove('story-open');
+            document.getElementById('storyMenu').classList.add('hidden');
+            renderStoryBar();
+        }
+        function showCurrentStory() {
+            const st = storyViewerState;
+            if (!st) return;
+            const g = st.groups[st.gi];
+            const s = g.stories[st.si];
+            if (!s) { closeStoryViewer(); return; }
+            markStorySeen(s.id);
+            clearTimeout(st.timer);
+            st.elapsed = 0; st.paused = false;
+
+            document.getElementById('storyProgress').innerHTML = g.stories.map((_, i) =>
+                `<span class="story-bar-seg"><span class="story-bar-fill ${i < st.si ? 'done' : ''}" ${i === st.si ? 'data-active="1"' : ''}></span></span>`).join('');
+            const img = document.getElementById('storyImage');
+            img.style.backgroundImage = `url('${s.image_url}')`;
+            document.getElementById('storyBackdrop').style.backgroundImage = `url('${s.image_url}')`;
+            const prof = feedCreatorProfilesCache[s.author_id] || {};
+            document.getElementById('storyAvatar').innerHTML = avatarHtml(g.kind === 'business' ? g.title : (s.author_name || '?'), prof.avatar_url, 'friend-avatar');
+            document.getElementById('storyTitle').innerHTML = g.kind === 'business'
+                ? `${escapeHtml(g.title)}${VERIFIED_SVG}`
+                : `${escapeHtml(s.author_name || 'Member')} <span class="story-sub-event">· ${escapeHtml(g.title)}</span>`;
+            document.getElementById('storyTime').textContent = storyTimeAgo(s.created_at);
+            const cap = document.getElementById('storyCaption');
+            cap.textContent = s.caption || '';
+            cap.classList.toggle('hidden', !s.caption);
+
+            // Butonat poshtë
+            const offer = g.kind === 'business' ? (feedRoomsCache || []).find(r => isOfferRoom(r) && r.admin_id === g.author_id) : null;
+            const actions = document.getElementById('storyActions');
+            actions.innerHTML = g.kind === 'business'
+                ? `<button type="button" class="story-cta" data-story-go="1">Go with friends</button>${offer ? '<button type="button" class="story-cta secondary" data-story-offer="1">See offer</button>' : ''}`
+                : `<button type="button" class="story-cta" data-story-event="1">Open event</button>`;
+            const goBtn = actions.querySelector('[data-story-go]');
+            if (goBtn) goBtn.addEventListener('click', (e) => { e.stopPropagation(); goWithFriendsFromStory(g, s); });
+            const offBtn = actions.querySelector('[data-story-offer]');
+            if (offBtn) offBtn.addEventListener('click', (e) => { e.stopPropagation(); closeStoryViewer(); openOfferPage(offer); });
+            const evBtn = actions.querySelector('[data-story-event]');
+            if (evBtn) evBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const code = g.room_code;
+                closeStoryViewer();
+                if (String(code).startsWith('DEMO')) { requestToJoinRoom(getDemoRooms('', '').find(r => r.code === code)); return; }
+                const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                if (!room) { showToast('This event is no longer available.'); return; }
+                if (currentRoomCode === code && !roomCard.classList.contains('hidden')) return;
+                await requestToJoinRoom(room);
+            });
+            const own = !s._demo && currentUser.id && s.author_id === currentUser.id;
+            document.getElementById('storyMenuDelete').classList.toggle('hidden', !own);
+            document.getElementById('storyMenuReport').classList.toggle('hidden', own || !currentUser.id || !currentUser.isAuthenticated);
+            document.getElementById('storyMenuBtn').classList.toggle('hidden', !own && (!currentUser.id || !currentUser.isAuthenticated));
+            document.getElementById('storyMenu').classList.add('hidden');
+
+            // Prit derisa të ngarkohet foto, pastaj nis numëruesin
+            const pre = new Image();
+            const start = () => { if (storyViewerState === st && g.stories[st.si] === s) runStoryTimer(); };
+            pre.onload = start; pre.onerror = start; pre.src = s.image_url;
+        }
+        function runStoryTimer() {
+            const st = storyViewerState;
+            if (!st || st.paused) return;
+            const remaining = STORY_DURATION_MS - st.elapsed;
+            const fill = document.querySelector('#storyProgress [data-active]');
+            if (fill) {
+                fill.style.transition = 'none';
+                fill.style.width = `${(st.elapsed / STORY_DURATION_MS) * 100}%`;
+                void fill.offsetWidth;
+                fill.style.transition = `width ${remaining}ms linear`;
+                fill.style.width = '100%';
+            }
+            st.startedAt = Date.now();
+            st.timer = setTimeout(nextStory, remaining);
+        }
+        function pauseStory() {
+            const st = storyViewerState;
+            if (!st || st.paused) return;
+            st.paused = true;
+            clearTimeout(st.timer);
+            st.elapsed += Date.now() - st.startedAt;
+            const fill = document.querySelector('#storyProgress [data-active]');
+            if (fill) { fill.style.transition = 'none'; fill.style.width = `${(st.elapsed / STORY_DURATION_MS) * 100}%`; }
+        }
+        function resumeStory() {
+            const st = storyViewerState;
+            if (!st || !st.paused) return;
+            st.paused = false;
+            runStoryTimer();
+        }
+        function nextStory() {
+            const st = storyViewerState;
+            if (!st) return;
+            const g = st.groups[st.gi];
+            if (st.si < g.stories.length - 1) { st.si++; showCurrentStory(); return; }
+            if (st.gi < st.groups.length - 1) { st.gi++; st.si = 0; showCurrentStory(); return; }
+            closeStoryViewer();
+        }
+        function prevStory() {
+            const st = storyViewerState;
+            if (!st) return;
+            if (st.si > 0) { st.si--; showCurrentStory(); return; }
+            if (st.gi > 0) { st.gi--; st.si = st.groups[st.gi].stories.length - 1; showCurrentStory(); return; }
+            showCurrentStory();
+        }
+        document.getElementById('storyTapPrev').addEventListener('click', prevStory);
+        document.getElementById('storyTapNext').addEventListener('click', nextStory);
+        ['storyTapPrev', 'storyTapNext'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('pointerdown', () => { el._holdT = setTimeout(pauseStory, 220); });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { clearTimeout(el._holdT); resumeStory(); }));
+        });
+        document.getElementById('storyCloseBtn').addEventListener('click', closeStoryViewer);
+        document.addEventListener('keydown', (e) => {
+            if (!storyViewerState) return;
+            if (e.key === 'Escape') closeStoryViewer();
+            if (e.key === 'ArrowRight') nextStory();
+            if (e.key === 'ArrowLeft') prevStory();
+        });
+        document.getElementById('storyMenuBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const m = document.getElementById('storyMenu');
+            m.classList.toggle('hidden');
+            if (m.classList.contains('hidden')) resumeStory(); else pauseStory();
+        });
+        document.getElementById('storyMenuReport').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const st = storyViewerState; if (!st) return;
+            const s = st.groups[st.gi].stories[st.si];
+            document.getElementById('storyMenu').classList.add('hidden');
+            if (s._demo) { showToast('Thanks — this is a demo story.', 'info'); resumeStory(); return; }
+            const { error } = await mySupabase.from('story_reports').insert({ story_id: s.id, reporter_id: currentUser.id, reason: 'inappropriate' });
+            if (error && !String(error.message).includes('duplicate')) { showToast('Could not send the report: ' + error.message); resumeStory(); return; }
+            showToast('Thanks — we will review this story.', 'success');
+            nextStory();
+        });
+        document.getElementById('storyMenuDelete').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const st = storyViewerState; if (!st) return;
+            const s = st.groups[st.gi].stories[st.si];
+            document.getElementById('storyMenu').classList.add('hidden');
+            const ok = await showConfirmAction({ title: 'Delete this story?', message: 'It will disappear for everyone.', confirmText: 'Delete', danger: true, icon: '🗑️' });
+            if (!ok) { resumeStory(); return; }
+            const { error } = await mySupabase.from('stories').delete().eq('id', s.id);
+            if (error) { showToast('Could not delete: ' + error.message); return; }
+            if (s.image_path) mySupabase.storage.from('stories').remove([s.image_path]).then(() => {});
+            showToast('Story deleted.', 'success');
+            closeStoryViewer();
+            await loadStories();
+            if (currentRoomCode) loadRoomMoments(currentRoomCode);
+        });
+
+        function goWithFriendsFromStory(g, s) {
+            closeStoryViewer();
+            setPostType('event');
+            openCreateModalBtn.click();
+            newRoomNameInput.value = `Going to ${g.title}`.slice(0, 60);
+            eventLocationInput.value = g.title;
+            pickedSuggestion = null;
+            if (s.city) newRoomCityInput.value = s.city;
+            setVisibility('private');
+            syncDateTimeUI();
+            updateCreateBtnState();
+            renderCreatePreview();
+            showToast('Pick a time and invite your friends.', 'info');
+        }
+
+        // ---------- Posting ----------
+        const storyFileInput = document.getElementById('storyFileInput');
+        function startStoryComposer(kind, roomCode) {
+            if (!currentUser.id || !currentUser.isAuthenticated) { showToast('Please log in to post photos.'); return; }
+            storyComposerState = { kind, roomCode, blob: null };
+            storyFileInput.value = '';
+            requestPhotoAccess(storyFileInput, kind === 'business' ? 'live photos' : 'event photos');
+        }
+        async function compressImage(file, maxSide = 1280, quality = 0.82) {
+            const url = URL.createObjectURL(file);
+            try {
+                const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+                const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.naturalWidth * scale);
+                c.height = Math.round(img.naturalHeight * scale);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                return await new Promise(res => c.toBlob(res, 'image/jpeg', quality));
+            } finally { URL.revokeObjectURL(url); }
+        }
+        storyFileInput.addEventListener('change', async () => {
+            const file = storyFileInput.files && storyFileInput.files[0];
+            if (!file || !storyComposerState) return;
+            if (!file.type.startsWith('image/')) { showToast('Please choose a photo.'); return; }
+            try {
+                storyComposerState.blob = await compressImage(file);
+            } catch (_) { showToast('Could not read this photo. Please try another one.'); return; }
+            const preview = document.getElementById('storyComposerPreview');
+            if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
+            preview.dataset.url = URL.createObjectURL(storyComposerState.blob);
+            preview.style.backgroundImage = `url('${preview.dataset.url}')`;
+            document.getElementById('storyComposerTitle').textContent = storyComposerState.kind === 'business' ? 'Go live' : 'Add a moment';
+            document.getElementById('storyComposerHint').textContent = storyComposerState.kind === 'business'
+                ? 'Visible on Home for people nearby for 24 hours.'
+                : 'Visible to the event members for 24 hours' + (storyComposerState.isPublic ? ' — and on Home, because this event is public.' : '.');
+            document.getElementById('storyCaptionInput').value = '';
+            document.getElementById('storyComposer').classList.remove('hidden');
+        });
+        document.getElementById('storyComposerCancel').addEventListener('click', () => {
+            document.getElementById('storyComposer').classList.add('hidden');
+            storyComposerState = null;
+        });
+        document.getElementById('storyComposerPost').addEventListener('click', async () => {
+            const st = storyComposerState;
+            if (!st || !st.blob) return;
+            const btn = document.getElementById('storyComposerPost');
+            btn.disabled = true; btn.textContent = 'Posting…';
+            try {
+                const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+                const { error: upErr } = await mySupabase.storage.from('stories').upload(path, st.blob, { contentType: 'image/jpeg' });
+                if (upErr) throw upErr;
+                const { data: urlData } = mySupabase.storage.from('stories').getPublicUrl(path);
+                const row = {
+                    author_id: currentUser.id,
+                    kind: st.kind,
+                    image_url: urlData.publicUrl,
+                    image_path: path,
+                    caption: document.getElementById('storyCaptionInput').value.trim().slice(0, 140) || null
+                };
+                if (st.kind === 'event') {
+                    row.room_code = st.roomCode;
+                } else {
+                    // Vendi i biznesit: nga oferta e fundit, ose nga qyteti i zgjedhur te Home
+                    const { data: lastOffer } = await mySupabase.from('rooms').select('city, lat, lng')
+                        .eq('admin_id', currentUser.id).eq('type', 'offer').order('created_at', { ascending: false }).limit(1).maybeSingle();
+                    row.city = (lastOffer && lastOffer.city) || discoverCityInput.value.trim() || null;
+                    row.lat = lastOffer ? lastOffer.lat : null;
+                    row.lng = lastOffer ? lastOffer.lng : null;
+                }
+                const { error } = await mySupabase.from('stories').insert(row);
+                if (error) {
+                    mySupabase.storage.from('stories').remove([path]).then(() => {});
+                    if (String(error.message).includes('row-level security')) {
+                        throw new Error(st.kind === 'event' ? 'Only logged-in members of this event can add moments (max 10 photos a day).' : 'You can post up to 10 stories a day.');
+                    }
+                    throw error;
+                }
+                document.getElementById('storyComposer').classList.add('hidden');
+                storyComposerState = null;
+                showToast(st.kind === 'business' ? 'You are live! Your story is on Home for 24 hours.' : 'Moment added.', 'success');
+                await loadStories();
+                if (st.kind === 'event') loadRoomMoments(st.roomCode);
+            } catch (err) {
+                showToast('Could not post: ' + (err.message || err));
+            } finally {
+                btn.disabled = false; btn.textContent = 'Share';
+            }
+        });
+
+        // ---------- Event page: Moments ----------
+        async function loadRoomMoments(code, room) {
+            const wrap = document.getElementById('roomMoments');
+            if (!wrap || !code) return;
+            let list = storiesCache.filter(s => s.kind === 'event' && s.room_code === code);
+            if (!String(code).startsWith('DEMO')) {
+                const { data } = await mySupabase.from('stories').select('*').eq('room_code', code).order('created_at', { ascending: true });
+                list = data || [];
+            }
+            if (room) storyRoomNames[code] = room.name;
+            const canAdd = !!(currentUser.id && currentUser.isAuthenticated && !String(code).startsWith('DEMO'));
+            if (!list.length && !canAdd) { wrap.classList.add('hidden'); return; }
+            wrap.classList.remove('hidden');
+            const groups = list.length ? groupStories(list) : [];
+            const g = groups[0];
+            const strip = document.getElementById('roomMomentsStrip');
+            strip.innerHTML = (canAdd ? `<button type="button" class="moment-add" id="addMomentBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Add</span></button>` : '')
+                + (g ? g.stories.map((s, i) => `<button type="button" class="moment-thumb" data-moment="${i}" style="background-image:url('${escapeHtml(s.image_url)}')"><span>${escapeHtml(storyTimeAgo(s.created_at))}</span></button>`).join('') : '')
+                + (!list.length ? '<span class="moments-empty">No photos yet — share the first moment.</span>' : '');
+            strip.querySelectorAll('[data-moment]').forEach(b => b.addEventListener('click', () => openStoryViewer(groups, 0, Number(b.dataset.moment))));
+            const add = document.getElementById('addMomentBtn');
+            if (add) add.addEventListener('click', () => {
+                startStoryComposer('event', code);
+                if (storyComposerState) storyComposerState.isPublic = room ? room.visibility === 'public' : false;
+            });
+        }
+
+        // Rifresko kur dikush poston (live)
+        let storiesReloadTimer = null;
+        mySupabase.channel('stories-live')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'stories' }, () => {
+                clearTimeout(storiesReloadTimer);
+                storiesReloadTimer = setTimeout(() => {
+                    loadStories();
+                    if (currentRoomCode && !roomCard.classList.contains('hidden')) loadRoomMoments(currentRoomCode);
+                }, 800);
+            })
+            .subscribe();
+        // ==================== END STORIES ====================
+
     </script>
 </body>
 </html>
