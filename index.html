@@ -3729,7 +3729,7 @@
                 const { error } = await mySupabase.auth.signUp({
                     email,
                     password,
-                    options: { data: { full_name: name }, emailRedirectTo: window.location.href.split('#')[0], ...captcha }
+                    options: { data: { full_name: name }, emailRedirectTo: APP_URL, ...captcha }
                 });
                 authBusy = false; authBtn.disabled = false;
                 resetCaptcha('login');
@@ -3788,7 +3788,13 @@
         // "My Events" bazohet tani te tabela e dedikuar `room_members`, jo te kërkimi
         // "contains" mbi array-in `members` (i cili mund të dështojë në heshtje varësisht
         // nga tipi i kolonës). Kjo garanton që dhomat e bashkuara TË MOS humbasin kurrë.
+        // Vetëm përgjigjja e kërkesës më të fundit për listën vizatohet (p.sh. kur ndryshon shpejt tab-in/qytetin).
+        let feedRequestSeq = 0;
+        function newFeedRequest() { return ++feedRequestSeq; }
+        function isCurrentFeed(tok) { return tok === feedRequestSeq; }
+
         async function fetchRoomsFromSupabase() {
+            const tok = newFeedRequest();
             if (!currentUser.id) { renderRoomsGrid([]); return; }
             showFeedSkeleton(roomsGrid);
 
@@ -3804,15 +3810,22 @@
             }
 
             const codes = (memberRows || []).map(r => r.room_code);
-            if (codes.length === 0) { renderRoomsGrid([]); return; }
+            if (!isCurrentFeed(tok)) return;
+            if (codes.length === 0) codes.push('__none__');
 
-            const { data: rooms, error } = await mySupabase.from('rooms').select('*').in('code', codes);
+            // Përfshi gjithmonë edhe eventet që i ke krijuar ti (edhe nëse ruajtja e anëtarësisë dështoi).
+            const { data: rooms, error } = await mySupabase.from('rooms').select('*')
+                .or(`admin_id.eq.${currentUser.id},code.in.(${codes.map(c => `"${String(c).replace(/"/g, '')}"`).join(',')})`);
+            if (!isCurrentFeed(tok)) return;
             if (error) {
                 console.error("Error fetching rooms by code:", error);
+                renderRoomsGrid([]);
+                showToast('Could not load your events. Pull down or tap My Events to retry.');
                 return;
             }
             const roomList = rooms || [];
             const creatorProfiles = await fetchProfilesByIds(roomList.map(r => r.admin_id).filter(Boolean));
+            if (!isCurrentFeed(tok)) return;
             renderRoomsGrid(roomList, creatorProfiles);
         }
 
@@ -3847,9 +3860,8 @@
                 return;
             }
 
+            resetSessionState();
             currentUser.name = nickname;
-            currentUser.isAdmin = false;
-            currentUser.isAuthenticated = false;
             try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) {}
             document.getElementById('inviteBanner').classList.add('hidden');
 
@@ -3896,6 +3908,24 @@
         // Koordinatat e një dhome: nga "(lat,lng)" i ngulitur në location (kur është
         // zgjedhur nga Nearby Suggestions), përndryshe gjeokodim i qytetit (Nominatim,
         // falas). Përdoret te krijimi i eventit, për të mundësuar kërkim me rreze GPS.
+        // fetch me afat (timeout), kontroll res.ok dhe cache 10 min — për Nominatim/Overpass (shërbime falas me limite).
+        const geoFetchCache = new Map();
+        async function fetchJsonCached(url, opts = {}, timeoutMs = 8000) {
+            const key = url + '|' + (opts.body || '');
+            const hit = geoFetchCache.get(key);
+            if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.data;
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { ...opts, signal: ctrl.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                geoFetchCache.set(key, { at: Date.now(), data });
+                if (geoFetchCache.size > 100) geoFetchCache.delete(geoFetchCache.keys().next().value);
+                return data;
+            } finally { clearTimeout(t); }
+        }
+
         async function deriveRoomCoordinates(locationText, cityText) {
             if (locationText) {
                 const match = locationText.match(/\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*$/);
@@ -3903,8 +3933,7 @@
             }
             if (cityText) {
                 try {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cityText)}&format=json&limit=1`);
-                    const results = await res.json();
+                    const results = await fetchJsonCached(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cityText)}&format=json&limit=1`, {}, 5000);
                     if (results && results[0]) {
                         return { lat: parseFloat(results[0].lat), lng: parseFloat(results[0].lon) };
                     }
@@ -3958,11 +3987,10 @@
 
             try {
                 const query = buildOverpassQuery(config, pos.lat, pos.lng);
-                const res = await fetch('https://overpass-api.de/api/interpreter', {
+                const json = await fetchJsonCached('https://overpass-api.de/api/interpreter', {
                     method: 'POST',
                     body: `data=${encodeURIComponent(query)}`
-                });
-                const json = await res.json();
+                }, 15000);
 
                 if (requestId !== nearbySuggestionsRequestId) return;
 
@@ -4087,7 +4115,17 @@
         visFriendsBtn.addEventListener('click', () => setVisibility('friends'));
         visPublicBtn.addEventListener('click', () => setVisibility('public'));
 
+        let createInFlight = false;
         createRoomBtn.addEventListener('click', async () => {
+            if (createInFlight) return; // pa dyfishime nga klikimet e shpejta
+            createInFlight = true;
+            try { await createRoomFromForm(); } finally {
+                createInFlight = false;
+                createRoomBtn.disabled = false;
+                createRoomBtn.textContent = currentPostType === 'offer' ? 'Publish offer' : 'Create event';
+            }
+        });
+        async function createRoomFromForm() {
             const roomName = newRoomNameInput.value.trim();
             const category = eventCategorySelect.value;
             const method = decisionMethodSelect.value;
@@ -4108,7 +4146,7 @@
             const { count, error: countErr } = await mySupabase
                 .from('rooms')
                 .select('*', { count: 'exact', head: true })
-                .eq('admin', currentUser.name)
+                .eq('admin_id', currentUser.id)
                 .gte('created_at', since);
 
             const isOfferPost = currentPostType === 'offer' && currentUser.isBusiness;
@@ -4126,11 +4164,15 @@
             // e fotos të jetë gati për ta ruajtur direkt në rekordin e ri.
             let coverUrl = null;
             if (selectedCoverFile) {
-                const ext = (selectedCoverFile.name.split('.').pop() || 'jpg').toLowerCase();
-                const path = `${randomCode}.${ext}`;
-                const { error: coverErr } = await mySupabase.storage.from('event-covers').upload(path, selectedCoverFile, { upsert: true });
+                // Zvogëlo + JPEG (më e shpejtë, heq të dhënat e fshehura si GPS).
+                let coverBlob = null;
+                try { coverBlob = await compressImage(selectedCoverFile, 1600, 0.82); } catch (_) { coverBlob = null; }
+                const path = `${currentUser.id}/${randomCode}.jpg`;
+                const { error: coverErr } = coverBlob
+                    ? await mySupabase.storage.from('event-covers').upload(path, coverBlob, { upsert: true, contentType: 'image/jpeg' })
+                    : { error: new Error('unreadable') };
                 if (coverErr) {
-                    console.error('Cover upload failed:', coverErr);
+                    showToast('The cover photo could not be uploaded — the event will use a default cover.', 'info');
                 } else {
                     const { data: urlData } = mySupabase.storage.from('event-covers').getPublicUrl(path);
                     coverUrl = urlData.publicUrl;
@@ -4210,10 +4252,11 @@
                 return;
             }
             enterRoom(newRoomData);
-        });
+        }
 
         eventCoverInput.addEventListener('change', () => {
-            const file = eventCoverInput.files[0];
+            let file = eventCoverInput.files[0];
+            if (file && !/^image\//.test(file.type)) { showToast('Please choose a photo.'); eventCoverInput.value = ''; file = null; }
             selectedCoverFile = file || null;
             if (file) {
                 eventCoverPreview.style.backgroundImage = `url(${URL.createObjectURL(file)})`;
@@ -4530,7 +4573,7 @@
             item.className = 'event-list-item is-offer';
             const biz = feedCreatorProfilesCache[room.admin_id] || {};
             const bizName = biz.name || room.admin || 'Business';
-            const thumbStyle = room.cover_url ? `background-image:url(${room.cover_url}), ${getCategoryGradient(room.category)};` : `background-image:${getCategoryGradient(room.category)};`;
+            const thumbStyle = escapeHtml(cssUrl(room.cover_url) ? `background-image:${cssUrl(room.cover_url)}, ${getCategoryGradient(room.category)};` : `background-image:${getCategoryGradient(room.category)};`);
             const place = room.city || String(room.location || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
             let isLive = false;
             if (room.event_time) {
@@ -4568,7 +4611,7 @@
             }
             biz = biz || {};
             const bizName = biz.name || room.admin || 'Business';
-            document.getElementById('offerHeroImg').style.backgroundImage = room.cover_url ? `url(${room.cover_url})` : getCategoryGradient(room.category);
+            document.getElementById('offerHeroImg').style.backgroundImage = cssUrl(room.cover_url) || getCategoryGradient(room.category);
             document.getElementById('offerBizAvatar').innerHTML = avatarHtml(bizName, biz.avatar_url, 'friend-avatar');
             document.getElementById('offerBizName').innerHTML = `${escapeHtml(bizName)}${VERIFIED_SVG}`;
             document.getElementById('offerTitle').textContent = room.name;
@@ -4650,7 +4693,7 @@
             if (room.event_time) eventTimeInput.value = String(room.event_time).slice(0, 16);
             if (room.cover_url) {
                 prefillCoverUrl = room.cover_url;
-                eventCoverPreview.style.backgroundImage = `url(${room.cover_url})`;
+                eventCoverPreview.style.backgroundImage = cssUrl(room.cover_url);
                 eventCoverPreview.style.backgroundSize = 'cover';
                 eventCoverPreview.style.backgroundPosition = 'center';
                 eventCoverPreview.classList.remove('hidden');
@@ -4771,7 +4814,7 @@
             if (isNearby) {
                 const p = n.payload || {};
                 const isOffer = n.type === 'nearby_offer';
-                const thumb = p.cover_url ? `background-image:url(${escapeHtml(p.cover_url)});` : `background-image:${getCategoryGradient(p.category)};`;
+                const thumb = escapeHtml(cssUrl(p.cover_url) ? `background-image:${cssUrl(p.cover_url)};` : `background-image:${getCategoryGradient(p.category)};`);
                 const meta = [
                     p.distance_km != null ? `${String(p.distance_km).replace(/\.0$/, '')} km away` : (p.city ? escapeHtml(p.city) : ''),
                     p.event_time ? new Date(p.event_time).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : ''
@@ -5003,8 +5046,7 @@
                 nsState.home_lat = Math.round(pos.coords.latitude * 1000) / 1000;
                 nsState.home_lng = Math.round(pos.coords.longitude * 1000) / 1000;
                 try {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${nsState.home_lat}&lon=${nsState.home_lng}`);
-                    const j = await res.json();
+                    const j = await fetchJsonCached(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${nsState.home_lat}&lon=${nsState.home_lng}`, {}, 6000);
                     const a = j.address || {};
                     nsState.home_city = a.city || a.town || a.village || a.municipality || nsState.home_city || '';
                 } catch (_) {}
@@ -5406,7 +5448,19 @@
             if (isOfferRoom(room)) { openOfferPage(room); return; } // ofertat s'kanë "join"
             if (room && room._demo) { showToast('This is a demo event — tap + to create a real one.', 'info'); return; }
             const members = room.members || [];
-            if (room.admin === currentUser.name || members.includes(currentUser.name)) {
+            // Hyrja direkte vetëm nëse je host-i (sipas ID-së), anëtar i regjistruar me llogari,
+            // ose mysafir i aprovuar më parë në KËTË pajisje. Emri vetëm s'mjafton (dikush mund ta kopjojë).
+            let alreadyIn = false;
+            if (currentUser.isAuthenticated && currentUser.id) {
+                if (room.admin_id && room.admin_id === currentUser.id) alreadyIn = true;
+                else if (members.includes(currentUser.name)) {
+                    const { data: rm } = await mySupabase.from('room_members').select('id').eq('room_code', room.code).eq('user_id', currentUser.id).maybeSingle();
+                    alreadyIn = !!rm;
+                }
+            } else {
+                alreadyIn = members.includes(currentUser.name) && getApprovedGuestRooms()[room.code] === currentUser.name;
+            }
+            if (alreadyIn) {
                 currentRoomCode = room.code;
                 await trackRoomMembership(room.code);
                 enterRoom(room);
@@ -5421,7 +5475,9 @@
             }, { onConflict: 'room_code,user_name' });
 
             if (error) {
-                showToast("Could not send join request: " + error.message);
+                showToast(String(error.message).includes('NOT_ALLOWED')
+                    ? 'This name is already used in this event. Please pick a different nickname.'
+                    : 'Could not send the join request. Please try again.');
                 return;
             }
 
@@ -5430,6 +5486,13 @@
 
         let pendingApprovalRoomCode = null;
         let pendingApprovalChannel = null;
+        // Mysafirët e aprovuar ruhen në këtë pajisje, që të rihyjnë pa aprovim të ri.
+        const GUEST_ROOMS_KEY = 'qapobojm_guest_rooms';
+        function getApprovedGuestRooms() { try { return JSON.parse(localStorage.getItem(GUEST_ROOMS_KEY) || '{}') || {}; } catch (_) { return {}; } }
+        function rememberApprovedGuestRoom(code, name) {
+            if (currentUser.isAuthenticated) return;
+            try { const m = getApprovedGuestRooms(); m[code] = name; localStorage.setItem(GUEST_ROOMS_KEY, JSON.stringify(m)); } catch (_) {}
+        }
 
         function showPendingApprovalScreen(room) {
             pendingApprovalRoomCode = room.code;
@@ -5453,34 +5516,51 @@
         function subscribeToJoinRequestStatus(roomCode) {
             if (pendingApprovalChannel) { mySupabase.removeChannel(pendingApprovalChannel); pendingApprovalChannel = null; }
 
+            const myName = currentUser.name;
+            let handled = false;
+            const handleStatus = async (row) => {
+                if (handled || !row || row.user_name !== myName || pendingApprovalRoomCode !== roomCode) return;
+                if (row.status === 'approved') {
+                    const { data: freshRoom } = await mySupabase.from('rooms').select('*').eq('code', roomCode).maybeSingle();
+                    // Prit derisa host-i të të ketë shtuar vërtet te anëtarët.
+                    if (!freshRoom || !(freshRoom.members || []).includes(myName)) return;
+                    if (handled || pendingApprovalRoomCode !== roomCode) return;
+                    handled = true;
+                    if (pendingApprovalChannel) { mySupabase.removeChannel(pendingApprovalChannel); pendingApprovalChannel = null; }
+                    pendingApprovalRoomCode = null;
+                    rememberApprovedGuestRoom(roomCode, myName);
+                    currentRoomCode = roomCode;
+                    await trackRoomMembership(roomCode);
+                    pendingApprovalCard.classList.add('hidden');
+                    enterRoom(freshRoom);
+                } else if (row.status === 'rejected') {
+                    pendingApprovalIcon.className = 'pending-icon is-declined';
+                    pendingApprovalTitle.textContent = 'Request declined';
+                    pendingApprovalMessage.textContent = 'The host did not approve your request to join this event.';
+                    cancelJoinRequestBtn.textContent = 'Back';
+                }
+            };
+            const recheck = async () => {
+                const { data } = await mySupabase.from('join_requests').select('user_name, status').eq('room_code', roomCode).eq('user_name', myName).maybeSingle();
+                handleStatus(data);
+            };
             pendingApprovalChannel = mySupabase
-                .channel(`join-request-${roomCode}-${currentUser.name}`)
+                .channel(`join-request-${roomCode}-${Date.now()}`)
                 .on('postgres_changes', {
                     event: 'UPDATE',
                     schema: 'public',
                     table: 'join_requests',
                     filter: `room_code=eq.${roomCode}`
-                }, async (payload) => {
-                    const row = payload.new;
-                    if (row.user_name !== currentUser.name) return;
-
-                    if (row.status === 'approved') {
-                        if (pendingApprovalChannel) { mySupabase.removeChannel(pendingApprovalChannel); pendingApprovalChannel = null; }
-                        const { data: freshRoom } = await mySupabase.from('rooms').select('*').eq('code', roomCode).single();
-                        if (freshRoom) {
-                            currentRoomCode = roomCode;
-                            await trackRoomMembership(roomCode);
-                            pendingApprovalCard.classList.add('hidden');
-                            enterRoom(freshRoom);
-                        }
-                    } else if (row.status === 'rejected') {
-                        pendingApprovalIcon.className = 'pending-icon is-declined';
-                        pendingApprovalTitle.textContent = 'Request declined';
-                        pendingApprovalMessage.textContent = 'The host did not approve your request to join this event.';
-                        cancelJoinRequestBtn.textContent = 'Back';
-                    }
-                })
-                .subscribe();
+                }, (payload) => handleStatus(payload.new))
+                // Host-i mund ta shtojë te anëtarët pak pas aprovimit — dëgjo edhe ndryshimet e dhomës.
+                .on('postgres_changes', {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'rooms',
+                    filter: `code=eq.${roomCode}`
+                }, () => recheck())
+                // Nëse aprovimi ndodhi para se të lidhemi (ose pas rilidhjes), kontrollo një herë.
+                .subscribe((status) => { if (status === 'SUBSCRIBED') recheck(); });
         }
 
         cancelJoinRequestBtn.addEventListener('click', async () => {
@@ -5488,6 +5568,7 @@
             if (pendingApprovalRoomCode) {
                 await mySupabase.from('join_requests').delete().eq('room_code', pendingApprovalRoomCode).eq('user_name', currentUser.name);
             }
+            pendingApprovalRoomCode = null;
             pendingApprovalCard.classList.add('hidden');
             returnToDashboardOrLanding();
         });
@@ -5623,7 +5704,7 @@
             sendResetLinkBtn.textContent = 'Sending...';
 
             const { error } = await mySupabase.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.href.split('#')[0],
+                redirectTo: APP_URL,
                 ...captcha
             });
 
@@ -5647,6 +5728,11 @@
             if (event === 'PASSWORD_RECOVERY') {
                 openChangePasswordModal(true);
             }
+            if (event === 'SIGNED_OUT' && currentUser.isAuthenticated) {
+                resetSessionState();
+                showSignedOutScreen();
+                showToast('You have been signed out.', 'info');
+            }
         });
         // ==================== END FORGOT PASSWORD ====================
 
@@ -5661,7 +5747,7 @@
             e.stopPropagation();
             openCreateModalBtn.click();
         });
-        modalBackdrop.addEventListener('click', closeAllModals);
+        modalBackdrop.addEventListener('click', () => { if (!changePasswordForced) closeAllModals(); });
 
         openFriendsModalBtn.addEventListener('click', async () => {
             profileMenuDropdown.classList.add('hidden');
@@ -5741,9 +5827,7 @@
         }
 
         function renderProfileButtonAvatar() {
-            const html = currentUser.avatarUrl
-                ? `<img src="${currentUser.avatarUrl}" style="width:100%; height:100%; object-fit:cover;">`
-                : getInitials(currentUser.name || '?');
+            const html = safeImgTag(currentUser.avatarUrl, 'width:100%; height:100%; object-fit:cover;') || escapeHtml(getInitials(currentUser.name || '?'));
             profileMenuBtn.innerHTML = currentUser.avatarUrl ? html : '👤';
             headerAvatarBtn.innerHTML = currentUser.avatarUrl
                 ? html
@@ -5769,7 +5853,7 @@
         function closePhotoPermission() {
             photoPermissionModal.classList.add('hidden');
             // Backdrop-i mbetet vetëm nëse ka ende një dritare tjetër të hapur poshtë
-            const stillOpen = ['changePasswordModal', 'deactivateModal', 'membersModal', 'confirmActionModal']
+            const stillOpen = ['changePasswordModal', 'deactivateModal', 'membersModal', 'confirmActionModal', 'createEventModal']
                 .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
             if (!stillOpen) modalBackdrop.classList.add('hidden');
         }
@@ -5788,19 +5872,24 @@
 
         avatarFileInput.addEventListener('change', async () => {
             const file = avatarFileInput.files[0];
+            avatarFileInput.value = ''; // që e njëjta foto të mund të zgjidhet sërish
             if (!file || !currentUser.id) return;
-            if (file.size > 5 * 1024 * 1024) { showToast('Image too large — please choose one under 5MB.'); return; }
+            if (!/^image\//.test(file.type)) { showToast('Please choose a photo.'); return; }
+            if (file.size > 15 * 1024 * 1024) { showToast('Image too large — please choose one under 15MB.'); return; }
 
-            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-            const path = `${currentUser.id}.${ext}`;
+            // E zvogëlojmë dhe e kthejmë në JPEG (heq edhe të dhënat e fshehura si GPS nga foto).
+            let blob;
+            try { blob = await compressImage(file, 512, 0.85); } catch (_) { showToast('Could not read this photo. Please try another one.'); return; }
+            const path = `${currentUser.id}.jpg`;
 
-            const { error: upErr } = await mySupabase.storage.from('avatars').upload(path, file, { upsert: true });
-            if (upErr) { showToast('Could not upload photo: ' + upErr.message); return; }
+            const { error: upErr } = await mySupabase.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+            if (upErr) { showToast('Could not upload the photo. Please try again.'); return; }
 
             const { data: urlData } = mySupabase.storage.from('avatars').getPublicUrl(path);
             const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
 
-            await mySupabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', currentUser.id);
+            const { error: profErr } = await mySupabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', currentUser.id);
+            if (profErr) { showToast('Could not save the photo. Please try again.'); return; }
             currentUser.avatarUrl = avatarUrl;
             renderProfileButtonAvatar();
         });
@@ -5809,19 +5898,28 @@
         // përndryshe rrethi me ngjyrë+inicialet (siç ishte deri tani). `sizeClass`
         // duhet të jetë një nga klasat ekzistuese (friend-avatar, msg-avatar, etj.)
         function avatarHtml(name, avatarUrl, sizeClass) {
-            if (avatarUrl) {
-                const safeUrl = String(avatarUrl).replace(/'/g, '%27');
-                return `<span class="${sizeClass}" style="padding:0; overflow:hidden; background:var(--line-2);"><img src="${avatarUrl}" style="width:100%; height:100%; object-fit:cover; display:block; cursor:pointer;" onclick="event.stopPropagation(); openAvatarLightbox('${safeUrl}')"></span>`;
+            const safe = safeImageUrl(avatarUrl);
+            if (safe) {
+                return `<span class="${sizeClass}" style="padding:0; overflow:hidden; background:var(--line-2);"><img src="${escapeHtml(safe)}" alt="" data-lightbox="${escapeHtml(safe)}" style="width:100%; height:100%; object-fit:cover; display:block; cursor:pointer;"></span>`;
             }
-            return `<span class="${sizeClass}" style="background:${getAvatarColor(name || '?')}">${getInitials(name || '?')}</span>`;
+            return `<span class="${sizeClass}" style="background:${getAvatarColor(name || '?')}">${escapeHtml(getInitials(name || '?'))}</span>`;
         }
 
         const avatarLightbox = document.getElementById('avatarLightbox');
         const avatarLightboxImg = document.getElementById('avatarLightboxImg');
         window.openAvatarLightbox = function(url) {
-            avatarLightboxImg.src = url;
+            const safe = safeImageUrl(url);
+            if (!safe) return;
+            avatarLightboxImg.src = safe;
             avatarLightbox.classList.remove('hidden');
         };
+        // Klikimi mbi avatar hap foton e madhe (pa onclick inline).
+        document.addEventListener('click', (e) => {
+            const img = e.target.closest && e.target.closest('img[data-lightbox]');
+            if (!img) return;
+            e.stopPropagation();
+            openAvatarLightbox(img.dataset.lightbox);
+        }, true);
         avatarLightbox.addEventListener('click', () => avatarLightbox.classList.add('hidden'));
 
         function getFriendAvatarHtml(name, avatarUrl) {
@@ -5874,13 +5972,27 @@
             `;
 
             document.getElementById('sendFriendReqBtn').addEventListener('click', async () => {
+                // Nëse ekziston tashmë një lidhje (në cilindo drejtim), mos krijo dyfish.
+                const { data: existing } = await mySupabase.from('friendships').select('id, requester_id, status')
+                    .or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${data.id}),and(requester_id.eq.${data.id},addressee_id.eq.${currentUser.id})`)
+                    .limit(1).maybeSingle();
+                if (existing) {
+                    if (existing.status === 'accepted') { showToast('You are already friends.', 'info'); return; }
+                    if (existing.status === 'pending' && existing.requester_id === data.id) {
+                        await respondToFriendRequest(existing.id, 'accepted');
+                        friendSearchResult.innerHTML = `<p style="font-size:12px; color:#3fb950;">You are now friends!</p>`;
+                        return;
+                    }
+                    showToast('A friend request already exists between you two.', 'info');
+                    return;
+                }
                 const { error: reqError } = await mySupabase.from('friendships').insert({
                     requester_id: currentUser.id,
                     addressee_id: data.id,
                     status: 'pending'
                 });
                 if (reqError) {
-                    showToast(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send request: ' + reqError.message);
+                    showToast(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send the request. Please try again.');
                     return;
                 }
                 await mySupabase.from('notifications').insert({
@@ -6038,9 +6150,7 @@
             activeDmFriendId = friendId;
             activeDmFriendName = friendName;
             activeDmFriendAvatar = friendAvatarUrl || null;
-            dmFriendAvatar.innerHTML = activeDmFriendAvatar
-                ? `<img src="${activeDmFriendAvatar}" style="width:100%; height:100%; object-fit:cover;">`
-                : getInitials(friendName);
+            dmFriendAvatar.innerHTML = safeImgTag(activeDmFriendAvatar, 'width:100%; height:100%; object-fit:cover;') || escapeHtml(getInitials(friendName));
             dmFriendAvatar.style.background = activeDmFriendAvatar ? 'transparent' : getAvatarColor(friendName);
             dmFriendName.textContent = friendName;
             dmFriendEmail.textContent = friendEmail || '';
@@ -6057,16 +6167,20 @@
 
         async function loadDmMessages() {
             if (!activeDmFriendId) return;
+            const friendId = activeDmFriendId;
             const { data } = await mySupabase
                 .from('direct_messages')
                 .select('*')
-                .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeDmFriendId}),and(sender_id.eq.${activeDmFriendId},recipient_id.eq.${currentUser.id})`)
-                .order('created_at', { ascending: true });
+                .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${friendId}),and(sender_id.eq.${friendId},recipient_id.eq.${currentUser.id})`)
+                .order('created_at', { ascending: false })
+                .limit(200);
+            // Nëse ndërkohë u hap një chat tjetër, mos e vizato këtë përgjigje të vjetër.
+            if (friendId !== activeDmFriendId) return;
 
-            renderDmMessages(data || []);
+            renderDmMessages((data || []).reverse());
 
             await mySupabase.from('direct_messages').update({ is_read: true })
-                .eq('sender_id', activeDmFriendId).eq('recipient_id', currentUser.id).eq('is_read', false);
+                .eq('sender_id', friendId).eq('recipient_id', currentUser.id).eq('is_read', false);
             updateDmUnreadDot();
         }
 
@@ -6091,9 +6205,11 @@
             dmMessages.scrollTop = dmMessages.scrollHeight;
         }
 
+        let dmSending = false;
         async function sendDmMessage() {
             const text = dmInput.value.trim();
-            if (!text || !activeDmFriendId) return;
+            if (!text || !activeDmFriendId || dmSending) return;
+            dmSending = true;
             dmInput.value = '';
 
             const { error } = await mySupabase.from('direct_messages').insert({
@@ -6101,8 +6217,10 @@
                 recipient_id: activeDmFriendId,
                 text: text
             });
+            dmSending = false;
             if (error) {
-                showToast("Could not send message: " + error.message);
+                if (!dmInput.value) dmInput.value = text; // mos e humb tekstin e shkruar
+                showToast("Could not send the message. Please try again.");
                 return;
             }
             await loadDmMessages();
@@ -6195,13 +6313,15 @@
             inviteFriendsList.querySelectorAll('[data-invite]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     btn.disabled = true;
-                    btn.textContent = 'Sent ✓';
-                    await mySupabase.from('notifications').insert({
+                    btn.textContent = 'Sending…';
+                    const { error } = await mySupabase.from('notifications').insert({
                         recipient_id: btn.dataset.invite,
                         type: 'room_invite',
                         sender_name: currentUser.name,
                         payload: { room_code: currentRoomCode, room_name: roomNameForInvite }
                     });
+                    if (error) { btn.disabled = false; btn.textContent = 'Invite'; showToast('Could not send the invite. Please try again.'); return; }
+                    btn.textContent = 'Sent ✓';
                 });
             });
         }
@@ -6292,13 +6412,13 @@
         let locationUpdateInterval = null;
         const peopleMarkers = {};
 
-        function fuzzCoordinates(lat, lng, maxMeters = 400) {
-            const radiusInDegrees = maxMeters / 111320;
-            const angle = Math.random() * 2 * Math.PI;
-            const distance = Math.random() * radiusInDegrees;
+        // Lokacioni "ngjitet" në qendrën e një rrjete ~500 m. Ndryshe nga zhurma e rastësishme,
+        // kjo s'mund të zbërthehet duke mesatarizuar shumë lexime — vlera mbetet e njëjta.
+        function fuzzCoordinates(lat, lng) {
+            const g = 0.005; // ~550 m gjerësi, ~400 m gjatësi në Ballkan
             return {
-                lat: lat + distance * Math.cos(angle),
-                lng: lng + (distance * Math.sin(angle)) / Math.cos(lat * Math.PI / 180)
+                lat: Math.round((Math.floor(lat / g) + 0.5) * g * 1e5) / 1e5,
+                lng: Math.round((Math.floor(lng / g) + 0.5) * g * 1e5) / 1e5
             };
         }
 
@@ -6307,7 +6427,8 @@
                 if (!navigator.geolocation) { reject(new Error('Geolocation not supported')); return; }
                 navigator.geolocation.getCurrentPosition(
                     (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-                    (err) => reject(err)
+                    (err) => reject(err),
+                    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
                 );
             });
         }
@@ -6317,7 +6438,7 @@
             const { data } = await mySupabase.from('user_locations').select('visibility').eq('user_id', currentUser.id).maybeSingle();
             locationVisibility = data ? data.visibility : 'off';
             updateLocationToggleUI();
-            if (locationVisibility !== 'off') startLocationUpdates();
+            if (locationVisibility !== 'off') startLocationUpdates().catch(onLocationUpdateError);
         }
 
         function updateLocationToggleUI() {
@@ -6331,12 +6452,19 @@
                 'Not sharing right now';
         }
 
+        let locationPushSeq = 0;
         async function pushMyLocationUpdate() {
+            if (locationVisibility === 'off' || !currentUser.id) return;
+            if (document.hidden) return; // s'e përdorim GPS-in kur aplikacioni s'shihet
+            const seq = locationPushSeq;
+            const userId = currentUser.id;
             const pos = await getMyLocation();
+            // Ndërkohë sharing-u u fik ose doli përdoruesi → mos e rikrijo rekordin.
+            if (seq !== locationPushSeq || locationVisibility === 'off' || currentUser.id !== userId) return;
             const fuzzed = fuzzCoordinates(pos.lat, pos.lng);
             myLat = pos.lat; myLng = pos.lng;
             const { error } = await mySupabase.from('user_locations').upsert({
-                user_id: currentUser.id,
+                user_id: userId,
                 lat: fuzzed.lat,
                 lng: fuzzed.lng,
                 visibility: locationVisibility,
@@ -6344,16 +6472,25 @@
             });
             if (error) throw error;
         }
+        function onLocationUpdateError(err) {
+            // Leja u refuzua ose sesioni mbaroi → ndal përditësimet (mos e harxho baterinë kot).
+            if (err && (err.code === 1 || /JWT|auth|permission/i.test(String(err.message || '')))) stopLocationUpdates();
+        }
 
         function startLocationUpdates() {
             if (locationUpdateInterval) clearInterval(locationUpdateInterval);
-            locationUpdateInterval = setInterval(pushMyLocationUpdate, 60000);
+            locationUpdateInterval = setInterval(() => pushMyLocationUpdate().catch(onLocationUpdateError), 60000);
             return pushMyLocationUpdate();
         }
         function stopLocationUpdates() {
+            locationPushSeq++;
             if (locationUpdateInterval) clearInterval(locationUpdateInterval);
             locationUpdateInterval = null;
         }
+        // Kur aplikacioni rikthehet në pamje, dërgo menjëherë një përditësim.
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && locationUpdateInterval && locationVisibility !== 'off') pushMyLocationUpdate().catch(onLocationUpdateError);
+        });
 
         // "Off" fshin rekordin plotësisht nga DB. Kalimi Friends<->Public ndërsa je
         // tashmë duke ndarë lokacionin thjesht ndryshon fushën `visibility`, pa kërkuar
@@ -6363,9 +6500,17 @@
             if (newVis === locationVisibility) return;
 
             if (newVis === 'off') {
-                await mySupabase.from('user_locations').delete().eq('user_id', currentUser.id);
+                const previousVis = locationVisibility;
+                stopLocationUpdates(); // fillimisht ndal përditësimet, që të mos e rikrijojnë rekordin
                 locationVisibility = 'off';
-                stopLocationUpdates();
+                const { error } = await mySupabase.from('user_locations').delete().eq('user_id', currentUser.id);
+                if (error) {
+                    locationVisibility = previousVis;
+                    startLocationUpdates().catch(onLocationUpdateError);
+                    updateLocationToggleUI();
+                    showToast('Could not stop sharing. Please try again.');
+                    return;
+                }
                 updateLocationToggleUI();
                 if (peopleMap) loadPeopleOnMap();
                 return;
@@ -6386,9 +6531,10 @@
                 if (peopleMap) loadPeopleOnMap();
             } catch (err) {
                 console.error('Could not update location sharing:', err);
+                if (wasOff) stopLocationUpdates();
                 locationVisibility = previous;
                 updateLocationToggleUI();
-                showToast('Could not access your location. Please allow location access in your browser.');
+                showToast(err && err.code === 3 ? 'Could not get your location in time. Please try again outside or with GPS on.' : 'Could not access your location. Please allow location access in your settings.');
             }
         }
 
@@ -6397,9 +6543,8 @@
         locSharePublicBtn.addEventListener('click', () => setLocationVisibility('public'));
 
         function personMarkerIcon(name, isMe, avatarUrl) {
-            const inner = avatarUrl
-                ? `<img src="${avatarUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
-                : getInitials(name);
+            const inner = safeImgTag(avatarUrl, 'width:100%; height:100%; object-fit:cover; border-radius:50%;') || escapeHtml(getInitials(name));
+            if (!safeImageUrl(avatarUrl)) avatarUrl = null;
             return L.divIcon({
                 className: '',
                 html: `<div class="person-marker-avatar" style="background:${avatarUrl ? 'var(--line-2)' : (isMe ? '#3fb950' : getAvatarColor(name))}; padding:0; overflow:hidden;">${inner}</div>`,
@@ -6422,19 +6567,30 @@
             loadPeopleOnMap();
         }
 
+        let peopleLoadSeq = 0;
+        let peopleMapCenteredOnce = false;
         async function loadPeopleOnMap() {
-            if (!currentUser.id) return;
+            if (!currentUser.id || !peopleMap) return;
+            const seq = ++peopleLoadSeq;
 
-            Object.values(peopleMarkers).forEach(m => peopleMap.removeLayer(m));
-            for (const k in peopleMarkers) delete peopleMarkers[k];
-
-            const { data: rows, error } = await mySupabase.from('user_locations').select('*');
+            // Vetëm njerëzit që e kanë përditësuar lokacionin në 30 min e fundit ("live"), max 300.
+            const freshSince = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+            const { data: rows, error } = await mySupabase.from('user_locations')
+                .select('user_id, lat, lng, visibility, updated_at')
+                .neq('visibility', 'off')
+                .gte('updated_at', freshSince)
+                .order('updated_at', { ascending: false })
+                .limit(300);
             if (error) { console.error('Could not load locations:', error); return; }
 
             const ids = (rows || []).map(r => r.user_id);
             const profilesMap = await fetchProfilesByIds(ids);
+            if (seq !== peopleLoadSeq) return; // një thirrje më e re po e vizaton hartën
 
-            let centered = false;
+            Object.values(peopleMarkers).forEach(m => peopleMap.removeLayer(m));
+            for (const k in peopleMarkers) delete peopleMarkers[k];
+
+            let centered = peopleMapCenteredOnce;
             (rows || []).forEach(row => {
                 const p = profilesMap[row.user_id];
                 if (!p) return;
@@ -6447,6 +6603,7 @@
                 if (isMe && !centered) {
                     peopleMap.setView([row.lat, row.lng], 13);
                     centered = true;
+                    peopleMapCenteredOnce = true;
                 }
             });
         }
@@ -6459,12 +6616,17 @@
 
             marker.bindPopup(`<div class="map-popup-name">${escapeHtml(person.name)}</div><div class="map-popup-sub">Checking status…</div>`).openPopup();
 
-            const { data: memberRows } = await mySupabase.from('room_members').select('room_code').eq('user_id', person.id).limit(1);
-            const roomCode = memberRows && memberRows[0] ? memberRows[0].room_code : null;
+            // "Currently at": vetëm një event PUBLIK që po ndodh tani (±3 orë), jo çdo event i vjetër/privat.
+            const { data: memberRows } = await mySupabase.from('room_members').select('room_code').eq('user_id', person.id).order('joined_at', { ascending: false }).limit(30);
+            const codes = (memberRows || []).map(r => r.room_code);
             let openRoom = null;
-            if (roomCode) {
-                const { data: roomData } = await mySupabase.from('rooms').select('*').eq('code', roomCode).maybeSingle();
-                openRoom = roomData || null;
+            if (codes.length) {
+                const { data: roomsData } = await mySupabase.from('rooms').select('code, name, event_time, visibility, type').in('code', codes).eq('visibility', 'public');
+                const now = Date.now();
+                openRoom = (roomsData || []).filter(r => r.type !== 'offer' && r.event_time).find(r => {
+                    const t = new Date(r.event_time).getTime();
+                    return !isNaN(t) && Math.abs(t - now) <= 3 * 3600 * 1000;
+                }) || null;
             }
 
             let popupHtml = `<div class="map-popup-name">${escapeHtml(person.name)}</div>`;
@@ -6493,8 +6655,11 @@
         }
 
         async function openPickRoomModal(targetFriendId) {
-            const { data: myRooms, error } = await mySupabase.from('rooms').select('*').eq('admin', currentUser.name);
-            if (error || !myRooms || myRooms.length === 0) {
+            const { data: allMine, error } = await mySupabase.from('rooms').select('code, name, category, event_time, type').eq('admin_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
+            // Vetëm eventet e tua (jo ofertat) që s'kanë kaluar ende.
+            const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+            const myRooms = (allMine || []).filter(r => r.type !== 'offer' && (!r.event_time || new Date(r.event_time) >= startOfToday));
+            if (error || myRooms.length === 0) {
                 showToast("You don't have any rooms yet. Create one first from Discover Events!");
                 return;
             }
@@ -6526,13 +6691,15 @@
         }
 
         async function sendRoomInviteNotification(targetFriendId, room) {
-            await mySupabase.from('notifications').insert({
+            const { error } = await mySupabase.from('notifications').insert({
                 recipient_id: targetFriendId,
                 type: 'room_invite',
                 sender_name: currentUser.name,
                 payload: { room_code: room.code, room_name: room.name }
             });
-            showToast(`Invite sent for "${room.name}"!`);
+            if (error) { showToast('Could not send the invite. Please try again.'); return false; }
+            showToast(`Invite sent for "${room.name}"!`, 'success');
+            return true;
         }
 
         closePickRoomModalBtn.addEventListener('click', closeAllModals);
@@ -6564,18 +6731,21 @@
             grid.innerHTML = `<div class="skeleton-wrap"><div class="skeleton" style="width: 45%; height: 16px; margin: 6px 0 14px;"></div>${row.repeat(4)}</div>`;
         }
         async function fetchPublicRooms(category, city) {
+            const tok = newFeedRequest();
             showFeedSkeleton(discoverGrid);
-            let query = mySupabase.from('rooms').select('*').eq('visibility', 'public');
+            let query = mySupabase.from('rooms').select('*').eq('visibility', 'public').order('created_at', { ascending: false }).limit(300);
             if (category) query = query.eq('category', category);
             if (city) query = query.ilike('city', `%${city}%`);
 
             const { data, error } = await query;
+            if (!isCurrentFeed(tok)) return;
             if (error) {
                 console.error("Error fetching public rooms:", error);
-                if (!SHOW_DEMO_EVENTS) return;
+                showToast('Could not load events right now. Please try again.');
             }
             const realRooms = data || [];
             const creatorProfiles = await fetchProfilesByIds(realRooms.map(r => r.admin_id).filter(Boolean));
+            if (!isCurrentFeed(tok)) return;
             const rooms = realRooms.concat(getDemoRooms(category, city));
             renderDiscoverGrid(rooms, Object.assign({}, DEMO_CREATOR_PROFILES, creatorProfiles));
         }
@@ -6583,6 +6753,7 @@
         // Eventet e miqve: vetëm miq të pranuar (friendships.status='accepted'), me
         // visibility='friends'. Nëse s'ke miq ende, kthen listë bosh.
         async function fetchFriendsRoomsFeed(category, city) {
+            const tok = newFeedRequest();
             showFeedSkeleton(discoverGrid);
             if (!currentUser.id) {
                 renderDiscoverGrid([], {});
@@ -6595,6 +6766,7 @@
                 .eq('status', 'accepted');
 
             const friendIds = (acceptedRows || []).map(r => r.requester_id === currentUser.id ? r.addressee_id : r.requester_id);
+            if (!isCurrentFeed(tok)) return;
             if (friendIds.length === 0) {
                 renderDiscoverGrid([], {});
                 return;
@@ -6605,12 +6777,16 @@
             if (city) query = query.ilike('city', `%${city}%`);
 
             const { data, error } = await query;
+            if (!isCurrentFeed(tok)) return;
             if (error) {
                 console.error("Error fetching friends' rooms:", error);
+                renderDiscoverGrid([], {});
+                showToast('Could not load events right now. Please try again.');
                 return;
             }
             const rooms = data || [];
             const creatorProfiles = await fetchProfilesByIds(rooms.map(r => r.admin_id).filter(Boolean));
+            if (!isCurrentFeed(tok)) return;
             renderDiscoverGrid(rooms, creatorProfiles);
         }
 
@@ -6636,7 +6812,8 @@
             if (feedClickMode === 'join') {
                 const startOfToday = new Date();
                 startOfToday.setHours(0, 0, 0, 0);
-                list = list.filter(r => !r.event_time || new Date(r.event_time) >= startOfToday);
+                // Krahaso me orën e përfundimit (nëse ka), që eventet/ofertat pas mesnate të mos zhduken ndërsa janë live.
+                list = list.filter(r => !r.event_time || new Date(r.end_time || r.event_time) >= startOfToday);
             }
             feedRoomsCache = list;
 
@@ -6714,7 +6891,7 @@
             const memberCount = (room.members || []).length;
             const distanceLabel = feedDistanceMapCache[room.code] != null ? formatDistance(feedDistanceMapCache[room.code]) : null;
             const capacityText = room.capacity ? `${memberCount}/${room.capacity}` : `${memberCount} joined`;
-            const thumbStyle = room.cover_url ? `background-image:url(${room.cover_url}), ${getCategoryGradient(room.category)};` : `background-image:${getCategoryGradient(room.category)};`;
+            const thumbStyle = escapeHtml(cssUrl(room.cover_url) ? `background-image:${cssUrl(room.cover_url)}, ${getCategoryGradient(room.category)};` : `background-image:${getCategoryGradient(room.category)};`);
             const locationText = distanceLabel ? `~${distanceLabel} away` : (room.city || String(room.location || '').replace(/\s*\([^)]*\)\s*$/, '').trim());
 
             item.innerHTML = `
@@ -6936,6 +7113,7 @@
             nearMeBtn.disabled = true;
             nearMeBtn.textContent = "…";
 
+            const tok = newFeedRequest();
             try {
                 const pos = await getMyLocation();
 
@@ -6974,6 +7152,7 @@
                 const rooms = nearby.map(x => x.room);
 
                 const creatorProfiles = await fetchProfilesByIds(rooms.map(r => r.admin_id).filter(Boolean));
+                if (!isCurrentFeed(tok)) return;
                 renderDiscoverGrid(rooms, creatorProfiles, distanceMap);
             } catch (err) {
                 console.error(err);
@@ -7031,20 +7210,46 @@
             }
         }
 
+        // Pastron gjithë gjendjen e llogarisë së mëparshme (pas daljes ose kur hyn si mysafir).
+        function resetSessionState() {
+            try { stopLocationUpdates(); } catch (_) {}
+            [notificationsChannel, dmInboxChannel, pendingApprovalChannel, roomChannel].forEach(c => { if (c) { try { mySupabase.removeChannel(c); } catch (_) {} } });
+            notificationsChannel = null; dmInboxChannel = null; pendingApprovalChannel = null; roomChannel = null;
+            clearInterval(timerInterval);
+            currentUser = { name: '', isAdmin: false, isAuthenticated: false, id: null, email: null, avatarUrl: null, isBusiness: false };
+            currentRoomCode = '';
+            pendingApprovalRoomCode = null;
+            feedCreatorProfilesCache = {};
+            roomProfileCache = {};
+            notifItemsCache = [];
+            notifPrefsCache = null;
+            activeDmFriendId = null;
+            locationVisibility = 'off';
+            changePasswordForced = false;
+            closeChangePasswordBtn.classList.remove('hidden');
+            try { updateAppBadge(0); } catch (_) {}
+        }
+        function showSignedOutScreen() {
+            closeAllModals();
+            hideBottomNav();
+            [roomsDashboard, roomsGrid, discoverGrid, roomCard, pendingApprovalCard].forEach(el => el && el.classList.add('hidden'));
+            document.querySelectorAll('.card').forEach(c => { if (c !== landingCard) c.classList.add('hidden'); });
+            landingCard.classList.remove('hidden');
+        }
         backToLanding.addEventListener('click', async () => {
             profileMenuDropdown.classList.add('hidden');
             await mySupabase.auth.signOut();
-            stopLocationUpdates();
-            updateAppBadge(0);
-            hideBottomNav();
-            roomsDashboard.classList.add('hidden');
-            roomsGrid.classList.add('hidden');
-            landingCard.classList.remove('hidden');
+            resetSessionState();
+            showSignedOutScreen();
         });
 
         // ==================== CHANGE PASSWORD ====================
-        function openChangePasswordModal() {
+        // forced = true: llogari me fjalëkalim të dobët ose link "reset" — dritarja s'mbyllet pa e ndryshuar.
+        let changePasswordForced = false;
+        function openChangePasswordModal(forced = false) {
             closeAllModals();
+            changePasswordForced = !!forced;
+            closeChangePasswordBtn.classList.toggle('hidden', changePasswordForced);
             newPasswordInput.value = '';
             confirmPasswordInput.value = '';
             refreshChangePasswordUI();
@@ -7093,6 +7298,8 @@
             newPasswordInput.value = '';
             confirmPasswordInput.value = '';
             showToast(outErr ? "Password updated. (Couldn't sign out other devices — try again later.)" : "Password updated. You've been signed out on all other devices.", 'success');
+            changePasswordForced = false;
+            closeChangePasswordBtn.classList.remove('hidden');
             closeAllModals();
         });
 
@@ -7130,39 +7337,18 @@
             confirmDeactivateBtn.textContent = 'Deleting...';
 
             try {
-                // 1) Fshi çdo dhomë që ke krijuar — sipas admin_id (ID e qëndrueshme),
-                // JO sipas emrit (i cili mund të mos përputhet nëse e ke ndryshuar
-                // emrin që kur u krijua dhoma — kjo ishte shkaku i vërtetë i bug-ut:
-                // nëse mbetej qoftë edhe një dhomë me admin_id ende duke referuar këtë
-                // profil, fshirja e profilit dështonte në heshtje për shkak të foreign key).
-                if (currentUser.id) {
-                    const { error: roomsDelErr } = await mySupabase.from('rooms').delete().eq('admin_id', currentUser.id);
-                    if (roomsDelErr) throw new Error('Could not delete your rooms: ' + roomsDelErr.message);
-                }
-
-                // 2) Fshi rekordin e profilit — kjo shkakton "on delete cascade" për
-                // friendships, direct_messages, room_members, user_locations,
-                // notifications, dhe join_requests që lidhen me këtë user_id.
-                if (currentUser.id) {
-                    const { error: profileDelErr } = await mySupabase.from('profiles').delete().eq('id', currentUser.id);
-                    if (profileDelErr) throw new Error('Could not delete your profile: ' + profileDelErr.message);
-                }
-
+                // Gjithçka fshihet në server me një funksion të vetëm (dhomat, mesazhet, miqtë,
+                // lokacioni, fotot, profili dhe vetë llogaria). Nga aplikacioni direkt s'lejohet.
                 stopLocationUpdates();
-                updateAppBadge(0);
-                hideBottomNav();
-                if (notificationsChannel) mySupabase.removeChannel(notificationsChannel);
-                if (dmInboxChannel) mySupabase.removeChannel(dmInboxChannel);
+                const { error: delErr } = await mySupabase.rpc('delete_my_account');
+                if (delErr) throw new Error('DELETE_FAILED');
 
                 await mySupabase.auth.signOut();
-
-                closeAllModals();
-                roomsDashboard.classList.add('hidden');
-                roomsGrid.classList.add('hidden');
-                landingCard.classList.remove('hidden');
+                resetSessionState();
+                showSignedOutScreen();
                 showToast('Your account data has been deleted. You have been logged out.');
             } catch (err) {
-                showToast('Something went wrong while deleting your account: ' + err.message);
+                showToast('Your account could not be deleted right now. Nothing was removed — please try again later.');
             } finally {
                 confirmDeactivateBtn.disabled = false;
                 confirmDeactivateBtn.textContent = 'Permanently Delete My Account';
@@ -7173,6 +7359,9 @@
             roomCard.classList.add('hidden');
             if (timerInterval) clearInterval(timerInterval);
             if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
+            clearTimeout(spinTimeout);
+            enterRoomSeq++;
+            currentRoomCode = '';
             returnToDashboardOrLanding();
         });
 
@@ -7395,17 +7584,25 @@
             if (e.key === 'Enter') sendChatMessage();
         });
 
+        let chatSending = false;
         async function sendChatMessage() {
             const text = chatInput.value.trim();
-            if (!text) return;
-
-            const { data: messages, error } = await mySupabase.rpc('room_send_message', {
-                p_code: currentRoomCode, p_sender: currentUser.name, p_text: text
-            });
-            if (error) { showToast(roomActionError(error)); return; }
-            chatInput.value = '';
-            lastMessageCount = (messages || []).length;
-            renderChat(messages || []);
+            if (!text || chatSending) return;
+            chatSending = true;
+            sendChatBtn.disabled = true;
+            try {
+                const { data: messages, error } = await mySupabase.rpc('room_send_message', {
+                    p_code: currentRoomCode, p_sender: currentUser.name, p_text: text
+                });
+                if (error) { showToast(roomActionError(error)); return; }
+                chatInput.value = '';
+                lastMessageCount = (messages || []).length;
+                lastMessageAt = latestMessageTime(messages || []) || lastMessageAt;
+                renderChat(messages || []);
+            } finally {
+                chatSending = false;
+                sendChatBtn.disabled = false;
+            }
         }
 
         const AVATAR_COLORS = ['#ff3366', '#3fb950', '#58a6ff', '#d29922', '#a371f7', '#f778ba', '#39c5cf', '#ff8c42'];
@@ -7481,8 +7678,20 @@
             spinBtn.classList.remove('locked-interaction');
         }
 
+        let enterRoomSeq = 0;
+        let lastRenderedLocKey = null;
+        let lastMessageAt = '';
         async function enterRoom(room) {
             if (isOfferRoom(room)) { openOfferPage(room); return; }
+            const seq = ++enterRoomSeq;
+            const stillHere = () => seq === enterRoomSeq && !roomCard.classList.contains('hidden');
+            currentRoomCode = room.code;
+            if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
+            clearTimeout(spinTimeout);
+            spinBtn.disabled = false;
+            document.getElementById('setupSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            lastRenderedLocKey = null;
             landingCard.classList.add('hidden');
             roomsDashboard.classList.add('hidden');
             roomsGrid.classList.add('hidden');
@@ -7494,10 +7703,10 @@
             // Admin i KËSAJ dhome specifike = je i loguar (jo guest) DHE emri yt përputhet me admin-in
             // e ruajtur në rekord. Kjo lejon që një user i loguar të hyjë si pjesëmarrës i thjeshtë
             // (jo admin) në një dhomë publike të dikujt tjetër.
-            currentUser.isAdmin = !!currentUser.isAuthenticated && (room.admin === currentUser.name);
+            currentUser.isAdmin = isRoomHost(room);
             inviteFriendsBtn.classList.toggle('hidden', !currentUser.isAuthenticated);
 
-            roomCoverBanner.style.backgroundImage = room.cover_url ? `url(${room.cover_url})` : getCategoryGradient(room.category);
+            roomCoverBanner.style.backgroundImage = cssUrl(room.cover_url) || getCategoryGradient(room.category);
             document.getElementById('addToCalBtn').parentElement.classList.toggle('hidden', !room.event_time);
             document.getElementById('shareInviteMenu').classList.add('hidden');
             document.getElementById('addToCalMenu').classList.add('hidden');
@@ -7537,18 +7746,31 @@
             loadRoomMoments(room.code, room);
 
             memberCount.textContent = (room.members || []).length;
-            renderOptionsList(room.options || []);
+            renderOptionsList(room.options || [], room);
             await loadRoomProfileCache(room.code);
+            if (!stillHere()) return;
             renderChat(room.messages || []);
             lastMessageCount = (room.messages || []).length;
+            lastMessageAt = latestMessageTime(room.messages || []);
             renderLocation(room);
             currentRoomCapacity = room.capacity || null;
             renderInOut(room.rsvp || {});
             startEventTimer(room.event_time);
             applyPermissions();
             await loadPendingRequestsForRoom(room.code);
+            if (!stillHere()) return;
 
             subscribeToRoomChanges(room.code);
+        }
+
+        // Host-i njihet nga ID-ja e llogarisë, jo nga emri (emrat mund të përsëriten ose ndryshojnë).
+        function isRoomHost(room) {
+            return !!(currentUser.isAuthenticated && currentUser.id && room && room.admin_id && room.admin_id === currentUser.id);
+        }
+        function latestMessageTime(msgs) {
+            let t = '';
+            (msgs || []).forEach(m => { const v = m && (m.time || m.created_at) || ''; if (v > t) t = v; });
+            return t;
         }
 
         // Ndërton një bazë emër->profil (me avatar_url) nga `room_members`, që chat-i
@@ -7601,17 +7823,20 @@
         }
 
         async function respondToJoinRequest(requestId, status, userName, roomCode) {
-            const { error } = await mySupabase.from('join_requests').update({ status }).eq('id', requestId);
-            if (error) { showToast('Could not update request: ' + error.message); return; }
-
+            // Fillimisht shtoje te anëtarët, pastaj shëno kërkesën si "approved" — që i aprovuari
+            // të mos hyjë në dhomë para se të jetë vërtet anëtar.
             if (status === 'approved' && userName) {
-                const { data: roomData } = await mySupabase.from('rooms').select('members').eq('code', roomCode).single();
-                let members = roomData?.members || [];
+                const { data: roomData, error: readErr } = await mySupabase.from('rooms').select('members').eq('code', roomCode).single();
+                if (readErr || !roomData) { showToast('Could not approve right now. Please try again.'); return; }
+                const members = roomData.members || [];
                 if (!members.includes(userName)) {
                     members.push(userName);
-                    await mySupabase.from('rooms').update({ members }).eq('code', roomCode);
+                    const { data: upd, error: updErr } = await mySupabase.from('rooms').update({ members }).eq('code', roomCode).select('code');
+                    if (updErr || !upd || !upd.length) { showToast('Could not add this person. Only the host can approve requests.'); return; }
                 }
             }
+            const { error } = await mySupabase.from('join_requests').update({ status }).eq('id', requestId);
+            if (error) { showToast('Could not update the request. Please try again.'); return; }
             await loadPendingRequestsForRoom(roomCode);
         }
 
@@ -7636,6 +7861,10 @@
 
         function renderLocation(room) {
             const isTravel = room.category === 'Shetitje';
+            // Mos i ringarko hartat (dhe mos fshi atë që host-i po shkruan) nëse vendi s'ka ndryshuar.
+            const locKey = JSON.stringify([room.category, room.location || '', room.destination || '', currentUser.isAdmin]);
+            if (locKey === lastRenderedLocKey) return;
+            lastRenderedLocKey = locKey;
 
             // Standard single-location UI
             adminLocationControls.classList.toggle('hidden', !(currentUser.isAdmin && !isTravel));
@@ -7730,7 +7959,7 @@
             }
 
             roomChannel = mySupabase
-                .channel(`room-${code}`)
+                .channel(`room-${code}-${Date.now()}`)
                 .on('postgres_changes', {
                     event: '*',
                     schema: 'public',
@@ -7738,6 +7967,7 @@
                     filter: `code=eq.${code}`
                 }, (payload) => {
                     if (payload.eventType === 'DELETE') {
+                        if (code !== currentRoomCode) return;
                         // Dhoma u fshi (u zbraz plotësisht) -> nxjerr këdo tjetër që ishte brenda saj
                         if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
                         showToast("This room has been closed because everyone left.");
@@ -7768,30 +7998,37 @@
                         startEventTimer(updatedRoom.event_time);
                         document.getElementById('addToCalBtn').parentElement.classList.toggle('hidden', !updatedRoom.event_time);
                     }
+                    const wasAdmin = currentUser.isAdmin;
+                    currentUser.isAdmin = isRoomHost(updatedRoom);
+                    if (wasAdmin !== currentUser.isAdmin) { applyPermissions(); loadPendingRequestsForRoom(code); }
                     if (currentUser.isAdmin) {
                         adminControls.style.display = isInOutNow ? 'none' : 'block';
+                        adminMethodContainer.classList.remove('hidden');
                         changeMethodSelect.value = updatedRoom.method;
+                    } else {
+                        adminControls.style.display = 'none';
+                        adminMethodContainer.classList.add('hidden');
                     }
 
+                    const prevMemberCount = Number(memberCount.textContent) || 0;
                     memberCount.textContent = (updatedRoom.members || []).length;
-                    loadRoomProfileCache(code);
-                    renderOptionsList(updatedRoom.options || []);
+                    if ((updatedRoom.members || []).length !== prevMemberCount) loadRoomProfileCache(code);
+                    renderOptionsList(updatedRoom.options || [], updatedRoom);
 
+                    // Njoftimet për mesazhe të reja sipas kohës (jo numrit — chat-i mban max 500 mesazhe).
                     const newMessages = updatedRoom.messages || [];
-                    if (newMessages.length > lastMessageCount) {
-                        newMessages.slice(lastMessageCount).forEach(m => {
+                    if (lastMessageAt) {
+                        newMessages.filter(m => m && (m.time || m.created_at || '') > lastMessageAt).forEach(m => {
                             if (m.sender !== currentUser.name) notifyNewMessage(m);
                         });
                     }
+                    lastMessageAt = latestMessageTime(newMessages) || lastMessageAt;
                     lastMessageCount = newMessages.length;
                     renderChat(newMessages);
 
                     renderLocation(updatedRoom);
                     currentRoomCapacity = updatedRoom.capacity || null;
                     renderInOut(updatedRoom.rsvp || {});
-                    if (updatedRoom.method === 'poll') {
-                        renderPollOptions(updatedRoom);
-                    }
                 })
                 .on('postgres_changes', {
                     event: '*',
@@ -7823,13 +8060,12 @@
             const [hour, minute] = timePart.split(':').map(Number);
 
             const targetTime = new Date(year, month - 1, day, hour, minute, 0).getTime();
+            if (isNaN(targetTime)) { countdownInline.classList.add('hidden'); return; }
+            // Njoftim "it's time" vetëm nëse eventi ishte në të ardhmen kur u hap faqja.
+            const wasFuture = targetTime > Date.now();
 
             countdownInline.classList.remove('hidden');
             countdownInline.style.color = '#3fb950';
-
-            if (window.Notification && Notification.permission === "default") {
-                Notification.requestPermission();
-            }
 
             timerInterval = setInterval(() => {
                 const now = new Date().getTime();
@@ -7840,7 +8076,7 @@
                     countdownInline.textContent = "🚨 It's time!";
                     countdownInline.style.color = '#ff3366';
 
-                    if (window.Notification && Notification.permission === "granted") {
+                    if (wasFuture && window.Notification && Notification.permission === "granted") {
                         new Notification("QaPoBojm - Event Alert", { 
                             body: "Event time has arrived now!",
                             icon: "https://cdn-icons-png.flaticon.com/512/3119/3119338.png"
@@ -7849,17 +8085,15 @@
                     return;
                 }
 
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-                countdownInline.textContent = `⏳ ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                countdownInline.textContent = `⏳ ${days > 0 ? days + 'd ' : ''}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
             }, 1000);
         }
 
-        if (window.Notification && Notification.permission !== "granted") {
-            Notification.requestPermission();
-        }
 
         const addOptBtn = document.getElementById('addOptBtn');
         const optionInput = document.getElementById('optionInput');
@@ -7890,9 +8124,10 @@
             const value = DATE_OPT_PREFIX + iso;
             if (options.includes(value)) { showToast('That date is already an option.'); return; }
             options.push(value);
-            await updateRoomInSupabase({ options });
-            renderOptionsList(options);
-            inp.value = '';
+            if (await updateRoomInSupabase({ options })) {
+                renderOptionsList(options, { ...data, options });
+                inp.value = '';
+            }
         });
 
         addOptBtn.addEventListener('click', async () => {
@@ -7900,13 +8135,13 @@
             if (val && currentUser.isAdmin) {
                 const { data, error } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                 if (data) {
-                    let options = data.options || [];
+                    const options = data.options || [];
+                    if (options.some(o => String(o).toLowerCase() === val.toLowerCase())) { showToast('That option is already on the list.'); return; }
                     options.push(val);
-                    
-                    await updateRoomInSupabase({ options });
-                    
-                    renderOptionsList(options);
-                    optionInput.value = '';
+                    if (await updateRoomInSupabase({ options })) {
+                        renderOptionsList(options, { ...data, options });
+                        optionInput.value = '';
+                    }
                 }
             }
         });
@@ -7996,10 +8231,29 @@
             }).join('');
         }
 
+        // Escapes text for both HTML content and attribute values (quotes included).
         function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        // Lejojmë vetëm fotot nga Storage-i ynë, demo-covers lokale dhe blob: (parapamje). Çdo gjë tjetër injorohet.
+        const SAFE_IMAGE_PREFIX = 'https://tdgwfzisedycdgjbutjq.supabase.co/storage/v1/object/public/';
+        function safeImageUrl(u) {
+            if (!u || typeof u !== 'string') return '';
+            const v = u.trim();
+            if (v.startsWith(SAFE_IMAGE_PREFIX) || v.startsWith('blob:') || /^demo-covers\/[\w.-]+$/.test(v)) {
+                return /["'\\\s()<>]/.test(v) ? '' : v;
+            }
+            return '';
+        }
+        // url("...") për CSS; kthen '' nëse URL-ja s'është e sigurt.
+        function cssUrl(u) {
+            const v = safeImageUrl(u);
+            return v ? `url("${v}")` : '';
+        }
+        // <img> i sigurt; kthen '' nëse URL-ja s'është e sigurt.
+        function safeImgTag(u, style) {
+            const v = safeImageUrl(u);
+            return v ? `<img src="${escapeHtml(v)}" alt="" style="${style}">` : '';
         }
 
         // ==================== DATE POLL ("When can everyone?") ====================
@@ -8021,7 +8275,7 @@
         }
         // ==================== END DATE POLL HELPERS ====================
 
-        async function renderOptionsList(opts) {
+        async function renderOptionsList(opts, roomData) {
             optionList.innerHTML = '';
             opts.forEach((opt, index) => {
                 const li = document.createElement('li');
@@ -8042,12 +8296,15 @@
                     delBtn.title = 'Remove option';
                     delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
                     delBtn.addEventListener('click', async () => {
+                        delBtn.disabled = true;
                         const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                         if (data) {
-                            let options = data.options || [];
-                            options.splice(index, 1);
-                            await updateRoomInSupabase({ options });
-                            renderOptionsList(options);
+                            const options = data.options || [];
+                            const i = options.indexOf(opt); // sipas vlerës, jo pozicionit (lista mund të ketë ndryshuar)
+                            if (i < 0) { renderOptionsList(options, data); return; }
+                            options.splice(i, 1);
+                            if (await updateRoomInSupabase({ options })) renderOptionsList(options, { ...data, options });
+                            else delBtn.disabled = false;
                         }
                     });
                     li.appendChild(delBtn);
@@ -8055,15 +8312,20 @@
                 optionList.appendChild(li);
             });
 
-            const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
+            let data = roomData;
+            if (!data) {
+                const res = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
+                data = res.data;
+            }
             if (data && data.method === 'spin') {
-                drawWheel(opts);
-                spinBtn.disabled = opts.length < 2;
+                if (!spinning) drawWheel(opts);
+                spinBtn.disabled = spinning || opts.length < 2;
             } else if (data && data.method === 'poll') {
                 renderPollOptions(data);
             }
         }
 
+        let voteInFlight = false;
         async function renderPollOptions(roomData) {
             const container = document.getElementById('pollOptionsContainer');
             container.innerHTML = '';
@@ -8142,6 +8404,10 @@
                 }
 
                 card.addEventListener('click', async () => {
+                    // Një votë në një kohë — klikimet e shpejta përndryshe e mbishkruajnë njëra-tjetrën.
+                    if (voteInFlight) return;
+                    voteInFlight = true;
+                    try {
                     // Lexo votat më të fundit para se t'i ndryshosh (që të mos fshihen votat e të tjerëve)
                     const { data: latest } = await mySupabase.from('rooms').select('votes').eq('code', currentRoomCode).single();
                     const freshVotes = (latest && latest.votes) || votes;
@@ -8159,6 +8425,7 @@
                     if (voteErr) showToast(roomActionError(voteErr));
                     const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
                     if (data) renderPollOptions(data);
+                    } finally { voteInFlight = false; }
                 });
 
                 container.appendChild(card);
@@ -8232,10 +8499,14 @@
             ctx.textBaseline = 'alphabetic';
         }
 
+        let spinning = false;
         spinBtn.addEventListener('click', async () => {
+            if (spinning) return;
             const { data } = await mySupabase.from('rooms').select('*').eq('code', currentRoomCode).single();
             const opts = data?.options || [];
             if (opts.length < 2) return;
+            spinning = true;
+            spinBtn.disabled = true;
             spinAngleStart = Math.random() * 20 + 25; 
             spinTime = 0;
             spinTimeTotal = Math.random() * 1500 + 4000; 
@@ -8258,8 +8529,10 @@
             clearTimeout(spinTimeout);
             const degrees = startAngle * 180 / Math.PI + 90;
             const arcd = 360 / opts.length;
-            const index = Math.floor((360 - degrees % 360) / arcd);
+            const index = Math.min(opts.length - 1, Math.floor((360 - degrees % 360) / arcd));
             const winner = opts[index];
+            spinning = false;
+            spinBtn.disabled = false;
 
             document.getElementById('setupSection').classList.add('hidden');
             document.getElementById('resultSection').classList.remove('hidden');
@@ -8350,8 +8623,9 @@
 
         async function loadStories() {
             let list = [];
-            const { data, error } = await mySupabase.from('stories').select('*').order('created_at', { ascending: true }).limit(300);
-            if (!error && data) list = data;
+            // Merr 300 më të rejat (jo më të vjetrat), pastaj rendit nga e vjetra te e reja.
+            const { data, error } = await mySupabase.from('stories').select('*').order('created_at', { ascending: false }).limit(300);
+            if (!error && data) list = data.reverse();
             list = list.concat(getDemoStories());
             storiesCache = list;
             const codes = [...new Set(list.filter(s => s.kind === 'event' && !storyRoomNames[s.room_code]).map(s => s.room_code))];
@@ -8381,7 +8655,7 @@
             if (canPost) {
                 html += `
                     <button type="button" class="story-item story-add" data-story-add="1">
-                        <span class="story-ring ${mine ? 'is-business' : 'is-empty'}"><span class="story-img" style="${mine ? `background-image:url('${escapeHtml(mine.cover)}')` : ''}"></span><span class="story-add-badge">${plus}</span></span>
+                        <span class="story-ring ${mine ? 'is-business' : 'is-empty'}"><span class="story-img" style="${mine ? escapeHtml(`background-image:${cssUrl(mine.cover)}`) : ''}"></span><span class="story-add-badge">${plus}</span></span>
                         <span class="story-label">${mine ? 'Your story' : 'Go live'}</span>
                     </button>`;
             }
@@ -8390,7 +8664,7 @@
                 const live = g.kind === 'business' && (Date.now() - new Date(g.latestAt).getTime()) < 3 * 3600000;
                 html += `
                     <button type="button" class="story-item" data-story-group="${i}">
-                        <span class="story-ring ${g.allSeen ? 'is-seen' : (g.kind === 'business' ? 'is-business' : 'is-event')}"><span class="story-img" style="background-image:url('${escapeHtml(g.cover)}')"></span>${live ? '<span class="story-live">LIVE</span>' : ''}</span>
+                        <span class="story-ring ${g.allSeen ? 'is-seen' : (g.kind === 'business' ? 'is-business' : 'is-event')}"><span class="story-img" style="${escapeHtml(`background-image:${cssUrl(g.cover)}`)}"></span>${live ? '<span class="story-live">LIVE</span>' : ''}</span>
                         <span class="story-label">${escapeHtml(g.title)}</span>
                     </button>`;
             });
@@ -8433,13 +8707,13 @@
             if (!s) { closeStoryViewer(); return; }
             markStorySeen(s.id);
             clearTimeout(st.timer);
-            st.elapsed = 0; st.paused = false;
+            st.elapsed = 0; st.paused = false; st.startedAt = 0;
 
             document.getElementById('storyProgress').innerHTML = g.stories.map((_, i) =>
                 `<span class="story-bar-seg"><span class="story-bar-fill ${i < st.si ? 'done' : ''}" ${i === st.si ? 'data-active="1"' : ''}></span></span>`).join('');
             const img = document.getElementById('storyImage');
-            img.style.backgroundImage = `url('${s.image_url}')`;
-            document.getElementById('storyBackdrop').style.backgroundImage = `url('${s.image_url}')`;
+            img.style.backgroundImage = cssUrl(s.image_url);
+            document.getElementById('storyBackdrop').style.backgroundImage = cssUrl(s.image_url);
             const prof = feedCreatorProfilesCache[s.author_id] || {};
             document.getElementById('storyAvatar').innerHTML = avatarHtml(g.kind === 'business' ? g.title : (s.author_name || '?'), prof.avatar_url, 'friend-avatar');
             document.getElementById('storyTitle').innerHTML = g.kind === 'business'
@@ -8480,7 +8754,7 @@
             // Prit derisa të ngarkohet foto, pastaj nis numëruesin
             const pre = new Image();
             const start = () => { if (storyViewerState === st && g.stories[st.si] === s) runStoryTimer(); };
-            pre.onload = start; pre.onerror = start; pre.src = s.image_url;
+            pre.onload = start; pre.onerror = start; pre.src = safeImageUrl(s.image_url) || "";
         }
         function runStoryTimer() {
             const st = storyViewerState;
@@ -8502,13 +8776,15 @@
             if (!st || st.paused) return;
             st.paused = true;
             clearTimeout(st.timer);
-            st.elapsed += Date.now() - st.startedAt;
+            if (st.startedAt) st.elapsed = Math.min(STORY_DURATION_MS, st.elapsed + (Date.now() - st.startedAt));
+            st.startedAt = 0;
             const fill = document.querySelector('#storyProgress [data-active]');
             if (fill) { fill.style.transition = 'none'; fill.style.width = `${(st.elapsed / STORY_DURATION_MS) * 100}%`; }
         }
         function resumeStory() {
             const st = storyViewerState;
             if (!st || !st.paused) return;
+            if (!document.getElementById('storyMenu').classList.contains('hidden')) return; // menuja është hapur
             st.paused = false;
             runStoryTimer();
         }
@@ -8679,6 +8955,7 @@
         });
 
         // ---------- Event page: Moments ----------
+        const momentsRoomCache = {};
         async function loadRoomMoments(code, room) {
             const wrap = document.getElementById('roomMoments');
             if (!wrap || !code) return;
@@ -8686,8 +8963,10 @@
             if (!String(code).startsWith('DEMO')) {
                 const { data } = await mySupabase.from('stories').select('*').eq('room_code', code).order('created_at', { ascending: true });
                 list = data || [];
+                if (code !== currentRoomCode) return; // ndërkohë u hap një event tjetër
             }
-            if (room) storyRoomNames[code] = room.name;
+            if (room) { storyRoomNames[code] = room.name; momentsRoomCache[code] = room; }
+            else room = momentsRoomCache[code];
             const canAdd = !!(currentUser.id && currentUser.isAuthenticated && !String(code).startsWith('DEMO'));
             if (!list.length && !canAdd) { wrap.classList.add('hidden'); return; }
             wrap.classList.remove('hidden');
@@ -8695,7 +8974,7 @@
             const g = groups[0];
             const strip = document.getElementById('roomMomentsStrip');
             strip.innerHTML = (canAdd ? `<button type="button" class="moment-add" id="addMomentBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Add</span></button>` : '')
-                + (g ? g.stories.map((s, i) => `<button type="button" class="moment-thumb" data-moment="${i}" style="background-image:url('${escapeHtml(s.image_url)}')"><span>${escapeHtml(storyTimeAgo(s.created_at))}</span></button>`).join('') : '')
+                + (g ? g.stories.map((s, i) => `<button type="button" class="moment-thumb" data-moment="${i}" style="${escapeHtml(`background-image:${cssUrl(s.image_url)}`)}"><span>${escapeHtml(storyTimeAgo(s.created_at))}</span></button>`).join('') : '')
                 + (!list.length ? '<span class="moments-empty">No photos yet — share the first moment.</span>' : '');
             strip.querySelectorAll('[data-moment]').forEach(b => b.addEventListener('click', () => openStoryViewer(groups, 0, Number(b.dataset.moment))));
             const add = document.getElementById('addMomentBtn');
