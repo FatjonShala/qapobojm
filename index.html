@@ -2282,7 +2282,7 @@
         <form id="loginForm">
             <div id="nameFieldContainer" class="hidden">
                 <label for="adminName">Your Name / Nickname</label>
-                <input type="text" id="adminName" placeholder="e.g. John Doe">
+                <input type="text" id="adminName" placeholder="e.g. John Doe" maxlength="40">
             </div>
 
             <label for="email">Email</label>
@@ -2718,7 +2718,7 @@
 
                 <div id="standardLocationContainer">
                     <label for="eventLocation">Where <small>(optional)</small></label>
-                    <input type="text" id="eventLocation" placeholder="Address or place name" autocomplete="off">
+                    <input type="text" id="eventLocation" placeholder="Address or place name" autocomplete="off" maxlength="250">
                 </div>
 
                 <div id="travelLocationContainer" class="hidden">
@@ -2771,7 +2771,7 @@
 
                 <div id="publicCityContainer" class="hidden">
                     <label for="newRoomCity">City <small>(so people nearby can find it)</small></label>
-                    <input type="text" id="newRoomCity" placeholder="e.g. Prishtina" autocomplete="off">
+                    <input type="text" id="newRoomCity" placeholder="e.g. Prishtina" autocomplete="off" maxlength="100">
                     <div id="cityError" class="field-error hidden">Add a city so people can find this public event.</div>
                 </div>
 
@@ -2861,7 +2861,7 @@
         <div class="discord-messages" id="dmMessages" style="background: var(--bg);"></div>
 
         <div class="discord-input-area">
-            <input type="text" id="dmInput" placeholder="Message...">
+            <input type="text" id="dmInput" placeholder="Message..." maxlength="2000">
             <button class="send-btn" id="dmSendBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
     </div>
@@ -3081,7 +3081,7 @@
 
             <div class="discord-input-area" id="discordInputArea">
                 <button class="emoji-trigger-btn" id="toggleEmojiBtn" title="Open Emojis">😀</button>
-                <input type="text" id="chatInput" placeholder="Message #room...">
+                <input type="text" id="chatInput" placeholder="Message #room..." maxlength="1000">
                 <button class="send-btn" id="sendChatBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </div>
         </div>
@@ -4223,7 +4223,9 @@
             createRoomBtn.textContent = "Create event";
 
             if (error) {
-                showToast("Error creating room: " + error.message);
+                showToast(String(error.message).includes('RATE_LIMIT')
+                    ? "You've reached today's limit of new events. Please try again tomorrow."
+                    : 'Could not create the event. Please check the details and try again.');
                 return;
             }
 
@@ -5481,8 +5483,10 @@
             }, { onConflict: 'room_code,user_name' });
 
             if (error) {
-                showToast(String(error.message).includes('NOT_ALLOWED')
+                const em = String(error.message);
+                showToast(em.includes('NOT_ALLOWED')
                     ? 'This name is already used in this event. Please pick a different nickname.'
+                    : em.includes('RATE_LIMIT') ? 'This event has too many waiting requests right now. Please try again later.'
                     : 'Could not send the join request. Please try again.');
                 return;
             }
