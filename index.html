@@ -2214,6 +2214,7 @@
         .story-cta.secondary { background: rgba(var(--ov), .16); color: #fff; backdrop-filter: blur(6px); }
         body.story-open #confirmActionModal { z-index: 125 !important; }
         body.story-open #modalBackdrop { z-index: 120 !important; }
+        body.confirm-over-page #modalBackdrop { z-index: 104 !important; }
         .story-composer { position: fixed; inset: 0; z-index: 115; background: rgba(var(--bg-rgb), .85); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
         .story-composer.hidden { display: none; }
         .story-composer-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px; box-sizing: border-box; }
@@ -5870,19 +5871,34 @@
                 confirmActionMessage.textContent = message;
                 confirmActionYesBtn.textContent = confirmText;
                 confirmActionYesBtn.style.background = danger ? 'linear-gradient(135deg, #f85149, #b62324)' : '';
-                closeAllModals();
+                // Nëse jemi brenda një faqeje të plotë (chat, lista e chat-eve), pyetja shfaqet SIPËR saj
+                // dhe pas përgjigjes mbetemi aty — nuk kthehemi te Home.
+                confirmKeepOpen = ['dmModal', 'friendsModal'].filter(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+                if (!confirmKeepOpen.length) closeAllModals();
+                document.body.classList.toggle('confirm-over-page', confirmKeepOpen.length > 0);
                 confirmActionModal.classList.remove('hidden');
                 modalBackdrop.classList.remove('hidden');
                 confirmActionResolve = resolve;
             });
         }
+        let confirmKeepOpen = [];
+        function closeConfirmAction() {
+            if (confirmKeepOpen.length) {
+                confirmActionModal.classList.add('hidden');
+                modalBackdrop.classList.add('hidden');
+            } else {
+                closeAllModals();
+            }
+            confirmKeepOpen = [];
+            document.body.classList.remove('confirm-over-page');
+        }
         confirmActionYesBtn.addEventListener('click', () => {
-            closeAllModals();
+            closeConfirmAction();
             if (confirmActionResolve) confirmActionResolve(true);
             confirmActionResolve = null;
         });
         confirmActionNoBtn.addEventListener('click', () => {
-            closeAllModals();
+            closeConfirmAction();
             if (confirmActionResolve) confirmActionResolve(false);
             confirmActionResolve = null;
         });
@@ -5951,7 +5967,12 @@
             e.stopPropagation();
             openCreateModalBtn.click();
         });
-        modalBackdrop.addEventListener('click', () => { if (!changePasswordForced) closeAllModals(); });
+        modalBackdrop.addEventListener('click', () => {
+            if (changePasswordForced) return;
+            // pyetja sipër chat-it: prekja jashtë = "Jo", chat-i mbetet hapur
+            if (!confirmActionModal.classList.contains('hidden') && confirmKeepOpen.length) { confirmActionNoBtn.click(); return; }
+            closeAllModals();
+        });
 
         openFriendsModalBtn.addEventListener('click', async () => {
             profileMenuDropdown.classList.add('hidden');
