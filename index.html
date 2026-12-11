@@ -5323,13 +5323,23 @@
 
         // "My Events" (folded into Discover) dhe "People" thjesht shtypin tab-et
         // origjinale ekzistuese; "Join" hap/mbyll rreshtin e kodit.
+        // Chip-at "Map" dhe "Join code" duken të ndezura (si "Offers") kur janë të hapura.
         peopleToggleBtn.addEventListener('click', () => {
+            if (peopleToggleBtn.classList.contains('active')) {
+                tabDiscover.click(); // klikimi i dytë kthen te lista
+                setBottomNavActive(bnHome);
+                return;
+            }
             tabPeople.click();
+            peopleToggleBtn.classList.add('active');
             setBottomNavActive(null);
         });
+        [tabDiscover, tabMyRooms].forEach(t => t.addEventListener('click', () => peopleToggleBtn.classList.remove('active')));
         joinToggleBtn.addEventListener('click', () => {
             const isOpen = joinCodeRow.style.display === 'flex';
             joinCodeRow.style.display = isOpen ? 'none' : 'flex';
+            joinToggleBtn.classList.toggle('active', !isOpen);
+            if (!isOpen) setTimeout(() => joinCodeInput.focus(), 50);
         });
 
         // "All areas" pill: popover me qytet + Near Me + pastrim.
