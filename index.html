@@ -2315,7 +2315,7 @@
             <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Have a room code? Join as guest</summary>
 
         <label for="guestName">Your Nickname</label>
-        <input type="text" id="guestName" placeholder="Enter your name..." style="margin-bottom: 10px;">
+        <input type="text" id="guestName" placeholder="Enter your name..." maxlength="40" style="margin-bottom: 10px;">
         
         <label for="guestRoomCode">Room Code</label>
         <div style="display: flex; gap: 8px;">
@@ -3481,7 +3481,10 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             const { data: { session } } = await mySupabase.auth.getSession();
-            if (session && session.user) {
+            if (session && session.user && session.user.is_anonymous) {
+                // Sesion mysafiri nga më parë — mbetemi te faqja hyrëse; ID-ja ruhet për rihyrje.
+                currentUser.guestUid = session.user.id;
+            } else if (session && session.user) {
                 const userMeta = session.user.user_metadata;
                 currentUser.name = userMeta?.full_name || session.user.email.split('@')[0];
                 currentUser.id = session.user.id;
@@ -3838,18 +3841,20 @@
         // Regjistron/heq anëtarësinë e vërtetë (të qëndrueshme) të një useri të loguar
         // në një dhomë specifike, e pavarur nga array-i `members` i vet dhomës.
         async function trackRoomMembership(roomCode) {
-            if (!currentUser.id) return;
+            const uid = membershipUid();
+            if (!uid) return;
             const { error } = await mySupabase.from('room_members').upsert({
                 room_code: roomCode,
-                user_id: currentUser.id,
+                user_id: uid,
                 user_name: currentUser.name
             }, { onConflict: 'room_code,user_id' });
             if (error) console.error("Could not track room membership:", error);
         }
         async function untrackRoomMembership(roomCode) {
-            if (!currentUser.id) return;
+            const uid = membershipUid();
+            if (!uid) return;
             const { error } = await mySupabase.from('room_members')
-                .delete().eq('room_code', roomCode).eq('user_id', currentUser.id);
+                .delete().eq('room_code', roomCode).eq('user_id', uid);
             if (error) console.error("Could not untrack room membership:", error);
         }
 
@@ -3860,14 +3865,17 @@
             if (!nickname) { showToast("Please enter your nickname first!"); return; }
             if (!code) { showToast("Please enter a room code!"); return; }
 
-            const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code).single();
-            if (error || !data) {
+            resetSessionState();
+            currentUser.name = nickname;
+            guestJoinBtn.disabled = true;
+            await ensureGuestSession(nickname);
+            const data = await fetchRoomByCode(code);
+            guestJoinBtn.disabled = false;
+            if (!data) {
                 showToast("Room not found! Check the code.");
                 return;
             }
 
-            resetSessionState();
-            currentUser.name = nickname;
             try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) {}
             document.getElementById('inviteBanner').classList.add('hidden');
 
@@ -4920,7 +4928,7 @@
                     e.stopPropagation();
                     const code = btn.dataset.openRoom;
                     if (!code) return;
-                    const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                    const room = await fetchRoomByCode(code);
                     if (!room) { showToast('This event is no longer available.'); return; }
                     notifDropdown.classList.add('hidden');
                     if (isOfferRoom(room)) openOfferPage(room);
@@ -5265,10 +5273,42 @@
         // ==================== END TOASTS ====================
 
         // --- Join a room directly by code (works for logged-in users too, not just guests) ---
+        // Gjen një event sipas kodit. Përdor funksionin e sigurt në server: anëtarët marrin gjithçka,
+        // të tjerët vetëm një pamje paraprake (pa chat, vota, vend të saktë) — mjafton për t'u bashkuar.
+        async function fetchRoomByCode(code) {
+            const c = String(code || '').trim().toUpperCase();
+            if (!c) return null;
+            const { data, error } = await mySupabase.rpc('get_room_by_code', { p_code: c });
+            if (!error) return Array.isArray(data) ? (data[0] || null) : (data || null);
+            // Rezervë (p.sh. para se funksioni të jetë në server)
+            const { data: row } = await mySupabase.from('rooms').select('*').eq('code', c).maybeSingle();
+            return row || null;
+        }
+        // ID-ja e llogarisë që përdoret për anëtarësinë: llogaria e plotë ose llogaria e padukshme e mysafirit.
+        function membershipUid() { return currentUser.id || currentUser.guestUid || null; }
+        // Mysafirët marrin një llogari të padukshme (anonymous sign-in), që askush të mos mund të shtiret si ata.
+        // Nëse kjo veçori s'është e ndezur në Supabase, vazhdojmë si më parë (vetëm me nofkë).
+        async function ensureGuestSession(nickname) {
+            try {
+                const { data: { session } } = await mySupabase.auth.getSession();
+                let user = session && session.user;
+                if (user && !user.is_anonymous) return null; // je i loguar me llogari të plotë
+                if (!user) {
+                    const { data, error } = await mySupabase.auth.signInAnonymously();
+                    if (error || !data || !data.user) return null;
+                    user = data.user;
+                }
+                currentUser.guestUid = user.id;
+                const { error: pErr } = await mySupabase.from('profiles').upsert({ id: user.id, name: nickname });
+                if (pErr) console.warn('Guest profile not saved:', pErr.message);
+                return user.id;
+            } catch (_) { return null; }
+        }
+
         async function joinRoomByCode(code) {
             if (!code) { showToast("Please enter a room code."); return; }
-            const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code.toUpperCase()).single();
-            if (error || !data) {
+            const data = await fetchRoomByCode(code);
+            if (!data) {
                 showToast("Room not found. Please check the code and try again.");
                 return;
             }
@@ -5465,19 +5505,24 @@
                     const { data: rm } = await mySupabase.from('room_members').select('id').eq('room_code', room.code).eq('user_id', currentUser.id).maybeSingle();
                     alreadyIn = !!rm;
                 }
+            } else if (currentUser.guestUid && members.includes(currentUser.name)) {
+                const { data: rm } = await mySupabase.from('room_members').select('id').eq('room_code', room.code).eq('user_id', currentUser.guestUid).maybeSingle();
+                alreadyIn = !!rm || getApprovedGuestRooms()[room.code] === currentUser.name;
             } else {
                 alreadyIn = members.includes(currentUser.name) && getApprovedGuestRooms()[room.code] === currentUser.name;
             }
             if (alreadyIn) {
                 currentRoomCode = room.code;
                 await trackRoomMembership(room.code);
-                enterRoom(room);
+                // pamja paraprake s'ka chat/vota — merr eventin e plotë si anëtar
+                const full = (room.messages === null || room.messages === undefined) ? (await fetchRoomByCode(room.code)) || room : room;
+                enterRoom(full);
                 return;
             }
 
             const { error } = await mySupabase.from('join_requests').upsert({
                 room_code: room.code,
-                user_id: currentUser.id || null,
+                user_id: membershipUid(),
                 user_name: currentUser.name,
                 status: 'pending'
             }, { onConflict: 'room_code,user_name' });
@@ -5531,9 +5576,11 @@
             const handleStatus = async (row) => {
                 if (handled || !row || row.user_name !== myName || pendingApprovalRoomCode !== roomCode) return;
                 if (row.status === 'approved') {
-                    const { data: freshRoom } = await mySupabase.from('rooms').select('*').eq('code', roomCode).maybeSingle();
+                    const preview = await fetchRoomByCode(roomCode);
                     // Prit derisa host-i të të ketë shtuar vërtet te anëtarët.
-                    if (!freshRoom || !(freshRoom.members || []).includes(myName)) return;
+                    if (!preview || !(preview.members || []).includes(myName)) return;
+                    await trackRoomMembership(roomCode);
+                    const freshRoom = (await fetchRoomByCode(roomCode)) || preview;
                     if (handled || pendingApprovalRoomCode !== roomCode) return;
                     handled = true;
                     if (pendingApprovalChannel) { mySupabase.removeChannel(pendingApprovalChannel); pendingApprovalChannel = null; }
@@ -5552,7 +5599,7 @@
             };
             const recheck = async () => {
                 const { data } = await mySupabase.from('join_requests').select('user_name, status').eq('room_code', roomCode).eq('user_name', myName).maybeSingle();
-                handleStatus(data);
+                if (data) handleStatus(data);
             };
             pendingApprovalChannel = mySupabase
                 .channel(`join-request-${roomCode}-${Date.now()}`)
@@ -6621,7 +6668,7 @@
                     peopleMap.closePopup();
                     let full = room;
                     if (!room._demo && !String(room.code).startsWith('DEMO')) {
-                        const { data: fresh } = await mySupabase.from('rooms').select('*').eq('code', room.code).maybeSingle();
+                        const fresh = await fetchRoomByCode(room.code);
                         if (!fresh) { showToast('This event is no longer available.'); return; }
                         full = fresh;
                     }
@@ -7295,7 +7342,7 @@
             [notificationsChannel, dmInboxChannel, pendingApprovalChannel, roomChannel].forEach(c => { if (c) { try { mySupabase.removeChannel(c); } catch (_) {} } });
             notificationsChannel = null; dmInboxChannel = null; pendingApprovalChannel = null; roomChannel = null;
             clearInterval(timerInterval);
-            currentUser = { name: '', isAdmin: false, isAuthenticated: false, id: null, email: null, avatarUrl: null, isBusiness: false };
+            currentUser = { name: '', isAdmin: false, isAuthenticated: false, id: null, email: null, avatarUrl: null, isBusiness: false, guestUid: null };
             currentRoomCode = '';
             pendingApprovalRoomCode = null;
             feedCreatorProfilesCache = {};
@@ -8819,7 +8866,7 @@
                 const code = g.room_code;
                 closeStoryViewer();
                 if (String(code).startsWith('DEMO')) { requestToJoinRoom(getDemoRooms('', '').find(r => r.code === code)); return; }
-                const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                const room = await fetchRoomByCode(code);
                 if (!room) { showToast('This event is no longer available.'); return; }
                 if (currentRoomCode === code && !roomCard.classList.contains('hidden')) return;
                 await requestToJoinRoom(room);
