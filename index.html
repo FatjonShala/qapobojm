@@ -16,9 +16,9 @@
             } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
         })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -2245,6 +2245,18 @@
         .appearance-opt.selected .appearance-radio { border: 0; background: var(--accent); box-shadow: 0 0 12px rgba(255,51,102,.45); }
         .appearance-opt.selected .appearance-radio::after { content: ""; width: 10px; height: 5px; border-left: 2.4px solid #fff; border-bottom: 2.4px solid #fff; transform: translateY(-1px) rotate(-45deg); }
         .profile-item-value { color: var(--text-2c); font-size: 14px; font-weight: 500; }
+        /* ===== Auth hardening ===== */
+        .pw-checklist { list-style: none; margin: -6px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; text-align: left; }
+        .pw-checklist.hidden { display: none; }
+        .pw-checklist li { font-size: 12px; color: var(--text-2c); display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 0; padding: 0; background: none; border: 0; text-align: left; }
+        .pw-checklist li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line-3); box-sizing: border-box; flex-shrink: 0; }
+        .pw-checklist li.ok { color: var(--text-1c); }
+        .pw-checklist li.ok::before { border: 0; background: #22c55e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/10px no-repeat; }
+        .pw-hint { font-size: 12px; margin: -6px 0 12px; text-align: left; min-height: 0; }
+        .pw-hint.bad { color: #f85149; }
+        .pw-hint.good { color: #22c55e; }
+        .captcha-box { display: flex; justify-content: center; margin: 2px 0 12px; min-height: 0; }
+        .captcha-box:empty { display: none; }
     </style>
 </head>
 <body>
@@ -2272,7 +2284,16 @@
             <input type="email" id="email" required placeholder="name@example.com">
 
             <label for="password">Password</label>
-            <input type="password" id="password" required placeholder="••••••••">
+            <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+            <ul class="pw-checklist hidden" id="signupPwChecklist" aria-live="polite"></ul>
+
+            <div id="repeatPasswordContainer" class="hidden">
+                <label for="passwordRepeat">Repeat password</label>
+                <input type="password" id="passwordRepeat" placeholder="••••••••" autocomplete="new-password">
+                <div class="pw-hint" id="signupRepeatHint"></div>
+            </div>
+
+            <div class="captcha-box" id="loginCaptchaBox"></div>
 
             <button type="submit" id="authBtn">Sign in</button>
         </form>
@@ -2867,6 +2888,7 @@
         <p style="font-size: 12px; color: var(--text-2b); margin-bottom: 14px; text-align: left;">Enter your email and we'll send you a link to reset your password.</p>
         <label for="forgotPasswordEmailInput">Email</label>
         <input type="email" id="forgotPasswordEmailInput" placeholder="name@example.com">
+        <div class="captcha-box" id="resetCaptchaBox"></div>
         <button id="sendResetLinkBtn">Send Reset Link</button>
     </div>
 
@@ -2877,9 +2899,11 @@
             <button type="button" id="closeChangePasswordBtn" style="width: 30px; height: 30px; border-radius: 9px; background: rgba(var(--ov), 0.06); border: 1px solid rgba(var(--ov), 0.12); color: var(--text-1); font-size: 14px; margin-bottom: 0; box-shadow: none; padding: 0;">✕</button>
         </div>
         <label for="newPasswordInput">New Password</label>
-        <input type="password" id="newPasswordInput" placeholder="At least 6 characters">
+        <input type="password" id="newPasswordInput" placeholder="At least 10 characters" autocomplete="new-password">
+        <ul class="pw-checklist" id="changePwChecklist" aria-live="polite"></ul>
         <label for="confirmPasswordInput">Confirm New Password</label>
-        <input type="password" id="confirmPasswordInput" placeholder="Repeat new password">
+        <input type="password" id="confirmPasswordInput" placeholder="Repeat new password" autocomplete="new-password">
+        <div class="pw-hint" id="changeRepeatHint"></div>
         <button id="submitChangePasswordBtn">Update Password</button>
     </div>
 
@@ -3466,6 +3490,187 @@
             }
         });
 
+        // ==================== AUTH HARDENING ====================
+        // Rregullat e fjalëkalimit — të njëjtat duhet të vendosen edhe te Supabase Auth settings.
+        const PASSWORD_RULES = [
+            { label: '10+ characters', test: p => p.length >= 10 },
+            { label: 'Uppercase letter', test: p => /[A-Z]/.test(p) },
+            { label: 'Lowercase letter', test: p => /[a-z]/.test(p) },
+            { label: 'Number', test: p => /[0-9]/.test(p) }
+        ];
+        function passwordMeetsPolicy(p) { return PASSWORD_RULES.every(r => r.test(p || '')); }
+        function renderPasswordChecklist(listEl, p) {
+            if (!listEl) return;
+            listEl.innerHTML = PASSWORD_RULES.map(r => `<li class="${r.test(p || '') ? 'ok' : ''}">${r.label}</li>`).join('');
+        }
+        function renderRepeatHint(hintEl, p, repeat) {
+            if (!hintEl) return;
+            if (!repeat) { hintEl.textContent = ''; hintEl.className = 'pw-hint'; return; }
+            const same = p === repeat;
+            hintEl.textContent = same ? 'Passwords match' : 'Passwords do not match';
+            hintEl.className = 'pw-hint ' + (same ? 'good' : 'bad');
+        }
+        // Kontrollon nëse fjalëkalimi ka dalë në ndonjë rrjedhje (HaveIBeenPwned, k-anonymity):
+        // dërgohen vetëm 5 shkronjat e para të SHA-1 — as fjalëkalimi as hash-i i plotë s'largohen nga pajisja.
+        // Kthen numrin e rrjedhjeve, 0 nëse s'është gjetur, ose null nëse kontrolli dështoi (s'bllokojmë).
+        async function checkPwnedPassword(p) {
+            try {
+                if (!window.crypto || !crypto.subtle) return null;
+                const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(p));
+                const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+                const prefix = hex.slice(0, 5), suffix = hex.slice(5);
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 6000);
+                const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, { headers: { 'Add-Padding': 'true' }, signal: ctrl.signal });
+                clearTimeout(t);
+                if (!res.ok) return null;
+                const text = await res.text();
+                for (const line of text.split('\n')) {
+                    const [suf, count] = line.trim().split(':');
+                    if (suf === suffix) return parseInt(count, 10) || 0;
+                }
+                return 0;
+            } catch (_) { return null; }
+        }
+        // Kontroll i plotë para se të vendoset një fjalëkalim i ri. Kthen mesazh gabimi ose null.
+        async function validateNewPassword(p, repeat) {
+            if (p !== p.trim()) return 'Your password can\'t start or end with a space.';
+            if (!passwordMeetsPolicy(p)) return 'Use at least 10 characters with an uppercase letter, a lowercase letter and a number.';
+            if (p !== repeat) return 'Passwords do not match.';
+            if (p.length > 72) return 'Please use at most 72 characters.';
+            const pwned = await checkPwnedPassword(p);
+            if (pwned > 0) return 'This password has appeared in a data breach, so it isn\'t safe. Please choose a different one.';
+            return null;
+        }
+        // Mesazhe gjenerike: askush s'duhet të kuptojë nga përgjigja nëse një email është i regjistruar.
+        function authErrorKind(error) {
+            const msg = String((error && (error.code || '') + ' ' + (error.message || '')) || '').toLowerCase();
+            const status = error && error.status;
+            if (status === 429 || msg.includes('rate limit') || msg.includes('too many') || msg.includes('over_request') || msg.includes('over_email')) return 'rate';
+            if (msg.includes('captcha')) return 'captcha';
+            if (msg.includes('weak_password') || msg.includes('weak password') || msg.includes('password should') || msg.includes('known to be weak')) return 'weak';
+            if (msg.includes('failed to fetch') || msg.includes('network')) return 'network';
+            return 'other';
+        }
+        const AUTH_MSG = {
+            rate: 'Too many attempts. Please wait a few minutes and try again.',
+            captcha: 'Please complete the security check and try again.',
+            network: 'No connection. Please check your internet and try again.',
+            weak: 'This password is too weak or has appeared in a data breach. Please choose a different one.',
+            login: 'Email or password is incorrect, or the email isn\'t confirmed yet.',
+            signup: 'Almost done! If this email can be used, we\'ve sent you a confirmation link. Open it, then sign in.',
+            reset: 'If an account exists for that email, we\'ve sent a link to reset your password.'
+        };
+
+        // Vonesë progresive pas 3 hyrjeve të dështuara (në këtë pajisje). Supabase ka edhe limitet e veta në server.
+        const LOGIN_FAIL_KEY = 'qapobojm_login_fails';
+        function getLoginFails() {
+            try { const v = JSON.parse(localStorage.getItem(LOGIN_FAIL_KEY) || 'null'); return v && typeof v.count === 'number' ? v : { count: 0, until: 0 }; }
+            catch (_) { return { count: 0, until: 0 }; }
+        }
+        function setLoginFails(v) { try { localStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify(v)); } catch (_) {} }
+        function registerLoginFailure() {
+            const f = getLoginFails();
+            f.count += 1;
+            if (f.count >= 3) {
+                const secs = Math.min(300, 5 * Math.pow(2, f.count - 3)); // 5s, 10s, 20s ... deri 5 min
+                f.until = Date.now() + secs * 1000;
+            }
+            setLoginFails(f);
+            startLoginCooldownTicker();
+        }
+        function clearLoginFailures() { setLoginFails({ count: 0, until: 0 }); }
+        let loginCooldownTimer = null;
+        function loginCooldownLeft() { return Math.max(0, Math.ceil((getLoginFails().until - Date.now()) / 1000)); }
+        function startLoginCooldownTicker() {
+            clearInterval(loginCooldownTimer);
+            const tick = () => {
+                const left = isSignUp ? 0 : loginCooldownLeft();
+                if (left > 0) {
+                    authBtn.disabled = true;
+                    authBtn.textContent = `Try again in ${left}s`;
+                } else {
+                    clearInterval(loginCooldownTimer);
+                    if (authBtn.textContent.startsWith('Try again')) {
+                        authBtn.disabled = false;
+                        authBtn.textContent = isSignUp ? 'Sign up & Continue' : 'Sign in';
+                    }
+                }
+            };
+            tick();
+            loginCooldownTimer = setInterval(tick, 1000);
+        }
+
+        // Cloudflare Turnstile (CAPTCHA). Është i fikur derisa të vendoset site key-i këtu.
+        // Rendi i aktivizimit: 1) krijo widget-in në Cloudflare  2) vendos site key-in këtu dhe publiko
+        // 3) VETËM pastaj ndiz "CAPTCHA protection" te Supabase. Përndryshe askush s'mund të hyjë.
+        const TURNSTILE_SITE_KEY = '';
+        const captchaState = { login: { box: 'loginCaptchaBox', id: null, token: null }, reset: { box: 'resetCaptchaBox', id: null, token: null } };
+        let turnstileLoading = null;
+        function loadTurnstile() {
+            if (!TURNSTILE_SITE_KEY) return Promise.resolve(false);
+            if (window.turnstile) return Promise.resolve(true);
+            if (turnstileLoading) return turnstileLoading;
+            turnstileLoading = new Promise((resolve) => {
+                const sc = document.createElement('script');
+                sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                sc.async = true;
+                sc.onload = () => resolve(true);
+                sc.onerror = () => { turnstileLoading = null; resolve(false); };
+                document.head.appendChild(sc);
+            });
+            return turnstileLoading;
+        }
+        async function renderCaptcha(which) {
+            const st = captchaState[which];
+            if (!TURNSTILE_SITE_KEY || st.id !== null) return;
+            const ok = await loadTurnstile();
+            const box = document.getElementById(st.box);
+            if (!ok || !box || !window.turnstile) return;
+            st.id = window.turnstile.render(box, {
+                sitekey: TURNSTILE_SITE_KEY,
+                theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+                callback: (t) => { st.token = t; },
+                'expired-callback': () => { st.token = null; },
+                'error-callback': () => { st.token = null; }
+            });
+        }
+        // Kthen opsionet për Supabase; nëse CAPTCHA është ndezur por s'ka token, kthen null.
+        function captchaOptions(which) {
+            if (!TURNSTILE_SITE_KEY) return {};
+            const st = captchaState[which];
+            return st.token ? { captchaToken: st.token } : null;
+        }
+        function resetCaptcha(which) {
+            const st = captchaState[which];
+            st.token = null;
+            try { if (window.turnstile && st.id !== null) window.turnstile.reset(st.id); } catch (_) {}
+        }
+        renderCaptcha('login');
+
+        const signupPwChecklist = document.getElementById('signupPwChecklist');
+        const repeatPasswordContainer = document.getElementById('repeatPasswordContainer');
+        const passwordRepeatInput = document.getElementById('passwordRepeat');
+        const signupRepeatHint = document.getElementById('signupRepeatHint');
+        const changePwChecklist = document.getElementById('changePwChecklist');
+        const changeRepeatHint = document.getElementById('changeRepeatHint');
+        function refreshSignupPasswordUI() {
+            if (!isSignUp) return;
+            renderPasswordChecklist(signupPwChecklist, passwordInput.value);
+            renderRepeatHint(signupRepeatHint, passwordInput.value, passwordRepeatInput.value);
+        }
+        passwordInput.addEventListener('input', refreshSignupPasswordUI);
+        passwordRepeatInput.addEventListener('input', refreshSignupPasswordUI);
+        function refreshChangePasswordUI() {
+            renderPasswordChecklist(changePwChecklist, newPasswordInput.value);
+            renderRepeatHint(changeRepeatHint, newPasswordInput.value, confirmPasswordInput.value);
+        }
+        newPasswordInput.addEventListener('input', refreshChangePasswordUI);
+        confirmPasswordInput.addEventListener('input', refreshChangePasswordUI);
+        refreshChangePasswordUI();
+        startLoginCooldownTicker();
+        // ==================== END AUTH HARDENING ====================
+
         toggleAuth.addEventListener('click', (e) => {
             e.preventDefault();
             isSignUp = !isSignUp;
@@ -3475,46 +3680,87 @@
                 toggleAuth.textContent = "Already have an account? Sign in";
                 nameFieldContainer.classList.remove('hidden');
                 adminNameInput.setAttribute('required', 'true');
+                repeatPasswordContainer.classList.remove('hidden');
+                signupPwChecklist.classList.remove('hidden');
+                passwordInput.setAttribute('autocomplete', 'new-password');
+                authBtn.disabled = false;
+                refreshSignupPasswordUI();
             } else {
                 authTitle.textContent = "Welcome back";
                 authBtn.textContent = "Sign in";
                 toggleAuth.textContent = "No account? Create one";
                 nameFieldContainer.classList.add('hidden');
                 adminNameInput.removeAttribute('required');
+                repeatPasswordContainer.classList.add('hidden');
+                signupPwChecklist.classList.add('hidden');
+                passwordInput.setAttribute('autocomplete', 'current-password');
+                startLoginCooldownTicker();
             }
         });
 
+        function switchToSignInMode() {
+            isSignUp = false;
+            authTitle.textContent = "Welcome back";
+            authBtn.textContent = "Sign in";
+            toggleAuth.textContent = "No account? Create one";
+            nameFieldContainer.classList.add('hidden');
+            adminNameInput.removeAttribute('required');
+            repeatPasswordContainer.classList.add('hidden');
+            signupPwChecklist.classList.add('hidden');
+            passwordInput.setAttribute('autocomplete', 'current-password');
+            passwordInput.value = '';
+            passwordRepeatInput.value = '';
+        }
+
+        let authBusy = false;
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (authBusy) return;
             const email = emailInput.value.trim();
-            const password = passwordInput.value.trim();
 
             if (isSignUp) {
                 const name = adminNameInput.value.trim();
+                const password = passwordInput.value;
+                const problem = await validateNewPassword(password, passwordRepeatInput.value);
+                if (problem) { showToast(problem); return; }
+                const captcha = captchaOptions('login');
+                if (!captcha) { showToast(AUTH_MSG.captcha); return; }
+                authBusy = true; authBtn.disabled = true;
                 const { error } = await mySupabase.auth.signUp({
                     email,
                     password,
-                    options: { data: { full_name: name } }
+                    options: { data: { full_name: name }, emailRedirectTo: window.location.href.split('#')[0], ...captcha }
                 });
+                authBusy = false; authBtn.disabled = false;
+                resetCaptcha('login');
                 if (error) {
-                    showToast('Signup Error: ' + error.message);
-                    return;
+                    const kind = authErrorKind(error);
+                    // "Already registered" dhe gabimet e tjera trajtohen si sukses, që të mos zbulohet nëse email-i ekziston.
+                    if (kind !== 'other') { showToast(AUTH_MSG[kind]); return; }
                 }
-                showToast('Account created successfully! You can now log in.');
-                isSignUp = false;
-                authTitle.textContent = "Welcome back";
-                authBtn.textContent = "Sign in";
-                toggleAuth.textContent = "No account? Create one";
-                nameFieldContainer.classList.add('hidden');
-                adminNameInput.removeAttribute('required');
+                showToast(AUTH_MSG.signup, 'success');
+                switchToSignInMode();
                 return;
             }
 
-            const { data, error } = await mySupabase.auth.signInWithPassword({ email, password });
+            if (loginCooldownLeft() > 0) { startLoginCooldownTicker(); return; }
+            // Për pajtueshmëri me llogaritë ekzistuese (më herët fjalëkalimi pastrohej nga hapësirat).
+            const password = passwordInput.value.trim();
+            const captcha = captchaOptions('login');
+            if (!captcha) { showToast(AUTH_MSG.captcha); return; }
+            authBusy = true; authBtn.disabled = true;
+            const { data, error } = await mySupabase.auth.signInWithPassword({ email, password, options: captcha });
+            authBusy = false; authBtn.disabled = false;
+            resetCaptcha('login');
             if (error) {
-                showToast('Login Error: ' + error.message);
+                const kind = authErrorKind(error);
+                if (kind === 'rate' || kind === 'captcha' || kind === 'network') { showToast(AUTH_MSG[kind]); return; }
+                registerLoginFailure();
+                showToast(AUTH_MSG.login);
                 return;
             }
+            clearLoginFailures();
+            passwordInput.value = '';
 
             const userMeta = data.user?.user_metadata;
             currentUser.name = userMeta?.full_name || email.split('@')[0];
@@ -3525,8 +3771,16 @@
             await upsertProfile();
             showDashboard();
             subscribeToNotifications();
-                subscribeToDmInbox();
-                checkMyLocationSharingStatus();
+            subscribeToDmInbox();
+            checkMyLocationSharingStatus();
+
+            // Llogaritë e vjetra me fjalëkalim që s'i plotëson rregullat e reja: kërkojmë ndryshim.
+            if (!passwordMeetsPolicy(password) || (data.weakPassword && data.weakPassword.reasons && data.weakPassword.reasons.length)) {
+                setTimeout(() => {
+                    showToast('Please choose a stronger password to keep your account safe.');
+                    openChangePasswordModal(true);
+                }, 600);
+            }
         });
 
         // "My Events" = dhomat që i ke krijuar TI, ose dhomat ku je bërë join si anëtar
@@ -5355,28 +5609,34 @@
             closeAllModals();
             forgotPasswordModal.classList.remove('hidden');
             modalBackdrop.classList.remove('hidden');
+            renderCaptcha('reset');
         });
         closeForgotPasswordBtn.addEventListener('click', closeAllModals);
 
         sendResetLinkBtn.addEventListener('click', async () => {
             const email = forgotPasswordEmailInput.value.trim();
             if (!email) { showToast('Please enter your email.'); return; }
+            const captcha = captchaOptions('reset');
+            if (!captcha) { showToast(AUTH_MSG.captcha); return; }
 
             sendResetLinkBtn.disabled = true;
             sendResetLinkBtn.textContent = 'Sending...';
 
             const { error } = await mySupabase.auth.resetPasswordForEmail(email, {
-                redirectTo: window.location.href.split('#')[0]
+                redirectTo: window.location.href.split('#')[0],
+                ...captcha
             });
 
             sendResetLinkBtn.disabled = false;
             sendResetLinkBtn.textContent = 'Send Reset Link';
+            resetCaptcha('reset');
 
             if (error) {
-                showToast('Could not send reset email: ' + error.message);
-                return;
+                const kind = authErrorKind(error);
+                if (kind === 'rate' || kind === 'captcha' || kind === 'network') { showToast(AUTH_MSG[kind]); return; }
             }
-            showToast('If an account exists for that email, a password reset link has been sent.');
+            // Gjithmonë i njëjti mesazh, ekzistojë apo jo llogaria.
+            showToast(AUTH_MSG.reset, 'success');
             closeAllModals();
         });
 
@@ -5385,11 +5645,7 @@
         // "Change Password" që tashmë kemi, që të vendosë fjalëkalimin e ri.
         mySupabase.auth.onAuthStateChange((event) => {
             if (event === 'PASSWORD_RECOVERY') {
-                closeAllModals();
-                newPasswordInput.value = '';
-                confirmPasswordInput.value = '';
-                changePasswordModal.classList.remove('hidden');
-                modalBackdrop.classList.remove('hidden');
+                openChangePasswordModal(true);
             }
         });
         // ==================== END FORGOT PASSWORD ====================
@@ -6787,13 +7043,17 @@
         });
 
         // ==================== CHANGE PASSWORD ====================
-        openChangePasswordBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
+        function openChangePasswordModal() {
             closeAllModals();
             newPasswordInput.value = '';
             confirmPasswordInput.value = '';
+            refreshChangePasswordUI();
             changePasswordModal.classList.remove('hidden');
             modalBackdrop.classList.remove('hidden');
+        }
+        openChangePasswordBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openChangePasswordModal();
         });
         closeChangePasswordBtn.addEventListener('click', closeAllModals);
 
@@ -6801,23 +7061,38 @@
             const newPass = newPasswordInput.value;
             const confirmPass = confirmPasswordInput.value;
 
-            if (!newPass || newPass.length < 6) { showToast("Password must be at least 6 characters."); return; }
-            if (newPass !== confirmPass) { showToast("Passwords do not match."); return; }
-
             submitChangePasswordBtn.disabled = true;
+            submitChangePasswordBtn.textContent = "Checking...";
+            const problem = await validateNewPassword(newPass, confirmPass);
+            if (problem) {
+                submitChangePasswordBtn.disabled = false;
+                submitChangePasswordBtn.textContent = "Update Password";
+                showToast(problem);
+                return;
+            }
             submitChangePasswordBtn.textContent = "Updating...";
 
             const { error } = await mySupabase.auth.updateUser({ password: newPass });
 
-            submitChangePasswordBtn.disabled = false;
-            submitChangePasswordBtn.textContent = "Update Password";
-
             if (error) {
-                showToast("Could not update password: " + error.message);
+                submitChangePasswordBtn.disabled = false;
+                submitChangePasswordBtn.textContent = "Update Password";
+                const kind = authErrorKind(error);
+                if (kind === 'weak' || kind === 'rate' || kind === 'network') { showToast(AUTH_MSG[kind]); return; }
+                if (String(error.code || error.message).toLowerCase().includes('same_password') || String(error.message).toLowerCase().includes('different from the old')) {
+                    showToast("Your new password must be different from the old one."); return;
+                }
+                showToast("Could not update the password. Please sign in again and retry.");
                 return;
             }
 
-            showToast("Password updated successfully!");
+            // Pas ndryshimit, nxjerrim nga llogaria të gjitha pajisjet e tjera (sesionet e tjera).
+            const { error: outErr } = await mySupabase.auth.signOut({ scope: 'others' });
+            submitChangePasswordBtn.disabled = false;
+            submitChangePasswordBtn.textContent = "Update Password";
+            newPasswordInput.value = '';
+            confirmPasswordInput.value = '';
+            showToast(outErr ? "Password updated. (Couldn't sign out other devices — try again later.)" : "Password updated. You've been signed out on all other devices.", 'success');
             closeAllModals();
         });
 
