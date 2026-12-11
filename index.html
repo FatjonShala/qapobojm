@@ -1070,6 +1070,11 @@
             margin: 10px 12px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
+        .room-marker { width: 36px; height: 36px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; background: var(--accent); border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.45); cursor: pointer; }
+        .room-marker.is-offer { background: #f59e0b; }
+        .room-marker span { transform: rotate(45deg); font-size: 16px; line-height: 1; }
+        .map-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-2b); margin: 8px 0 0; }
+        .map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
         .person-marker-avatar {
             width: 34px;
             height: 34px;
@@ -2277,7 +2282,7 @@
         <form id="loginForm">
             <div id="nameFieldContainer" class="hidden">
                 <label for="adminName">Your Name / Nickname</label>
-                <input type="text" id="adminName" placeholder="e.g. John Doe">
+                <input type="text" id="adminName" placeholder="e.g. John Doe" maxlength="40">
             </div>
 
             <label for="email">Email</label>
@@ -2310,7 +2315,7 @@
             <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></svg>Have a room code? Join as guest</summary>
 
         <label for="guestName">Your Nickname</label>
-        <input type="text" id="guestName" placeholder="Enter your name..." style="margin-bottom: 10px;">
+        <input type="text" id="guestName" placeholder="Enter your name..." maxlength="40" style="margin-bottom: 10px;">
         
         <label for="guestRoomCode">Room Code</label>
         <div style="display: flex; gap: 8px;">
@@ -2433,7 +2438,8 @@
                 </div>
             </div>
             <div id="peopleMapContainer" style="height: 320px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2);"></div>
-            <p style="font-size: 10.5px; color: var(--text-3); margin-top: 8px; text-align: left;">Locations shown are approximate (fuzzed ~300-500m) for everyone's privacy.</p>
+            <div class="map-legend"><span><i style="background:var(--accent)"></i>Events</span><span><i style="background:#f59e0b"></i>Offers</span><span><i style="background:#3fb950"></i>People</span></div>
+            <p style="font-size: 10.5px; color: var(--text-3); margin-top: 6px; text-align: left;">Tap a pin to open it. People's locations are approximate (~500 m) for privacy.</p>
         </div>
 
         <!-- Elementë "legacy" të fshehur: mbahen në DOM (me logjikën e tyre origjinale
@@ -2712,7 +2718,7 @@
 
                 <div id="standardLocationContainer">
                     <label for="eventLocation">Where <small>(optional)</small></label>
-                    <input type="text" id="eventLocation" placeholder="Address or place name" autocomplete="off">
+                    <input type="text" id="eventLocation" placeholder="Address or place name" autocomplete="off" maxlength="250">
                 </div>
 
                 <div id="travelLocationContainer" class="hidden">
@@ -2765,7 +2771,7 @@
 
                 <div id="publicCityContainer" class="hidden">
                     <label for="newRoomCity">City <small>(so people nearby can find it)</small></label>
-                    <input type="text" id="newRoomCity" placeholder="e.g. Prishtina" autocomplete="off">
+                    <input type="text" id="newRoomCity" placeholder="e.g. Prishtina" autocomplete="off" maxlength="100">
                     <div id="cityError" class="field-error hidden">Add a city so people can find this public event.</div>
                 </div>
 
@@ -2855,7 +2861,7 @@
         <div class="discord-messages" id="dmMessages" style="background: var(--bg);"></div>
 
         <div class="discord-input-area">
-            <input type="text" id="dmInput" placeholder="Message...">
+            <input type="text" id="dmInput" placeholder="Message..." maxlength="2000">
             <button class="send-btn" id="dmSendBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
     </div>
@@ -3075,7 +3081,7 @@
 
             <div class="discord-input-area" id="discordInputArea">
                 <button class="emoji-trigger-btn" id="toggleEmojiBtn" title="Open Emojis">😀</button>
-                <input type="text" id="chatInput" placeholder="Message #room...">
+                <input type="text" id="chatInput" placeholder="Message #room..." maxlength="1000">
                 <button class="send-btn" id="sendChatBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </div>
         </div>
@@ -3175,16 +3181,16 @@
             };
             const people = (n) => ['Arta', 'Blerim', 'Dren', 'Elira', 'Fisnik', 'Gent', 'Hana', 'Ilir', 'Jeta', 'Kushtrim', 'Lira', 'Mal'].slice(0, n);
             const list = [
-                { code: 'DEMO01', cover_url: 'demo-covers/basketball.jpg', name: 'Basketball 3v3', category: 'Termin', event_time: nowMinus(30), members: people(5), capacity: 6, location: 'Pallati i Rinisë, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO02', cover_url: 'demo-covers/futsal.jpg', name: 'Sunset futsal 5v5', category: 'Termin', event_time: at(0, 20, 0), members: people(8), capacity: 10, location: 'Germia Park, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO03', cover_url: 'demo-covers/burger.jpg', name: 'Burger night', category: 'Ushqim', event_time: at(0, 21, 30), members: people(4), capacity: null, location: 'Route 66, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO04', cover_url: 'demo-covers/cocktails.jpg', type: 'offer', name: 'Happy hour – cocktails €4', category: 'Ushqim', event_time: at(-1, 18, 0), end_time: at(-1, 20, 0), repeat: 'daily', admin: 'Route 66 Bar', admin_id: 'demo-biz-1', location: 'Route 66, Prishtina', city: 'Prishtina', description: 'All cocktails €4, beer €2 between 18:00 and 20:00. Bring your friends!', members: [] },
-                { code: 'DEMO05', name: 'Morning run – Germia', category: 'Termin', event_time: at(1, 8, 0), members: people(3), capacity: null, location: 'Germia Park, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO06', cover_url: 'demo-covers/boardgames.jpg', name: 'Board games & pizza', category: 'Tjetër', event_time: at(1, 19, 0), members: people(6), capacity: 8, location: 'Dit e Nat, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO07', cover_url: 'demo-covers/jazz.jpg', type: 'offer', name: 'Live jazz night', category: 'Tjetër', event_time: at(1, 21, 0), end_time: at(1, 23, 30), repeat: 'weekly', admin: 'Jazz Club Prishtina', admin_id: 'demo-biz-2', location: 'Jazz Club, Prishtina', city: 'Prishtina', description: 'Live band every week from 21:00. Free entry, table reservations recommended.', members: [] },
-                { code: 'DEMO08', name: 'Padel doubles', category: 'Termin', event_time: at(2, 18, 0), members: people(4), capacity: 4, location: 'Padel Club, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO09', cover_url: 'demo-covers/sushi.jpg', name: 'Sushi dinner', category: 'Ushqim', event_time: at(2, 20, 30), members: people(5), capacity: 6, location: 'Sushi Bar Tokyo, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO10', cover_url: 'demo-covers/ohrid.jpg', name: 'Weekend trip to Ohrid', category: 'Shetitje', event_time: at(3, 7, 0), members: people(9), capacity: 12, location: 'Prishtina Bus Station', destination: 'Ohrid, North Macedonia', city: 'Prishtina' },
+                { code: 'DEMO01', lat: 42.6577, lng: 21.1585, cover_url: 'demo-covers/basketball.jpg', name: 'Basketball 3v3', category: 'Termin', event_time: nowMinus(30), members: people(5), capacity: 6, location: 'Pallati i Rinisë, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO02', lat: 42.6705, lng: 21.196, cover_url: 'demo-covers/futsal.jpg', name: 'Sunset futsal 5v5', category: 'Termin', event_time: at(0, 20, 0), members: people(8), capacity: 10, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO03', lat: 42.6606, lng: 21.1576, cover_url: 'demo-covers/burger.jpg', name: 'Burger night', category: 'Ushqim', event_time: at(0, 21, 30), members: people(4), capacity: null, location: 'Route 66, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO04', lat: 42.6603, lng: 21.1571, cover_url: 'demo-covers/cocktails.jpg', type: 'offer', name: 'Happy hour – cocktails €4', category: 'Ushqim', event_time: at(-1, 18, 0), end_time: at(-1, 20, 0), repeat: 'daily', admin: 'Route 66 Bar', admin_id: 'demo-biz-1', location: 'Route 66, Prishtina', city: 'Prishtina', description: 'All cocktails €4, beer €2 between 18:00 and 20:00. Bring your friends!', members: [] },
+                { code: 'DEMO05', lat: 42.6732, lng: 21.201, name: 'Morning run – Germia', category: 'Termin', event_time: at(1, 8, 0), members: people(3), capacity: null, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO06', lat: 42.6612, lng: 21.1612, cover_url: 'demo-covers/boardgames.jpg', name: 'Board games & pizza', category: 'Tjetër', event_time: at(1, 19, 0), members: people(6), capacity: 8, location: 'Dit e Nat, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO07', lat: 42.6627, lng: 21.1638, cover_url: 'demo-covers/jazz.jpg', type: 'offer', name: 'Live jazz night', category: 'Tjetër', event_time: at(1, 21, 0), end_time: at(1, 23, 30), repeat: 'weekly', admin: 'Jazz Club Prishtina', admin_id: 'demo-biz-2', location: 'Jazz Club, Prishtina', city: 'Prishtina', description: 'Live band every week from 21:00. Free entry, table reservations recommended.', members: [] },
+                { code: 'DEMO08', lat: 42.6455, lng: 21.15, name: 'Padel doubles', category: 'Termin', event_time: at(2, 18, 0), members: people(4), capacity: 4, location: 'Padel Club, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO09', lat: 42.6552, lng: 21.1655, cover_url: 'demo-covers/sushi.jpg', name: 'Sushi dinner', category: 'Ushqim', event_time: at(2, 20, 30), members: people(5), capacity: 6, location: 'Sushi Bar Tokyo, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO10', lat: 42.6476, lng: 21.1386, cover_url: 'demo-covers/ohrid.jpg', name: 'Weekend trip to Ohrid', category: 'Shetitje', event_time: at(3, 7, 0), members: people(9), capacity: 12, location: 'Prishtina Bus Station', destination: 'Ohrid, North Macedonia', city: 'Prishtina' },
                 { code: 'DEMO11', type: 'offer', name: '2-for-1 pizza', category: 'Ushqim', event_time: at(4, 12, 0), end_time: at(4, 22, 0), repeat: 'weekly', admin: 'Pizzeria Napoli', admin_id: 'demo-biz-3', location: 'Pizzeria Napoli, Prishtina', city: 'Prishtina', description: 'Order one pizza, get the second free — all day.', members: [] },
                 { code: 'DEMO12', name: 'Karaoke night', category: 'Tjetër', event_time: at(4, 21, 0), members: people(7), capacity: null, location: 'Soma Book Station, Prishtina', city: 'Prishtina' },
                 { code: 'DEMO13', name: 'Hike to Rugova canyon', category: 'Shetitje', event_time: at(6, 9, 0), members: people(6), capacity: 15, location: 'Peja', destination: 'Rugova Canyon', city: 'Peja' }
@@ -3475,7 +3481,10 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             const { data: { session } } = await mySupabase.auth.getSession();
-            if (session && session.user) {
+            if (session && session.user && session.user.is_anonymous) {
+                // Sesion mysafiri nga më parë — mbetemi te faqja hyrëse; ID-ja ruhet për rihyrje.
+                currentUser.guestUid = session.user.id;
+            } else if (session && session.user) {
                 const userMeta = session.user.user_metadata;
                 currentUser.name = userMeta?.full_name || session.user.email.split('@')[0];
                 currentUser.id = session.user.id;
@@ -3832,18 +3841,20 @@
         // Regjistron/heq anëtarësinë e vërtetë (të qëndrueshme) të një useri të loguar
         // në një dhomë specifike, e pavarur nga array-i `members` i vet dhomës.
         async function trackRoomMembership(roomCode) {
-            if (!currentUser.id) return;
+            const uid = membershipUid();
+            if (!uid) return;
             const { error } = await mySupabase.from('room_members').upsert({
                 room_code: roomCode,
-                user_id: currentUser.id,
+                user_id: uid,
                 user_name: currentUser.name
             }, { onConflict: 'room_code,user_id' });
             if (error) console.error("Could not track room membership:", error);
         }
         async function untrackRoomMembership(roomCode) {
-            if (!currentUser.id) return;
+            const uid = membershipUid();
+            if (!uid) return;
             const { error } = await mySupabase.from('room_members')
-                .delete().eq('room_code', roomCode).eq('user_id', currentUser.id);
+                .delete().eq('room_code', roomCode).eq('user_id', uid);
             if (error) console.error("Could not untrack room membership:", error);
         }
 
@@ -3854,14 +3865,17 @@
             if (!nickname) { showToast("Please enter your nickname first!"); return; }
             if (!code) { showToast("Please enter a room code!"); return; }
 
-            const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code).single();
-            if (error || !data) {
+            resetSessionState();
+            currentUser.name = nickname;
+            guestJoinBtn.disabled = true;
+            await ensureGuestSession(nickname);
+            const data = await fetchRoomByCode(code);
+            guestJoinBtn.disabled = false;
+            if (!data) {
                 showToast("Room not found! Check the code.");
                 return;
             }
 
-            resetSessionState();
-            currentUser.name = nickname;
             try { sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) {}
             document.getElementById('inviteBanner').classList.add('hidden');
 
@@ -4217,7 +4231,9 @@
             createRoomBtn.textContent = "Create event";
 
             if (error) {
-                showToast("Error creating room: " + error.message);
+                showToast(String(error.message).includes('RATE_LIMIT')
+                    ? "You've reached today's limit of new events. Please try again tomorrow."
+                    : 'Could not create the event. Please check the details and try again.');
                 return;
             }
 
@@ -4912,7 +4928,7 @@
                     e.stopPropagation();
                     const code = btn.dataset.openRoom;
                     if (!code) return;
-                    const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                    const room = await fetchRoomByCode(code);
                     if (!room) { showToast('This event is no longer available.'); return; }
                     notifDropdown.classList.add('hidden');
                     if (isOfferRoom(room)) openOfferPage(room);
@@ -5257,10 +5273,42 @@
         // ==================== END TOASTS ====================
 
         // --- Join a room directly by code (works for logged-in users too, not just guests) ---
+        // Gjen një event sipas kodit. Përdor funksionin e sigurt në server: anëtarët marrin gjithçka,
+        // të tjerët vetëm një pamje paraprake (pa chat, vota, vend të saktë) — mjafton për t'u bashkuar.
+        async function fetchRoomByCode(code) {
+            const c = String(code || '').trim().toUpperCase();
+            if (!c) return null;
+            const { data, error } = await mySupabase.rpc('get_room_by_code', { p_code: c });
+            if (!error) return Array.isArray(data) ? (data[0] || null) : (data || null);
+            // Rezervë (p.sh. para se funksioni të jetë në server)
+            const { data: row } = await mySupabase.from('rooms').select('*').eq('code', c).maybeSingle();
+            return row || null;
+        }
+        // ID-ja e llogarisë që përdoret për anëtarësinë: llogaria e plotë ose llogaria e padukshme e mysafirit.
+        function membershipUid() { return currentUser.id || currentUser.guestUid || null; }
+        // Mysafirët marrin një llogari të padukshme (anonymous sign-in), që askush të mos mund të shtiret si ata.
+        // Nëse kjo veçori s'është e ndezur në Supabase, vazhdojmë si më parë (vetëm me nofkë).
+        async function ensureGuestSession(nickname) {
+            try {
+                const { data: { session } } = await mySupabase.auth.getSession();
+                let user = session && session.user;
+                if (user && !user.is_anonymous) return null; // je i loguar me llogari të plotë
+                if (!user) {
+                    const { data, error } = await mySupabase.auth.signInAnonymously();
+                    if (error || !data || !data.user) return null;
+                    user = data.user;
+                }
+                currentUser.guestUid = user.id;
+                const { error: pErr } = await mySupabase.from('profiles').upsert({ id: user.id, name: nickname });
+                if (pErr) console.warn('Guest profile not saved:', pErr.message);
+                return user.id;
+            } catch (_) { return null; }
+        }
+
         async function joinRoomByCode(code) {
             if (!code) { showToast("Please enter a room code."); return; }
-            const { data, error } = await mySupabase.from('rooms').select('*').eq('code', code.toUpperCase()).single();
-            if (error || !data) {
+            const data = await fetchRoomByCode(code);
+            if (!data) {
                 showToast("Room not found. Please check the code and try again.");
                 return;
             }
@@ -5457,26 +5505,33 @@
                     const { data: rm } = await mySupabase.from('room_members').select('id').eq('room_code', room.code).eq('user_id', currentUser.id).maybeSingle();
                     alreadyIn = !!rm;
                 }
+            } else if (currentUser.guestUid && members.includes(currentUser.name)) {
+                const { data: rm } = await mySupabase.from('room_members').select('id').eq('room_code', room.code).eq('user_id', currentUser.guestUid).maybeSingle();
+                alreadyIn = !!rm || getApprovedGuestRooms()[room.code] === currentUser.name;
             } else {
                 alreadyIn = members.includes(currentUser.name) && getApprovedGuestRooms()[room.code] === currentUser.name;
             }
             if (alreadyIn) {
                 currentRoomCode = room.code;
                 await trackRoomMembership(room.code);
-                enterRoom(room);
+                // pamja paraprake s'ka chat/vota — merr eventin e plotë si anëtar
+                const full = (room.messages === null || room.messages === undefined) ? (await fetchRoomByCode(room.code)) || room : room;
+                enterRoom(full);
                 return;
             }
 
             const { error } = await mySupabase.from('join_requests').upsert({
                 room_code: room.code,
-                user_id: currentUser.id || null,
+                user_id: membershipUid(),
                 user_name: currentUser.name,
                 status: 'pending'
             }, { onConflict: 'room_code,user_name' });
 
             if (error) {
-                showToast(String(error.message).includes('NOT_ALLOWED')
+                const em = String(error.message);
+                showToast(em.includes('NOT_ALLOWED')
                     ? 'This name is already used in this event. Please pick a different nickname.'
+                    : em.includes('RATE_LIMIT') ? 'This event has too many waiting requests right now. Please try again later.'
                     : 'Could not send the join request. Please try again.');
                 return;
             }
@@ -5521,9 +5576,11 @@
             const handleStatus = async (row) => {
                 if (handled || !row || row.user_name !== myName || pendingApprovalRoomCode !== roomCode) return;
                 if (row.status === 'approved') {
-                    const { data: freshRoom } = await mySupabase.from('rooms').select('*').eq('code', roomCode).maybeSingle();
+                    const preview = await fetchRoomByCode(roomCode);
                     // Prit derisa host-i të të ketë shtuar vërtet te anëtarët.
-                    if (!freshRoom || !(freshRoom.members || []).includes(myName)) return;
+                    if (!preview || !(preview.members || []).includes(myName)) return;
+                    await trackRoomMembership(roomCode);
+                    const freshRoom = (await fetchRoomByCode(roomCode)) || preview;
                     if (handled || pendingApprovalRoomCode !== roomCode) return;
                     handled = true;
                     if (pendingApprovalChannel) { mySupabase.removeChannel(pendingApprovalChannel); pendingApprovalChannel = null; }
@@ -5542,7 +5599,7 @@
             };
             const recheck = async () => {
                 const { data } = await mySupabase.from('join_requests').select('user_name, status').eq('room_code', roomCode).eq('user_name', myName).maybeSingle();
-                handleStatus(data);
+                if (data) handleStatus(data);
             };
             pendingApprovalChannel = mySupabase
                 .channel(`join-request-${roomCode}-${Date.now()}`)
@@ -6553,6 +6610,74 @@
             });
         }
 
+        // ---- Eventet dhe ofertat në hartë (të klikueshme, si në listë) ----
+        let roomsLayer = null;
+        let roomsMapSeq = 0;
+        function roomMarkerIcon(room) {
+            const offer = isOfferRoom(room);
+            return L.divIcon({
+                className: '',
+                html: `<div class="room-marker ${offer ? 'is-offer' : ''}"><span>${getCategoryEmoji(room.category)}</span></div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 36],
+                popupAnchor: [0, -34]
+            });
+        }
+        function roomMapTimeLabel(room) {
+            if (!room.event_time) return '';
+            const d = new Date(room.event_time);
+            if (isNaN(d)) return '';
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const dayDiff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 86400000);
+            const day = dayDiff === 0 ? 'Today' : dayDiff === 1 ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+            return `${day} · ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+        }
+        async function loadRoomsOnMap() {
+            if (!peopleMap) return;
+            const seq = ++roomsMapSeq;
+            const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+            const { data } = await mySupabase.from('rooms')
+                .select('code, name, category, event_time, end_time, repeat, type, visibility, lat, lng, city, location, cover_url, admin, admin_id, members, capacity, description, created_at')
+                .eq('visibility', 'public').not('lat', 'is', null).not('lng', 'is', null)
+                .order('created_at', { ascending: false }).limit(200);
+            if (seq !== roomsMapSeq) return;
+            let list = (data || []).concat(getDemoRooms('', '').filter(r => r.lat != null));
+            list = expandRepeatingOffers(list)
+                .filter(r => !r.event_time || new Date(r.end_time || r.event_time) >= startOfToday);
+            // Një pin për çdo event (versionet e përsëritura të ofertës → vetëm e radhës)
+            const seen = new Set();
+            list = list.filter(r => { if (seen.has(r.code)) return false; seen.add(r.code); return true; });
+
+            if (roomsLayer) roomsLayer.clearLayers(); else roomsLayer = L.layerGroup().addTo(peopleMap);
+            const used = {};
+            list.forEach(room => {
+                let lat = Number(room.lat), lng = Number(room.lng);
+                if (!isFinite(lat) || !isFinite(lng)) return;
+                // Disa evente në të njëjtën pikë (p.sh. qendra e qytetit) → zhvendosje e vogël që të shihen të gjitha
+                const key = lat.toFixed(4) + ',' + lng.toFixed(4);
+                const k = used[key] = (used[key] || 0) + 1;
+                if (k > 1) { const ang = k * 2.4; lat += 0.0009 * Math.cos(ang) * Math.ceil(k / 6); lng += 0.0012 * Math.sin(ang) * Math.ceil(k / 6); }
+                const marker = L.marker([lat, lng], { icon: roomMarkerIcon(room), zIndexOffset: 500 }).addTo(roomsLayer);
+                const offer = isOfferRoom(room);
+                const box = document.createElement('div');
+                box.innerHTML = `<div class="map-popup-name">${escapeHtml(room.name || 'Event')}</div>
+                    <div class="map-popup-sub">${offer ? '🏷️ Offer' : getCategoryEmoji(room.category) + ' Event'}${roomMapTimeLabel(room) ? ' · ' + escapeHtml(roomMapTimeLabel(room)) : ''}</div>
+                    ${room.location ? `<div class="map-popup-sub">📍 ${escapeHtml(parseLocationForMap(room.location).display || '')}</div>` : ''}
+                    <button type="button" class="map-popup-btn">${offer ? 'See offer' : 'Open event'}</button>`;
+                box.querySelector('button').addEventListener('click', async () => {
+                    peopleMap.closePopup();
+                    let full = room;
+                    if (!room._demo && !String(room.code).startsWith('DEMO')) {
+                        const fresh = await fetchRoomByCode(room.code);
+                        if (!fresh) { showToast('This event is no longer available.'); return; }
+                        full = fresh;
+                    }
+                    if (offer) openOfferPage(full); else requestToJoinRoom(full);
+                });
+                marker.bindPopup(box);
+            });
+        }
+
         function initPeopleMap() {
             if (!peopleMap) {
                 peopleMap = L.map(peopleMapContainer, { zoomControl: true }).setView([42.6629, 21.1655], 12);
@@ -6565,6 +6690,7 @@
             // brenda një kontejneri që ishte i fshehur (display:none) deri tani.
             setTimeout(() => peopleMap.invalidateSize(), 150);
             loadPeopleOnMap();
+            loadRoomsOnMap();
         }
 
         let peopleLoadSeq = 0;
@@ -7216,7 +7342,7 @@
             [notificationsChannel, dmInboxChannel, pendingApprovalChannel, roomChannel].forEach(c => { if (c) { try { mySupabase.removeChannel(c); } catch (_) {} } });
             notificationsChannel = null; dmInboxChannel = null; pendingApprovalChannel = null; roomChannel = null;
             clearInterval(timerInterval);
-            currentUser = { name: '', isAdmin: false, isAuthenticated: false, id: null, email: null, avatarUrl: null, isBusiness: false };
+            currentUser = { name: '', isAdmin: false, isAuthenticated: false, id: null, email: null, avatarUrl: null, isBusiness: false, guestUid: null };
             currentRoomCode = '';
             pendingApprovalRoomCode = null;
             feedCreatorProfilesCache = {};
@@ -8740,7 +8866,7 @@
                 const code = g.room_code;
                 closeStoryViewer();
                 if (String(code).startsWith('DEMO')) { requestToJoinRoom(getDemoRooms('', '').find(r => r.code === code)); return; }
-                const { data: room } = await mySupabase.from('rooms').select('*').eq('code', code).maybeSingle();
+                const room = await fetchRoomByCode(code);
                 if (!room) { showToast('This event is no longer available.'); return; }
                 if (currentRoomCode === code && !roomCard.classList.contains('hidden')) return;
                 await requestToJoinRoom(room);

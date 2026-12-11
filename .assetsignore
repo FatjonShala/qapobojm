@@ -1,0 +1,5 @@
+# Files that must not be published on qapobojm.com
+supabase/
+*.sql
+*.md
+.assetsignore
