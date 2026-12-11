@@ -1070,6 +1070,11 @@
             margin: 10px 12px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
+        .room-marker { width: 36px; height: 36px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; background: var(--accent); border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.45); cursor: pointer; }
+        .room-marker.is-offer { background: #f59e0b; }
+        .room-marker span { transform: rotate(45deg); font-size: 16px; line-height: 1; }
+        .map-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-2b); margin: 8px 0 0; }
+        .map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
         .person-marker-avatar {
             width: 34px;
             height: 34px;
@@ -2433,7 +2438,8 @@
                 </div>
             </div>
             <div id="peopleMapContainer" style="height: 320px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2);"></div>
-            <p style="font-size: 10.5px; color: var(--text-3); margin-top: 8px; text-align: left;">Locations shown are approximate (fuzzed ~300-500m) for everyone's privacy.</p>
+            <div class="map-legend"><span><i style="background:var(--accent)"></i>Events</span><span><i style="background:#f59e0b"></i>Offers</span><span><i style="background:#3fb950"></i>People</span></div>
+            <p style="font-size: 10.5px; color: var(--text-3); margin-top: 6px; text-align: left;">Tap a pin to open it. People's locations are approximate (~500 m) for privacy.</p>
         </div>
 
         <!-- Elementë "legacy" të fshehur: mbahen në DOM (me logjikën e tyre origjinale
@@ -3175,16 +3181,16 @@
             };
             const people = (n) => ['Arta', 'Blerim', 'Dren', 'Elira', 'Fisnik', 'Gent', 'Hana', 'Ilir', 'Jeta', 'Kushtrim', 'Lira', 'Mal'].slice(0, n);
             const list = [
-                { code: 'DEMO01', cover_url: 'demo-covers/basketball.jpg', name: 'Basketball 3v3', category: 'Termin', event_time: nowMinus(30), members: people(5), capacity: 6, location: 'Pallati i Rinisë, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO02', cover_url: 'demo-covers/futsal.jpg', name: 'Sunset futsal 5v5', category: 'Termin', event_time: at(0, 20, 0), members: people(8), capacity: 10, location: 'Germia Park, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO03', cover_url: 'demo-covers/burger.jpg', name: 'Burger night', category: 'Ushqim', event_time: at(0, 21, 30), members: people(4), capacity: null, location: 'Route 66, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO04', cover_url: 'demo-covers/cocktails.jpg', type: 'offer', name: 'Happy hour – cocktails €4', category: 'Ushqim', event_time: at(-1, 18, 0), end_time: at(-1, 20, 0), repeat: 'daily', admin: 'Route 66 Bar', admin_id: 'demo-biz-1', location: 'Route 66, Prishtina', city: 'Prishtina', description: 'All cocktails €4, beer €2 between 18:00 and 20:00. Bring your friends!', members: [] },
-                { code: 'DEMO05', name: 'Morning run – Germia', category: 'Termin', event_time: at(1, 8, 0), members: people(3), capacity: null, location: 'Germia Park, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO06', cover_url: 'demo-covers/boardgames.jpg', name: 'Board games & pizza', category: 'Tjetër', event_time: at(1, 19, 0), members: people(6), capacity: 8, location: 'Dit e Nat, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO07', cover_url: 'demo-covers/jazz.jpg', type: 'offer', name: 'Live jazz night', category: 'Tjetër', event_time: at(1, 21, 0), end_time: at(1, 23, 30), repeat: 'weekly', admin: 'Jazz Club Prishtina', admin_id: 'demo-biz-2', location: 'Jazz Club, Prishtina', city: 'Prishtina', description: 'Live band every week from 21:00. Free entry, table reservations recommended.', members: [] },
-                { code: 'DEMO08', name: 'Padel doubles', category: 'Termin', event_time: at(2, 18, 0), members: people(4), capacity: 4, location: 'Padel Club, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO09', cover_url: 'demo-covers/sushi.jpg', name: 'Sushi dinner', category: 'Ushqim', event_time: at(2, 20, 30), members: people(5), capacity: 6, location: 'Sushi Bar Tokyo, Prishtina', city: 'Prishtina' },
-                { code: 'DEMO10', cover_url: 'demo-covers/ohrid.jpg', name: 'Weekend trip to Ohrid', category: 'Shetitje', event_time: at(3, 7, 0), members: people(9), capacity: 12, location: 'Prishtina Bus Station', destination: 'Ohrid, North Macedonia', city: 'Prishtina' },
+                { code: 'DEMO01', lat: 42.6577, lng: 21.1585, cover_url: 'demo-covers/basketball.jpg', name: 'Basketball 3v3', category: 'Termin', event_time: nowMinus(30), members: people(5), capacity: 6, location: 'Pallati i Rinisë, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO02', lat: 42.6705, lng: 21.196, cover_url: 'demo-covers/futsal.jpg', name: 'Sunset futsal 5v5', category: 'Termin', event_time: at(0, 20, 0), members: people(8), capacity: 10, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO03', lat: 42.6606, lng: 21.1576, cover_url: 'demo-covers/burger.jpg', name: 'Burger night', category: 'Ushqim', event_time: at(0, 21, 30), members: people(4), capacity: null, location: 'Route 66, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO04', lat: 42.6603, lng: 21.1571, cover_url: 'demo-covers/cocktails.jpg', type: 'offer', name: 'Happy hour – cocktails €4', category: 'Ushqim', event_time: at(-1, 18, 0), end_time: at(-1, 20, 0), repeat: 'daily', admin: 'Route 66 Bar', admin_id: 'demo-biz-1', location: 'Route 66, Prishtina', city: 'Prishtina', description: 'All cocktails €4, beer €2 between 18:00 and 20:00. Bring your friends!', members: [] },
+                { code: 'DEMO05', lat: 42.6732, lng: 21.201, name: 'Morning run – Germia', category: 'Termin', event_time: at(1, 8, 0), members: people(3), capacity: null, location: 'Germia Park, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO06', lat: 42.6612, lng: 21.1612, cover_url: 'demo-covers/boardgames.jpg', name: 'Board games & pizza', category: 'Tjetër', event_time: at(1, 19, 0), members: people(6), capacity: 8, location: 'Dit e Nat, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO07', lat: 42.6627, lng: 21.1638, cover_url: 'demo-covers/jazz.jpg', type: 'offer', name: 'Live jazz night', category: 'Tjetër', event_time: at(1, 21, 0), end_time: at(1, 23, 30), repeat: 'weekly', admin: 'Jazz Club Prishtina', admin_id: 'demo-biz-2', location: 'Jazz Club, Prishtina', city: 'Prishtina', description: 'Live band every week from 21:00. Free entry, table reservations recommended.', members: [] },
+                { code: 'DEMO08', lat: 42.6455, lng: 21.15, name: 'Padel doubles', category: 'Termin', event_time: at(2, 18, 0), members: people(4), capacity: 4, location: 'Padel Club, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO09', lat: 42.6552, lng: 21.1655, cover_url: 'demo-covers/sushi.jpg', name: 'Sushi dinner', category: 'Ushqim', event_time: at(2, 20, 30), members: people(5), capacity: 6, location: 'Sushi Bar Tokyo, Prishtina', city: 'Prishtina' },
+                { code: 'DEMO10', lat: 42.6476, lng: 21.1386, cover_url: 'demo-covers/ohrid.jpg', name: 'Weekend trip to Ohrid', category: 'Shetitje', event_time: at(3, 7, 0), members: people(9), capacity: 12, location: 'Prishtina Bus Station', destination: 'Ohrid, North Macedonia', city: 'Prishtina' },
                 { code: 'DEMO11', type: 'offer', name: '2-for-1 pizza', category: 'Ushqim', event_time: at(4, 12, 0), end_time: at(4, 22, 0), repeat: 'weekly', admin: 'Pizzeria Napoli', admin_id: 'demo-biz-3', location: 'Pizzeria Napoli, Prishtina', city: 'Prishtina', description: 'Order one pizza, get the second free — all day.', members: [] },
                 { code: 'DEMO12', name: 'Karaoke night', category: 'Tjetër', event_time: at(4, 21, 0), members: people(7), capacity: null, location: 'Soma Book Station, Prishtina', city: 'Prishtina' },
                 { code: 'DEMO13', name: 'Hike to Rugova canyon', category: 'Shetitje', event_time: at(6, 9, 0), members: people(6), capacity: 15, location: 'Peja', destination: 'Rugova Canyon', city: 'Peja' }
@@ -6553,6 +6559,74 @@
             });
         }
 
+        // ---- Eventet dhe ofertat në hartë (të klikueshme, si në listë) ----
+        let roomsLayer = null;
+        let roomsMapSeq = 0;
+        function roomMarkerIcon(room) {
+            const offer = isOfferRoom(room);
+            return L.divIcon({
+                className: '',
+                html: `<div class="room-marker ${offer ? 'is-offer' : ''}"><span>${getCategoryEmoji(room.category)}</span></div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 36],
+                popupAnchor: [0, -34]
+            });
+        }
+        function roomMapTimeLabel(room) {
+            if (!room.event_time) return '';
+            const d = new Date(room.event_time);
+            if (isNaN(d)) return '';
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const dayDiff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 86400000);
+            const day = dayDiff === 0 ? 'Today' : dayDiff === 1 ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+            return `${day} · ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+        }
+        async function loadRoomsOnMap() {
+            if (!peopleMap) return;
+            const seq = ++roomsMapSeq;
+            const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+            const { data } = await mySupabase.from('rooms')
+                .select('code, name, category, event_time, end_time, repeat, type, visibility, lat, lng, city, location, cover_url, admin, admin_id, members, capacity, description, created_at')
+                .eq('visibility', 'public').not('lat', 'is', null).not('lng', 'is', null)
+                .order('created_at', { ascending: false }).limit(200);
+            if (seq !== roomsMapSeq) return;
+            let list = (data || []).concat(getDemoRooms('', '').filter(r => r.lat != null));
+            list = expandRepeatingOffers(list)
+                .filter(r => !r.event_time || new Date(r.end_time || r.event_time) >= startOfToday);
+            // Një pin për çdo event (versionet e përsëritura të ofertës → vetëm e radhës)
+            const seen = new Set();
+            list = list.filter(r => { if (seen.has(r.code)) return false; seen.add(r.code); return true; });
+
+            if (roomsLayer) roomsLayer.clearLayers(); else roomsLayer = L.layerGroup().addTo(peopleMap);
+            const used = {};
+            list.forEach(room => {
+                let lat = Number(room.lat), lng = Number(room.lng);
+                if (!isFinite(lat) || !isFinite(lng)) return;
+                // Disa evente në të njëjtën pikë (p.sh. qendra e qytetit) → zhvendosje e vogël që të shihen të gjitha
+                const key = lat.toFixed(4) + ',' + lng.toFixed(4);
+                const k = used[key] = (used[key] || 0) + 1;
+                if (k > 1) { const ang = k * 2.4; lat += 0.0009 * Math.cos(ang) * Math.ceil(k / 6); lng += 0.0012 * Math.sin(ang) * Math.ceil(k / 6); }
+                const marker = L.marker([lat, lng], { icon: roomMarkerIcon(room), zIndexOffset: 500 }).addTo(roomsLayer);
+                const offer = isOfferRoom(room);
+                const box = document.createElement('div');
+                box.innerHTML = `<div class="map-popup-name">${escapeHtml(room.name || 'Event')}</div>
+                    <div class="map-popup-sub">${offer ? '🏷️ Offer' : getCategoryEmoji(room.category) + ' Event'}${roomMapTimeLabel(room) ? ' · ' + escapeHtml(roomMapTimeLabel(room)) : ''}</div>
+                    ${room.location ? `<div class="map-popup-sub">📍 ${escapeHtml(parseLocationForMap(room.location).display || '')}</div>` : ''}
+                    <button type="button" class="map-popup-btn">${offer ? 'See offer' : 'Open event'}</button>`;
+                box.querySelector('button').addEventListener('click', async () => {
+                    peopleMap.closePopup();
+                    let full = room;
+                    if (!room._demo && !String(room.code).startsWith('DEMO')) {
+                        const { data: fresh } = await mySupabase.from('rooms').select('*').eq('code', room.code).maybeSingle();
+                        if (!fresh) { showToast('This event is no longer available.'); return; }
+                        full = fresh;
+                    }
+                    if (offer) openOfferPage(full); else requestToJoinRoom(full);
+                });
+                marker.bindPopup(box);
+            });
+        }
+
         function initPeopleMap() {
             if (!peopleMap) {
                 peopleMap = L.map(peopleMapContainer, { zoomControl: true }).setView([42.6629, 21.1655], 12);
@@ -6565,6 +6639,7 @@
             // brenda një kontejneri që ishte i fshehur (display:none) deri tani.
             setTimeout(() => peopleMap.invalidateSize(), 150);
             loadPeopleOnMap();
+            loadRoomsOnMap();
         }
 
         let peopleLoadSeq = 0;
