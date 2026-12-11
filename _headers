@@ -1,0 +1,12 @@
+# Security headers for qapobojm.com (Cloudflare Workers static assets)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tdgwfzisedycdgjbutjq.supabase.co https://*.tile.openstreetmap.org https://unpkg.com https://cdn-icons-png.flaticon.com; connect-src 'self' https://tdgwfzisedycdgjbutjq.supabase.co wss://tdgwfzisedycdgjbutjq.supabase.co https://nominatim.openstreetmap.org https://overpass-api.de https://api.pwnedpasswords.com https://challenges.cloudflare.com; frame-src https://www.google.com https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), bluetooth=(), serial=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+
+/sw.js
+  Cache-Control: no-cache
