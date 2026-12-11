@@ -2262,6 +2262,87 @@
         .pw-hint.good { color: #22c55e; }
         .captcha-box { display: flex; justify-content: center; margin: 2px 0 12px; min-height: 0; }
         .captcha-box:empty { display: none; }
+        /* ===== Chat v2 (Instagram-style) ===== */
+        .igc-list { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 14px; }
+        .igc-sep { text-align: center; font-size: 11.5px; color: var(--text-2c); margin: 14px 0 8px; font-weight: 600; }
+        .igc-row { display: flex; align-items: flex-end; gap: 7px; max-width: 100%; }
+        .igc-row.mine { flex-direction: row-reverse; }
+        .igc-row + .igc-row { margin-top: 2px; }
+        .igc-row.group-start { margin-top: 10px; }
+        .igc-av { width: 28px; height: 28px; flex-shrink: 0; }
+        .igc-av .msg-avatar, .igc-av span { width: 28px !important; height: 28px !important; font-size: 11px !important; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; overflow: hidden; }
+        .igc-col { display: flex; flex-direction: column; align-items: flex-start; max-width: 76%; min-width: 0; }
+        .igc-row.mine .igc-col { align-items: flex-end; }
+        .igc-author { font-size: 11.5px; color: var(--text-2c); margin: 0 12px 3px; font-weight: 600; }
+        .igc-bubble { position: relative; padding: 9px 13px; border-radius: 20px; background: var(--s3); color: var(--text); font-size: 14.5px; line-height: 1.35; word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-wrap; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+        .igc-row.mine .igc-bubble { background: linear-gradient(135deg, #ff3366, #e11d74); color: #fff; }
+        .igc-row:not(.mine).pos-mid .igc-bubble, .igc-row:not(.mine).pos-last .igc-bubble { border-top-left-radius: 6px; }
+        .igc-row:not(.mine).pos-first .igc-bubble, .igc-row:not(.mine).pos-mid .igc-bubble { border-bottom-left-radius: 6px; }
+        .igc-row.mine.pos-mid .igc-bubble, .igc-row.mine.pos-last .igc-bubble { border-top-right-radius: 6px; }
+        .igc-row.mine.pos-first .igc-bubble, .igc-row.mine.pos-mid .igc-bubble { border-bottom-right-radius: 6px; }
+        .igc-bubble.is-deleted { background: transparent !important; border: 1px solid var(--line-3); color: var(--text-2c) !important; font-style: italic; font-size: 13px; }
+        .igc-bubble.is-emoji { background: transparent !important; font-size: 38px; padding: 0 2px; line-height: 1.1; }
+        .igc-bubble.is-photo { padding: 0; background: transparent !important; overflow: hidden; border-radius: 18px; }
+        .igc-bubble.is-photo img { display: block; max-width: 220px; max-height: 300px; border-radius: 18px; object-fit: cover; background: var(--s3); min-width: 120px; min-height: 90px; }
+        .igc-quote { font-size: 12.5px; padding: 7px 11px; border-radius: 16px; background: rgba(var(--ov), 0.06); color: var(--text-2b); margin-bottom: -6px; padding-bottom: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line-2); }
+        .igc-quote b { color: var(--text-1c); font-weight: 600; }
+        .igc-reacts { display: inline-flex; gap: 2px; align-items: center; background: var(--surface); border: 2px solid var(--bg); border-radius: 12px; padding: 1px 6px; font-size: 13px; margin-top: -8px; position: relative; z-index: 1; cursor: pointer; }
+        .igc-reacts span.n { font-size: 11px; color: var(--text-2c); margin-left: 2px; }
+        .igc-meta { font-size: 11px; color: var(--text-2c); margin: 3px 8px 0; }
+        .igc-time { display: none; font-size: 10.5px; color: var(--text-3); margin: 2px 8px 0; }
+        .igc-row.show-time .igc-time { display: block; }
+        .igc-event { display: block; width: 230px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; overflow: hidden; text-align: left; padding: 0; color: var(--text); cursor: pointer; }
+        .igc-event-cover { height: 96px; background: center/cover no-repeat var(--s3); display: flex; align-items: flex-end; padding: 6px; font-size: 20px; }
+        .igc-event-body { padding: 9px 12px 11px; }
+        .igc-event-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+        .igc-event-sub { font-size: 12px; color: var(--text-2c); }
+        .igc-typing { display: none; align-items: center; gap: 7px; padding: 6px 12px 2px; }
+        .igc-typing.on { display: flex; }
+        .igc-dots { display: inline-flex; gap: 3px; background: var(--s3); padding: 10px 12px; border-radius: 18px; }
+        .igc-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-2c); animation: igcDot 1.2s infinite; }
+        .igc-dots i:nth-child(2) { animation-delay: .15s; } .igc-dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes igcDot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+        .igc-heart-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0); font-size: 34px; pointer-events: none; animation: igcPop .7s ease-out forwards; }
+        @keyframes igcPop { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 40% { transform: translate(-50%, -50%) scale(1.2); } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+        .igc-replybar { display: none; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line-2); background: var(--surface); font-size: 12.5px; color: var(--text-2b); }
+        .igc-replybar.on { display: flex; }
+        .igc-replybar div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .igc-replybar b { color: var(--text); }
+        .igc-replybar button { width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 50%; background: var(--s3); color: var(--text); box-shadow: none; border: 0; font-size: 13px; flex-shrink: 0; }
+        .igc-icon-btn { width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; border: 0; box-shadow: none; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+        .igc-icon-btn:active { background: rgba(var(--ov), 0.08); }
+        .igc-status { font-size: 11.5px; color: var(--text-2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .igc-status.typing { color: var(--accent); }
+        .igc-request { display: none; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-2); background: var(--surface); text-align: center; }
+        .igc-request.on { display: flex; }
+        .igc-request p { margin: 0; font-size: 13px; color: var(--text-2b); }
+        .igc-request-btns { display: flex; gap: 8px; }
+        .igc-request-btns button { flex: 1; margin: 0; padding: 10px; font-size: 14px; }
+        /* action sheet + info sheet */
+        .igc-sheet { position: fixed; inset: 0; z-index: 130; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+        .igc-sheet.hidden { display: none; }
+        .igc-sheet-card { width: 100%; max-width: 520px; background: var(--surface); border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); animation: sheetUp .2s ease-out; max-height: 85vh; overflow-y: auto; }
+        .igc-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-3); margin: 0 auto 14px; }
+        .igc-emoji-row { display: flex; justify-content: space-between; background: var(--s3); border-radius: 30px; padding: 6px 10px; margin-bottom: 12px; }
+        .igc-emoji-row button { width: 42px; height: 42px; font-size: 26px; margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 50%; }
+        .igc-emoji-row button.sel { background: rgba(var(--ov), 0.14); }
+        .igc-menu { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-2); }
+        .igc-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 14px 16px; background: transparent; border: 0; border-radius: 0; box-shadow: none; color: var(--text); font-size: 15px; font-weight: 500; text-align: left; }
+        .igc-menu button + button { border-top: 1px solid var(--line); }
+        .igc-menu button.danger { color: #f85149; }
+        .igc-info-head { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0 16px; }
+        .igc-info-head .friend-avatar { width: 76px !important; height: 76px !important; font-size: 26px !important; }
+        .igc-info-name { font-size: 18px; font-weight: 800; color: var(--text); }
+        .igc-switch { width: 44px; height: 26px; border-radius: 13px; background: var(--line-3); position: relative; flex-shrink: 0; transition: background .15s; }
+        .igc-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+        .igc-switch.on { background: var(--accent); }
+        .igc-switch.on::after { transform: translateX(18px); }
+        .chat-requests-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; margin: 0 -6px 6px; border-radius: 12px; cursor: pointer; color: var(--text); font-weight: 600; font-size: 14px; }
+        .chat-requests-row:active { background: rgba(var(--ov), 0.05); }
+        .chat-requests-row span.count { color: var(--accent); font-weight: 700; }
+        .chat-row-muted { display: inline-flex; color: var(--text-3); margin-left: 4px; vertical-align: -2px; }
+        .chat-row-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        #chatMessages.igc-list { padding: 8px 4px 10px; }
     </style>
 </head>
 <body>
@@ -2831,7 +2912,8 @@
         </div>
 
         <div style="margin-top: 14px;">
-            <h4 class="chat-section-label">Messages</h4>
+            <h4 class="chat-section-label" id="chatsMessagesLabel">Messages</h4>
+            <div class="chat-requests-row hidden" id="chatRequestsRow"><span>Message requests</span><span class="count" id="chatRequestsCount"></span></div>
             <div id="friendsList"><p style="font-size: 12px; color: var(--text-2b); margin: 0;">No friends yet — search above to add some!</p></div>
         </div>
     </div>
@@ -2847,22 +2929,70 @@
 
     <!-- Direct Message Modal (Instagram-style) -->
     <div class="card hidden" id="dmModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 101; width: 90%; max-width: 380px; padding: 0; overflow: hidden;">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line-2);">
+        <div style="display: flex; align-items: center; gap: 6px; padding: 10px 8px; border-bottom: 1px solid var(--line-2);">
             <button type="button" id="closeDmModalBtn" class="page-back-btn" title="Back"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-            <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer;" id="dmHeaderInfo">
-                <span class="friend-avatar" id="dmFriendAvatar" style="width: 32px; height: 32px; font-size: 12px;"></span>
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer;" id="dmHeaderInfo">
+                <span class="friend-avatar" id="dmFriendAvatar" style="width: 36px; height: 36px; font-size: 13px;"></span>
                 <div style="min-width: 0; text-align: left;">
-                    <div id="dmFriendName" style="font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
-                    <div id="dmFriendEmail" class="hidden" style="font-size: 10.5px; color: var(--text-2b);"></div>
+                    <div id="dmFriendName" style="font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+                    <div id="dmFriendStatus" class="igc-status"></div>
+                    <div id="dmFriendEmail" class="hidden"></div>
                 </div>
             </div>
+            <button type="button" class="igc-icon-btn" id="dmInfoBtn" title="Chat details"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
         </div>
 
-        <div class="discord-messages" id="dmMessages" style="background: var(--bg);"></div>
+        <div class="discord-messages igc-list" id="dmMessages" style="background: var(--bg);"></div>
+        <div class="igc-typing" id="dmTyping"><span class="igc-av" id="dmTypingAv"></span><span class="igc-dots"><i></i><i></i><i></i></span></div>
 
-        <div class="discord-input-area">
-            <input type="text" id="dmInput" placeholder="Message..." maxlength="2000">
+        <div class="igc-request" id="dmRequestBar">
+            <p id="dmRequestText">This person wants to send you a message.</p>
+            <div class="igc-request-btns">
+                <button type="button" class="secondary-btn" id="dmRequestBlock">Block</button>
+                <button type="button" class="secondary-btn" id="dmRequestDelete">Delete</button>
+                <button type="button" id="dmRequestAccept">Accept</button>
+            </div>
+        </div>
+        <div class="igc-replybar" id="dmReplyBar"><div id="dmReplyText"></div><button type="button" id="dmReplyCancel" aria-label="Cancel reply">✕</button></div>
+        <div class="discord-input-area" id="dmComposer">
+            <button type="button" class="igc-icon-btn" id="dmPhotoBtn" title="Send a photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg></button>
+            <input type="text" id="dmInput" placeholder="Message..." maxlength="2000" autocomplete="off">
             <button class="send-btn" id="dmSendBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+            <input type="file" id="dmPhotoInput" accept="image/*" style="display:none">
+        </div>
+    </div>
+
+    <!-- Chat: message actions -->
+    <div class="igc-sheet hidden" id="msgActionSheet">
+        <div class="igc-sheet-card">
+            <div class="igc-grab"></div>
+            <div class="igc-emoji-row" id="msgEmojiRow"></div>
+            <div class="igc-menu">
+                <button type="button" id="msgActReply">Reply <span>↩︎</span></button>
+                <button type="button" id="msgActCopy">Copy <span>⧉</span></button>
+                <button type="button" id="msgActUnsend" class="danger">Unsend <span>⟲</span></button>
+            </div>
+        </div>
+    </div>
+    <!-- Chat: details (mute / delete / block / report) -->
+    <div class="igc-sheet hidden" id="chatInfoSheet">
+        <div class="igc-sheet-card">
+            <div class="igc-grab"></div>
+            <div class="igc-info-head"><span id="chatInfoAvatar"></span><div class="igc-info-name" id="chatInfoName"></div></div>
+            <div class="igc-menu">
+                <button type="button" id="chatInfoMute">Mute messages <span class="igc-switch" id="chatInfoMuteSwitch"></span></button>
+                <button type="button" id="chatInfoDelete">Delete chat</button>
+                <button type="button" id="chatInfoBlock" class="danger">Block</button>
+                <button type="button" id="chatInfoReport" class="danger">Report</button>
+            </div>
+        </div>
+    </div>
+    <!-- Chat: send an event to someone -->
+    <div class="igc-sheet hidden" id="shareToChatSheet">
+        <div class="igc-sheet-card">
+            <div class="igc-grab"></div>
+            <h3 style="margin: 0 4px 12px; font-size: 17px;">Send to</h3>
+            <div id="shareToChatList"></div>
         </div>
     </div>
 
@@ -2965,6 +3095,7 @@
             <div class="room-action-wrap">
                 <button type="button" id="shareInviteBtn" class="room-action-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share invite</button>
                 <div id="shareInviteMenu" class="action-menu hidden">
+                    <button type="button" class="action-menu-item" id="shareToChatBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></svg>Send in Chats</button>
                     <button type="button" class="action-menu-item" id="shareNativeBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share via…</button>
                     <button type="button" class="action-menu-item" id="shareWhatsappBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.8c.2 2.6 2.4 5 5.2 5.6l1.1-1.2-1.7-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.7z"/></svg>WhatsApp</button>
                     <button type="button" class="action-menu-item" id="shareCopyBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>Copy invite link</span></button>
@@ -3079,6 +3210,7 @@
                 <button class="emoji-option-btn" onclick="insertEmoji('👍')">👍</button>
             </div>
 
+            <div class="igc-replybar" id="roomReplyBar"><div id="roomReplyText"></div><button type="button" id="roomReplyCancel" aria-label="Cancel reply">✕</button></div>
             <div class="discord-input-area" id="discordInputArea">
                 <button class="emoji-trigger-btn" id="toggleEmojiBtn" title="Open Emojis">😀</button>
                 <input type="text" id="chatInput" placeholder="Message #room..." maxlength="1000">
@@ -6119,217 +6251,7 @@
                 });
             }
 
-            const { data: acceptedRows } = await mySupabase
-                .from('friendships').select('*')
-                .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`)
-                .eq('status', 'accepted');
-
-            const accepted = acceptedRows || [];
-            const otherIds = accepted.map(r => r.requester_id === currentUser.id ? r.addressee_id : r.requester_id);
-            const friendProfiles = await fetchProfilesByIds(otherIds);
-            const friends = otherIds.map(id => friendProfiles[id]).filter(Boolean);
-
-            // Mesazhi i fundit + numri i palexuarve për çdo shok (një query e vetme)
-            const lastByFriend = {};
-            const unreadByFriend = {};
-            if (friends.length > 0) {
-                const { data: recentDms } = await mySupabase
-                    .from('direct_messages')
-                    .select('sender_id, recipient_id, text, created_at, is_read')
-                    .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
-                    .order('created_at', { ascending: false })
-                    .limit(300);
-                (recentDms || []).forEach(m => {
-                    const other = m.sender_id === currentUser.id ? m.recipient_id : m.sender_id;
-                    if (!lastByFriend[other]) lastByFriend[other] = m;
-                    if (m.recipient_id === currentUser.id && !m.is_read) unreadByFriend[other] = (unreadByFriend[other] || 0) + 1;
-                });
-                friends.sort((x, y) => {
-                    const tx = lastByFriend[x.id] ? new Date(lastByFriend[x.id].created_at).getTime() : 0;
-                    const ty = lastByFriend[y.id] ? new Date(lastByFriend[y.id].created_at).getTime() : 0;
-                    return ty - tx || (x.name || '').localeCompare(y.name || '');
-                });
-            }
-            const formatChatTime = (iso) => {
-                const d = new Date(iso);
-                const now = new Date();
-                if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-                if ((now - d) < 6 * 86400000) return d.toLocaleDateString([], { weekday: 'short' });
-                return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
-            };
-
-            if (friends.length === 0) {
-                friendsList.innerHTML = `
-                    <div class="feed-empty" style="padding: 36px 10px;">
-                        <div class="feed-empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg></div>
-                        <div class="feed-empty-title">No chats yet</div>
-                        <div class="feed-empty-sub">Tap the + icon above to add a friend by email.</div>
-                    </div>`;
-            } else {
-                friendsList.innerHTML = friends.map(f => {
-                    const last = lastByFriend[f.id];
-                    const unread = unreadByFriend[f.id] || 0;
-                    const preview = last
-                        ? (last.sender_id === currentUser.id ? 'You: ' : '') + (last.text || '')
-                        : 'No messages yet';
-                    return `
-                        <div class="chat-row friend-row-clickable ${unread ? 'is-unread' : ''}" data-open-dm="${f.id}" data-dm-name="${escapeHtml(f.name)}" data-dm-email="${escapeHtml(f.email)}" data-dm-avatar="${escapeHtml(f.avatar_url || '')}">
-                            ${getFriendAvatarHtml(f.name, f.avatar_url)}
-                            <div class="chat-row-body">
-                                <div class="chat-row-top">
-                                    <span class="chat-row-name">${escapeHtml(f.name)}</span>
-                                    ${last ? `<span class="chat-row-time">${formatChatTime(last.created_at)}</span>` : ''}
-                                </div>
-                                <div class="chat-row-bottom">
-                                    <span class="chat-row-preview">${escapeHtml(preview)}</span>
-                                    ${unread ? `<span class="chat-unread-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                friendsList.querySelectorAll('[data-open-dm]').forEach(row => {
-                    row.addEventListener('click', () => {
-                        openDmWith(row.dataset.openDm, row.dataset.dmName, row.dataset.dmEmail, row.dataset.dmAvatar);
-                    });
-                });
-            }
-        }
-
-        // --- Direct Messages (stil Instagram: flluska, avatarë rrethorë, live) ---
-        let activeDmFriendId = null;
-        let activeDmFriendName = null;
-        let activeDmFriendAvatar = null;
-        let dmChannel = null;
-
-        async function openDmWith(friendId, friendName, friendEmail, friendAvatarUrl) {
-            activeDmFriendId = friendId;
-            activeDmFriendName = friendName;
-            activeDmFriendAvatar = friendAvatarUrl || null;
-            dmFriendAvatar.innerHTML = safeImgTag(activeDmFriendAvatar, 'width:100%; height:100%; object-fit:cover;') || escapeHtml(getInitials(friendName));
-            dmFriendAvatar.style.background = activeDmFriendAvatar ? 'transparent' : getAvatarColor(friendName);
-            dmFriendName.textContent = friendName;
-            dmFriendEmail.textContent = friendEmail || '';
-            dmFriendEmail.classList.add('hidden');
-
-            closeAllModals();
-            dmModal.classList.remove('hidden');
-            await loadDmMessages();
-        }
-
-        dmHeaderInfo.addEventListener('click', () => {
-            dmFriendEmail.classList.toggle('hidden');
-        });
-
-        async function loadDmMessages() {
-            if (!activeDmFriendId) return;
-            const friendId = activeDmFriendId;
-            const { data } = await mySupabase
-                .from('direct_messages')
-                .select('*')
-                .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${friendId}),and(sender_id.eq.${friendId},recipient_id.eq.${currentUser.id})`)
-                .order('created_at', { ascending: false })
-                .limit(200);
-            // Nëse ndërkohë u hap një chat tjetër, mos e vizato këtë përgjigje të vjetër.
-            if (friendId !== activeDmFriendId) return;
-
-            renderDmMessages((data || []).reverse());
-
-            await mySupabase.from('direct_messages').update({ is_read: true })
-                .eq('sender_id', friendId).eq('recipient_id', currentUser.id).eq('is_read', false);
-            updateDmUnreadDot();
-        }
-
-        function renderDmMessages(messages) {
-            if (messages.length === 0) {
-                dmMessages.innerHTML = `<div style="color:var(--text-2b); font-style: italic; font-size:12px; text-align:center; padding: 20px;">Say hi to ${escapeHtml(activeDmFriendName)}! 👋</div>`;
-                return;
-            }
-            dmMessages.innerHTML = messages.map(m => {
-                const isSelf = m.sender_id === currentUser.id;
-                const name = isSelf ? currentUser.name : activeDmFriendName;
-                const avUrl = isSelf ? currentUser.avatarUrl : activeDmFriendAvatar;
-                return `
-                    <div class="discord-msg-row ${isSelf ? 'self' : ''}">
-                        ${avatarHtml(name, avUrl, 'msg-avatar')}
-                        <div class="discord-msg">
-                            <div class="discord-text">${escapeHtml(m.text)}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            dmMessages.scrollTop = dmMessages.scrollHeight;
-        }
-
-        let dmSending = false;
-        async function sendDmMessage() {
-            const text = dmInput.value.trim();
-            if (!text || !activeDmFriendId || dmSending) return;
-            dmSending = true;
-            dmInput.value = '';
-
-            const { error } = await mySupabase.from('direct_messages').insert({
-                sender_id: currentUser.id,
-                recipient_id: activeDmFriendId,
-                text: text
-            });
-            dmSending = false;
-            if (error) {
-                if (!dmInput.value) dmInput.value = text; // mos e humb tekstin e shkruar
-                showToast("Could not send the message. Please try again.");
-                return;
-            }
-            await loadDmMessages();
-        }
-        dmSendBtn.addEventListener('click', sendDmMessage);
-        dmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendDmMessage(); });
-        closeDmModalBtn.addEventListener('click', () => {
-            closeAllModals();
-            if (bnChats.classList.contains('active')) openFriendsModalBtn.click();
-        });
-
-        // Dëgjon vetëm mesazhet e ADRESUARA për mua (recipient_id = unë) — efikase dhe
-        // e mjaftueshme, sepse mesazhet e mia dërguara i shfaq lokalisht menjëherë.
-        let dmInboxChannel = null;
-        function subscribeToDmInbox() {
-            if (!currentUser.id) return;
-            if (dmInboxChannel) mySupabase.removeChannel(dmInboxChannel);
-
-            updateDmUnreadDot();
-
-            dmInboxChannel = mySupabase
-                .channel(`dm-inbox-${currentUser.id}`)
-                .on('postgres_changes', {
-                    event: 'INSERT',
-                    schema: 'public',
-                    table: 'direct_messages',
-                    filter: `recipient_id=eq.${currentUser.id}`
-                }, (payload) => {
-                    const m = payload.new;
-                    const dmIsOpen = !dmModal.classList.contains('hidden');
-                    if (dmIsOpen && m.sender_id === activeDmFriendId) {
-                        loadDmMessages();
-                    } else {
-                        dmUnreadDot.classList.remove('hidden');
-                        // Nëse lista e Chats është e hapur, rifreskoje që të dalë mesazhi i ri lart
-                        if (!friendsModal.classList.contains('hidden')) loadFriendsData();
-                    }
-                    playPingSound();
-                })
-                .subscribe();
-        }
-
-        async function updateDmUnreadDot() {
-            if (!currentUser.id) return;
-            const { count } = await mySupabase
-                .from('direct_messages')
-                .select('*', { count: 'exact', head: true })
-                .eq('recipient_id', currentUser.id)
-                .eq('is_read', false);
-            dmUnreadCount = count || 0;
-            dmUnreadDot.classList.toggle('hidden', !dmUnreadCount);
-            refreshAppBadge();
+            await renderChatList();
         }
 
         // --- Ftesë e drejtpërdrejtë në dhomë ---
@@ -6756,6 +6678,7 @@
             }
 
             let popupHtml = `<div class="map-popup-name">${escapeHtml(person.name)}</div>`;
+            const msgBtn = currentUser.isAuthenticated ? `<button class="map-popup-btn secondary" id="mapMessageBtn" style="margin-top:6px">Message</button>` : '';
             if (openRoom) {
                 popupHtml += `<div class="map-popup-sub">🎉 Currently at: <b>${escapeHtml(openRoom.name)}</b></div>
                     <button class="map-popup-btn" id="mapJoinBtn">Join</button>`;
@@ -6764,13 +6687,18 @@
                     <button class="map-popup-btn" id="mapInviteBtn">Invite to my room</button>`;
             }
 
-            marker.setPopupContent(popupHtml);
+            marker.setPopupContent(popupHtml + msgBtn);
 
             setTimeout(() => {
                 const joinBtn = document.getElementById('mapJoinBtn');
                 if (joinBtn) joinBtn.addEventListener('click', () => {
                     peopleMap.closePopup();
                     joinRoomByCode(openRoom.code);
+                });
+                const messageBtn = document.getElementById('mapMessageBtn');
+                if (messageBtn) messageBtn.addEventListener('click', () => {
+                    peopleMap.closePopup();
+                    openDmWith(person.id, person.name, '', person.avatar_url);
                 });
                 const inviteBtn = document.getElementById('mapInviteBtn');
                 if (inviteBtn) inviteBtn.addEventListener('click', () => {
@@ -7717,11 +7645,12 @@
             chatSending = true;
             sendChatBtn.disabled = true;
             try {
-                const { data: messages, error } = await mySupabase.rpc('room_send_message', {
-                    p_code: currentRoomCode, p_sender: currentUser.name, p_text: text
-                });
+                const args = { p_code: currentRoomCode, p_sender: currentUser.name, p_text: text };
+                if (roomReplyTo && roomReplyTo.id) args.p_reply_to = roomReplyTo.id;
+                const { data: messages, error } = await mySupabase.rpc('room_send_message', args);
                 if (error) { showToast(roomActionError(error)); return; }
                 chatInput.value = '';
+                setRoomReply(null);
                 lastMessageCount = (messages || []).length;
                 lastMessageAt = latestMessageTime(messages || []) || lastMessageAt;
                 renderChat(messages || []);
@@ -7746,39 +7675,6 @@
             const d = new Date(iso);
             if (isNaN(d.getTime())) return '';
             return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-        }
-
-        function renderChat(messages) {
-            chatMessages.innerHTML = '';
-            if (messages && messages.length > 0) {
-                messages.forEach(msg => {
-                    const row = document.createElement('div');
-                    const isSelf = msg.sender === currentUser.name;
-                    row.className = `discord-msg-row ${isSelf ? 'self' : ''}`;
-
-                    const cachedProfile = roomProfileCache[msg.sender];
-                    const avatarWrap = document.createElement('div');
-                    avatarWrap.innerHTML = avatarHtml(msg.sender, cachedProfile?.avatar_url, 'msg-avatar');
-                    const avatar = avatarWrap.firstElementChild;
-
-                    const bubble = document.createElement('div');
-                    bubble.className = 'discord-msg';
-                    bubble.innerHTML = `
-                        <div class="discord-msg-header">
-                            <span class="discord-author">${escapeHtml(msg.sender || '')}</span>
-                            <span class="discord-time">${formatMsgTime(msg.time)}</span>
-                        </div>
-                        <div class="discord-text">${escapeHtml(msg.text || '')}</div>
-                    `;
-
-                    row.appendChild(avatar);
-                    row.appendChild(bubble);
-                    chatMessages.appendChild(row);
-                });
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            } else {
-                chatMessages.innerHTML = `<div style="color: var(--text-2b); font-style: italic; font-size: 12px;">No messages yet. Start chatting!</div>`;
-            }
         }
 
         function renderRoomsGrid(rooms, creatorProfiles) {
@@ -8366,7 +8262,7 @@
         function safeImageUrl(u) {
             if (!u || typeof u !== 'string') return '';
             const v = u.trim();
-            if (v.startsWith(SAFE_IMAGE_PREFIX) || v.startsWith('blob:') || /^demo-covers\/[\w.-]+$/.test(v)) {
+            if (v.startsWith(SAFE_IMAGE_PREFIX) || v.startsWith('https://tdgwfzisedycdgjbutjq.supabase.co/storage/v1/object/sign/dm-photos/') || v.startsWith('blob:') || /^demo-covers\/[\w.-]+$/.test(v)) {
                 return /["'\\\s()<>]/.test(v) ? '' : v;
             }
             return '';
@@ -9155,6 +9051,734 @@
         }));
         applyTheme(getThemePref());
         // ==================== END APPEARANCE ====================
+        // ==================== CHAT V2 (Instagram-style DMs + group chat) ====================
+        const IG_EMOJIS = ['❤️', '😂', '😮', '😢', '😡', '👍'];
+        let activeDmFriendId = null;
+        let activeDmFriendName = null;
+        let activeDmFriendAvatar = null;
+        const dmState = { messages: [], reactions: {}, replyTo: null, isRequest: false, settings: null, typingCh: null, typingHideTimer: null, lastTypingSent: 0, activeTimer: null, lastActive: null };
+        let dmConvCache = [];
+        let blockedIds = new Set();
+        let chatsShowingRequests = false;
+        const dmPhotoUrlCache = {};
+        const SAFE_SIGNED_PREFIX = 'https://tdgwfzisedycdgjbutjq.supabase.co/storage/v1/object/sign/dm-photos/';
+
+        function igTimeLabel(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) return '';
+            const now = new Date();
+            const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+            if (d.toDateString() === now.toDateString()) return `Today ${hm}`;
+            const y = new Date(now); y.setDate(now.getDate() - 1);
+            if (d.toDateString() === y.toDateString()) return `Yesterday ${hm}`;
+            if (now - d < 6 * 86400000) return `${d.toLocaleDateString([], { weekday: 'long' })} ${hm}`;
+            return `${d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined })} ${hm}`;
+        }
+        function igShortAgo(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) return '';
+            const s = Math.max(0, (Date.now() - d) / 1000);
+            if (s < 60) return 'now';
+            if (s < 3600) return `${Math.floor(s / 60)}m`;
+            if (s < 86400) return `${Math.floor(s / 3600)}h`;
+            if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`;
+            return `${Math.floor(s / (7 * 86400))}w`;
+        }
+        function isOnlyEmoji(t) {
+            const v = String(t || '').trim();
+            return !!v && v.length <= 12 && /^(\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s)+$/u.test(v);
+        }
+
+        // ---------- shared bubble renderer (DM + event chat) ----------
+        // item: { id, mine, sender, avatarUrl, text, time, kind, photoPath, payload, deleted, replyTo:{sender,text}, reactions:{who:emoji}, actionable }
+        function renderIgMessages(container, items, opts) {
+            const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 80;
+            if (!items.length) {
+                container.innerHTML = `<div style="color:var(--text-2b); font-size:13px; text-align:center; padding: 28px 10px;">${escapeHtml(opts.emptyText || 'No messages yet.')}</div>`;
+                return;
+            }
+            let html = '';
+            let prevTime = 0;
+            items.forEach((m, i) => {
+                const t = new Date(m.time).getTime() || 0;
+                const prev = items[i - 1], next = items[i + 1];
+                if (!prev || t - prevTime > 60 * 60 * 1000 || new Date(t).toDateString() !== new Date(prevTime).toDateString()) {
+                    html += `<div class="igc-sep">${escapeHtml(igTimeLabel(m.time))}</div>`;
+                }
+                const sameAsPrev = prev && prev.sender === m.sender && prev.mine === m.mine && (t - (new Date(prev.time).getTime() || 0)) < 5 * 60 * 1000 && !(t - prevTime > 60 * 60 * 1000);
+                const nextT = next ? (new Date(next.time).getTime() || 0) : 0;
+                const sameAsNext = next && next.sender === m.sender && next.mine === m.mine && (nextT - t) < 5 * 60 * 1000;
+                const pos = sameAsPrev && sameAsNext ? 'pos-mid' : sameAsPrev ? 'pos-last' : sameAsNext ? 'pos-first' : 'pos-single';
+                prevTime = t;
+
+                let bubble;
+                if (m.deleted) {
+                    bubble = `<div class="igc-bubble is-deleted">${m.mine ? 'You unsent a message' : 'Message unsent'}</div>`;
+                } else if (m.kind === 'photo') {
+                    const url = dmPhotoUrlCache[m.photoPath];
+                    bubble = `<div class="igc-bubble is-photo"><img alt="Photo" data-photo-path="${escapeHtml(m.photoPath || '')}" ${url ? `src="${escapeHtml(url)}"` : ''}></div>`;
+                } else if (m.kind === 'event' && m.payload) {
+                    const p = m.payload;
+                    const cover = cssUrl(p.cover_url);
+                    const when = p.event_time ? new Date(p.event_time) : null;
+                    const whenTxt = when && !isNaN(when) ? when.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+                    bubble = `<button type="button" class="igc-event" data-event-code="${escapeHtml(p.code || '')}">
+                        <div class="igc-event-cover" style="${escapeHtml(cover ? `background-image:${cover}` : `background:${getCategoryGradient(p.category)}`)}">${getCategoryEmoji(p.category)}</div>
+                        <div class="igc-event-body"><div class="igc-event-name">${escapeHtml(p.name || 'Event')}</div><div class="igc-event-sub">${escapeHtml(whenTxt || (p.type === 'offer' ? 'Offer' : 'Event'))} · Tap to open</div></div>
+                    </button>`;
+                } else {
+                    bubble = `<div class="igc-bubble ${isOnlyEmoji(m.text) ? 'is-emoji' : ''}">${escapeHtml(m.text || '')}</div>`;
+                }
+                const quote = (!m.deleted && m.replyTo) ? `<div class="igc-quote">${m.mine ? 'You replied to' : 'Replied to'} <b>${escapeHtml(m.replyTo.sender || '')}</b>: ${escapeHtml(m.replyTo.text || (m.replyTo.kind === 'photo' ? 'Photo' : ''))}</div>` : '';
+                const reacts = Object.values(m.reactions || {});
+                const reactHtml = reacts.length ? `<div class="igc-reacts" data-reacts="1">${[...new Set(reacts)].slice(0, 3).map(e => escapeHtml(e)).join('')}${reacts.length > 1 ? `<span class="n">${reacts.length}</span>` : ''}</div>` : '';
+                const showAv = !m.mine && (pos === 'pos-last' || pos === 'pos-single');
+                const av = !m.mine ? `<span class="igc-av">${showAv ? avatarHtml(m.sender, m.avatarUrl, 'msg-avatar') : ''}</span>` : '';
+                const author = (opts.showAuthors && !m.mine && (pos === 'pos-first' || pos === 'pos-single')) ? `<div class="igc-author">${escapeHtml(m.sender || '')}</div>` : '';
+                html += `<div class="igc-row ${m.mine ? 'mine' : ''} ${pos} ${(pos === 'pos-first' || pos === 'pos-single') ? 'group-start' : ''}" data-mid="${escapeHtml(m.id || '')}">
+                    ${av}<div class="igc-col">${author}${quote}${bubble}${reactHtml}<div class="igc-time">${escapeHtml(new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }))}</div></div>
+                </div>`;
+            });
+            if (opts.seenLabel) html += `<div class="igc-meta" style="text-align:right">${escapeHtml(opts.seenLabel)}</div>`;
+            container.innerHTML = html;
+            container._igItems = items;
+            container._igOpts = opts;
+            // fotot private: URL e nënshkruar (1 orë)
+            container.querySelectorAll('img[data-photo-path]:not([src])').forEach(img => loadDmPhoto(img));
+            if (atBottom || opts.forceScroll) container.scrollTop = container.scrollHeight;
+        }
+
+        async function loadDmPhoto(img) {
+            const path = img.dataset.photoPath;
+            if (!path) return;
+            if (!dmPhotoUrlCache[path]) {
+                const { data } = await mySupabase.storage.from('dm-photos').createSignedUrl(path, 3600);
+                if (data && data.signedUrl && data.signedUrl.startsWith(SAFE_SIGNED_PREFIX)) dmPhotoUrlCache[path] = data.signedUrl;
+            }
+            if (dmPhotoUrlCache[path]) img.src = dmPhotoUrlCache[path];
+        }
+
+        // Gjestet: prekje = ora, dy prekje = ❤️, mbajtje e gjatë / klik i djathtë = menuja
+        function wireIgGestures(container) {
+            let pressTimer = null, lastTap = { id: null, at: 0 }, longPressed = false;
+            const itemFor = (row) => (container._igItems || []).find(x => String(x.id) === row.dataset.mid);
+            container.addEventListener('pointerdown', (e) => {
+                const row = e.target.closest('.igc-row');
+                if (!row || e.target.closest('.igc-event')) return;
+                longPressed = false;
+                clearTimeout(pressTimer);
+                pressTimer = setTimeout(() => {
+                    const it = itemFor(row);
+                    if (it && it.actionable && !it.deleted) { longPressed = true; if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} container._igOpts.onMenu(it); }
+                }, 450);
+            });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => container.addEventListener(ev, () => clearTimeout(pressTimer)));
+            container.addEventListener('contextmenu', (e) => {
+                const row = e.target.closest('.igc-row');
+                const it = row && itemFor(row);
+                if (it && it.actionable && !it.deleted) { e.preventDefault(); container._igOpts.onMenu(it); }
+            });
+            container.addEventListener('click', (e) => {
+                const ev = e.target.closest('.igc-event');
+                if (ev) { container._igOpts.onEvent && container._igOpts.onEvent(ev.dataset.eventCode); return; }
+                const img = e.target.closest('.igc-bubble.is-photo img');
+                const row = e.target.closest('.igc-row');
+                if (!row || longPressed) { longPressed = false; return; }
+                const it = itemFor(row);
+                const now = Date.now();
+                if (lastTap.id === row.dataset.mid && now - lastTap.at < 320) {
+                    lastTap = { id: null, at: 0 };
+                    if (it && it.actionable && !it.deleted) {
+                        const b = row.querySelector('.igc-bubble, .igc-event');
+                        if (b) { const pop = document.createElement('span'); pop.className = 'igc-heart-pop'; pop.textContent = '❤️'; b.style.position = 'relative'; b.appendChild(pop); setTimeout(() => pop.remove(), 750); }
+                        container._igOpts.onReact(it, '❤️', true);
+                    }
+                    return;
+                }
+                lastTap = { id: row.dataset.mid, at: now };
+                setTimeout(() => {
+                    if (lastTap.at !== now) return; // ishte prekje e dyfishtë
+                    if (img && img.src) { openPhotoViewer(img.src); return; }
+                    row.classList.toggle('show-time');
+                }, 330);
+            });
+        }
+        function openPhotoViewer(src) {
+            avatarLightboxImg.src = src;
+            avatarLightbox.classList.remove('hidden');
+        }
+
+        // ---------- action sheet ----------
+        const msgActionSheet = document.getElementById('msgActionSheet');
+        let msgActionCtx = null;
+        function openMsgActions(item, handlers, myReaction) {
+            msgActionCtx = { item, handlers };
+            const row = document.getElementById('msgEmojiRow');
+            row.innerHTML = IG_EMOJIS.map(e => `<button type="button" data-emo="${e}" class="${myReaction === e ? 'sel' : ''}">${e}</button>`).join('');
+            row.querySelectorAll('[data-emo]').forEach(b => b.addEventListener('click', () => { closeMsgActions(); handlers.react(item, b.dataset.emo); }));
+            document.getElementById('msgActUnsend').classList.toggle('hidden', !item.mine);
+            document.getElementById('msgActCopy').classList.toggle('hidden', !(item.kind === 'text' || !item.kind));
+            msgActionSheet.classList.remove('hidden');
+        }
+        function closeMsgActions() { msgActionSheet.classList.add('hidden'); }
+        msgActionSheet.addEventListener('click', (e) => { if (e.target === msgActionSheet) closeMsgActions(); });
+        document.getElementById('msgActReply').addEventListener('click', () => { const c = msgActionCtx; closeMsgActions(); if (c) c.handlers.reply(c.item); });
+        document.getElementById('msgActCopy').addEventListener('click', async () => {
+            const c = msgActionCtx; closeMsgActions();
+            if (!c) return;
+            try { await navigator.clipboard.writeText(c.item.text || ''); showToast('Copied', 'success'); } catch (_) { showToast('Could not copy.'); }
+        });
+        document.getElementById('msgActUnsend').addEventListener('click', async () => {
+            const c = msgActionCtx; closeMsgActions();
+            if (!c) return;
+            const ok = await showConfirmAction({ icon: '⟲', title: 'Unsend message?', message: 'It will be removed for everyone in the chat.', confirmText: 'Unsend', danger: true });
+            if (ok) c.handlers.unsend(c.item);
+        });
+
+        // ---------- DMs ----------
+        const dmTypingEl = document.getElementById('dmTyping');
+        const dmStatusEl = document.getElementById('dmFriendStatus');
+        const dmReplyBar = document.getElementById('dmReplyBar');
+        const dmRequestBar = document.getElementById('dmRequestBar');
+        const dmComposer = document.getElementById('dmComposer');
+        const dmPhotoInput = document.getElementById('dmPhotoInput');
+        wireIgGestures(dmMessages);
+
+        function dmPairKey(a, b) { return [a, b].sort().join('_'); }
+
+        async function openDmWith(friendId, friendName, friendEmail, friendAvatarUrl) {
+            if (!currentUser.id || !currentUser.isAuthenticated) { showToast('Please log in to send messages.'); return; }
+            if (friendId === currentUser.id) return;
+            activeDmFriendId = friendId;
+            activeDmFriendName = friendName || 'User';
+            activeDmFriendAvatar = friendAvatarUrl || null;
+            dmState.messages = []; dmState.reactions = {}; dmState.lastActive = null;
+            setDmReply(null);
+            dmFriendAvatar.innerHTML = safeImgTag(activeDmFriendAvatar, 'width:100%; height:100%; object-fit:cover;') || escapeHtml(getInitials(activeDmFriendName));
+            dmFriendAvatar.style.background = safeImageUrl(activeDmFriendAvatar) ? 'transparent' : getAvatarColor(activeDmFriendName);
+            dmFriendName.textContent = activeDmFriendName;
+            dmStatusEl.textContent = ''; dmStatusEl.classList.remove('typing');
+            document.getElementById('dmTypingAv').innerHTML = avatarHtml(activeDmFriendName, activeDmFriendAvatar, 'msg-avatar');
+            dmMessages.innerHTML = '';
+            dmInput.value = '';
+
+            closeAllModals();
+            dmModal.classList.remove('hidden');
+
+            const peer = friendId;
+            const { data: settings } = await mySupabase.from('chat_settings').select('*').eq('user_id', currentUser.id).eq('peer_id', peer).maybeSingle();
+            if (peer !== activeDmFriendId) return;
+            dmState.settings = settings || null;
+            const conv = dmConvCache.find(c => c.peer_id === peer);
+            dmState.isRequest = !!(conv && conv.is_request && !conv.last_from_me);
+            applyDmRequestUI();
+            subscribeDmTyping(peer);
+            refreshPeerActive();
+            clearInterval(dmState.activeTimer);
+            dmState.activeTimer = setInterval(refreshPeerActive, 60000);
+            await loadDmMessages(true);
+        }
+
+        function applyDmRequestUI() {
+            const req = dmState.isRequest && !(dmState.settings && dmState.settings.accepted);
+            dmRequestBar.classList.toggle('on', req);
+            dmComposer.classList.toggle('hidden', req);
+            if (req) document.getElementById('dmRequestText').textContent = `${activeDmFriendName} wants to send you a message. They won't know you've seen it until you accept.`;
+        }
+
+        async function loadDmMessages(forceScroll) {
+            if (!activeDmFriendId) return;
+            const peer = activeDmFriendId;
+            const { data } = await mySupabase
+                .from('direct_messages')
+                .select('*')
+                .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${peer}),and(sender_id.eq.${peer},recipient_id.eq.${currentUser.id})`)
+                .order('created_at', { ascending: false })
+                .limit(200);
+            if (peer !== activeDmFriendId) return;
+            const hiddenBefore = dmState.settings && dmState.settings.hidden_before ? new Date(dmState.settings.hidden_before).getTime() : 0;
+            dmState.messages = (data || []).slice().sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).filter(m => new Date(m.created_at).getTime() > hiddenBefore);
+            const ids = dmState.messages.map(m => m.id);
+            dmState.reactions = {};
+            if (ids.length) {
+                const { data: reacts } = await mySupabase.from('dm_reactions').select('message_id, user_id, emoji').in('message_id', ids.slice(-200));
+                (reacts || []).forEach(r => { (dmState.reactions[r.message_id] = dmState.reactions[r.message_id] || {})[r.user_id] = r.emoji; });
+            }
+            if (peer !== activeDmFriendId) return;
+            renderDm(forceScroll);
+            if (!dmState.isRequest || (dmState.settings && dmState.settings.accepted)) markDmRead(peer);
+        }
+
+        async function markDmRead(peer) {
+            if (!dmState.messages.some(m => m.recipient_id === currentUser.id && !m.is_read)) return;
+            const { error } = await mySupabase.rpc('dm_mark_read', { p_peer: peer });
+            if (error) await mySupabase.from('direct_messages').update({ is_read: true }).eq('sender_id', peer).eq('recipient_id', currentUser.id).eq('is_read', false);
+            dmState.messages.forEach(m => { if (m.recipient_id === currentUser.id) m.is_read = true; });
+            updateDmUnreadDot();
+        }
+
+        function dmItems() {
+            const byId = {};
+            dmState.messages.forEach(m => { byId[m.id] = m; });
+            return dmState.messages.map(m => {
+                const mine = m.sender_id === currentUser.id;
+                const q = m.reply_to ? byId[m.reply_to] : null;
+                return {
+                    id: m.id, mine,
+                    sender: mine ? currentUser.name : activeDmFriendName,
+                    avatarUrl: mine ? currentUser.avatarUrl : activeDmFriendAvatar,
+                    text: m.text, time: m.created_at, kind: m.kind || 'text',
+                    photoPath: m.image_path, payload: m.payload, deleted: !!m.deleted_at,
+                    replyTo: m.reply_to ? (q ? { sender: q.sender_id === currentUser.id ? 'you' : activeDmFriendName, text: q.deleted_at ? 'Message unsent' : (q.kind === 'photo' ? 'Photo' : q.kind === 'event' ? (q.payload && q.payload.name) || 'Event' : q.text) } : { sender: '', text: 'Original message' }) : null,
+                    reactions: dmState.reactions[m.id] || {},
+                    actionable: true
+                };
+            });
+        }
+        function renderDm(forceScroll) {
+            const items = dmItems();
+            const lastMine = [...dmState.messages].reverse().find(m => m.sender_id === currentUser.id && !m.deleted_at);
+            const lastAny = dmState.messages[dmState.messages.length - 1];
+            let seen = '';
+            if (lastMine && lastAny && lastAny.id === lastMine.id) seen = lastMine.is_read ? 'Seen' : 'Sent';
+            renderIgMessages(dmMessages, items, {
+                emptyText: dmState.isRequest ? '' : `Say hi to ${activeDmFriendName}! 👋`,
+                seenLabel: seen, forceScroll,
+                onMenu: (it) => openMsgActions(it, dmHandlers, (dmState.reactions[it.id] || {})[currentUser.id]),
+                onReact: (it, emo, fromDoubleTap) => dmHandlers.react(it, emo, fromDoubleTap),
+                onEvent: openSharedEvent
+            });
+        }
+
+        const dmHandlers = {
+            async react(it, emoji, fromDoubleTap) {
+                const mineNow = (dmState.reactions[it.id] || {})[currentUser.id];
+                const remove = mineNow === emoji && !fromDoubleTap;
+                if (fromDoubleTap && mineNow === emoji) return;
+                const map = dmState.reactions[it.id] = dmState.reactions[it.id] || {};
+                if (remove) delete map[currentUser.id]; else map[currentUser.id] = emoji;
+                renderDm();
+                const { error } = remove
+                    ? await mySupabase.from('dm_reactions').delete().eq('message_id', it.id).eq('user_id', currentUser.id)
+                    : await mySupabase.from('dm_reactions').upsert({ message_id: it.id, user_id: currentUser.id, emoji }, { onConflict: 'message_id,user_id' });
+                if (error) { showToast('Could not react. Please try again.'); loadDmMessages(); }
+            },
+            reply(it) { setDmReply({ id: it.id, sender: it.mine ? 'yourself' : activeDmFriendName, text: it.kind === 'photo' ? 'Photo' : it.kind === 'event' ? ((it.payload && it.payload.name) || 'Event') : it.text }); dmInput.focus(); },
+            async unsend(it) {
+                const { data: path, error } = await mySupabase.rpc('dm_unsend', { p_message: it.id });
+                if (error) { showToast('Could not unsend. Please try again.'); return; }
+                if (path) mySupabase.storage.from('dm-photos').remove([path]).then(() => {});
+                const m = dmState.messages.find(x => x.id === it.id);
+                if (m) { m.deleted_at = new Date().toISOString(); m.text = ''; }
+                delete dmState.reactions[it.id];
+                renderDm();
+                renderChatList();
+            }
+        };
+
+        function setDmReply(r) {
+            dmState.replyTo = r;
+            dmReplyBar.classList.toggle('on', !!r);
+            if (r) document.getElementById('dmReplyText').innerHTML = `Replying to <b>${escapeHtml(r.sender)}</b>: ${escapeHtml(String(r.text || '').slice(0, 80))}`;
+        }
+        document.getElementById('dmReplyCancel').addEventListener('click', () => setDmReply(null));
+
+        let dmSending = false;
+        async function sendDmMessage(extra) {
+            if (!activeDmFriendId || dmSending) return false;
+            const text = extra ? '' : dmInput.value.trim();
+            if (!extra && !text) return false;
+            dmSending = true;
+            const peer = activeDmFriendId;
+            const row = Object.assign({ sender_id: currentUser.id, recipient_id: peer, text, kind: 'text' }, extra || {});
+            if (dmState.replyTo && !extra) row.reply_to = dmState.replyTo.id;
+            if (!extra) dmInput.value = '';
+            const { data, error } = await mySupabase.from('direct_messages').insert(row).select().single();
+            dmSending = false;
+            if (error) {
+                if (!extra && !dmInput.value) dmInput.value = text;
+                const msg = String(error.message || '');
+                showToast(msg.includes('RATE_LIMIT') ? 'You are sending messages too fast. Please wait a moment.'
+                    : msg.includes('row-level security') ? (dmState.isRequest ? 'Accept the request first to reply.' : 'You can send up to 3 messages until they accept your request.')
+                    : 'Could not send the message. Please try again.');
+                return false;
+            }
+            if (peer === activeDmFriendId && !dmState.messages.some(m => m.id === data.id)) dmState.messages.push(data);
+            setDmReply(null);
+            renderDm(true);
+            renderChatList();
+            return true;
+        }
+        dmSendBtn.addEventListener('click', () => sendDmMessage());
+        dmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendDmMessage(); });
+        dmInput.addEventListener('input', () => sendTypingPing());
+        closeDmModalBtn.addEventListener('click', () => {
+            leaveDm();
+            closeAllModals();
+            if (bnChats.classList.contains('active')) openFriendsModalBtn.click();
+        });
+        function leaveDm() {
+            if (dmState.typingCh) { try { mySupabase.removeChannel(dmState.typingCh); } catch (_) {} dmState.typingCh = null; }
+            clearInterval(dmState.activeTimer);
+            activeDmFriendId = null;
+        }
+
+        // photos
+        document.getElementById('dmPhotoBtn').addEventListener('click', () => { dmPhotoInput.value = ''; dmPhotoInput.click(); });
+        dmPhotoInput.addEventListener('change', async () => {
+            const file = dmPhotoInput.files && dmPhotoInput.files[0];
+            if (!file || !activeDmFriendId) return;
+            if (!/^image\//.test(file.type)) { showToast('Please choose a photo.'); return; }
+            let blob;
+            try { blob = await compressImage(file, 1600, 0.82); } catch (_) { showToast('Could not read this photo.'); return; }
+            const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+            showToast('Sending photo…', 'info');
+            const { error: upErr } = await mySupabase.storage.from('dm-photos').upload(path, blob, { contentType: 'image/jpeg' });
+            if (upErr) { showToast('Could not upload the photo. Please try again.'); return; }
+            const ok = await sendDmMessage({ kind: 'photo', image_path: path, text: '' });
+            if (!ok) mySupabase.storage.from('dm-photos').remove([path]).then(() => {});
+        });
+
+        // shared events
+        async function openSharedEvent(code) {
+            if (!code) return;
+            const room = await fetchRoomByCode(code);
+            if (!room) { showToast('This event is no longer available.'); return; }
+            leaveDm();
+            closeAllModals();
+            if (isOfferRoom(room)) openOfferPage(room); else requestToJoinRoom(room);
+        }
+        const shareToChatSheet = document.getElementById('shareToChatSheet');
+        shareToChatSheet.addEventListener('click', (e) => { if (e.target === shareToChatSheet) shareToChatSheet.classList.add('hidden'); });
+        async function openShareToChat(room) {
+            if (!currentUser.id || !currentUser.isAuthenticated) { showToast('Log in to send events in Chats.'); return; }
+            const list = document.getElementById('shareToChatList');
+            list.innerHTML = '<p style="font-size:13px;color:var(--text-2b)">Loading…</p>';
+            shareToChatSheet.classList.remove('hidden');
+            const people = await getChatPeople();
+            const targets = people.filter(p => !p.conv || !p.conv.is_request);
+            if (!targets.length) { list.innerHTML = '<p style="font-size:13px;color:var(--text-2b)">Add friends first to send them events.</p>'; return; }
+            list.innerHTML = targets.map(p => `
+                <div class="chat-row" style="padding:8px 4px">
+                    ${getFriendAvatarHtml(p.name, p.avatar_url)}
+                    <div class="chat-row-body"><span class="chat-row-name">${escapeHtml(p.name)}</span></div>
+                    <button type="button" class="friend-action-btn" data-send-to="${escapeHtml(p.id)}">Send</button>
+                </div>`).join('');
+            const payload = { code: room.code, name: room.name, category: room.category, event_time: room.event_time || null, cover_url: safeImageUrl(room.cover_url) || null, type: room.type || 'event' };
+            list.querySelectorAll('[data-send-to]').forEach(btn => btn.addEventListener('click', async () => {
+                btn.disabled = true; btn.textContent = 'Sending…';
+                const { error } = await mySupabase.from('direct_messages').insert({ sender_id: currentUser.id, recipient_id: btn.dataset.sendTo, text: '', kind: 'event', payload });
+                if (error) { btn.disabled = false; btn.textContent = 'Send'; showToast('Could not send. Please try again.'); return; }
+                btn.textContent = 'Sent ✓';
+            }));
+        }
+        document.getElementById('shareToChatBtn').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            document.getElementById('shareInviteMenu').classList.add('hidden');
+            const room = await fetchRoomByCode(currentRoomCode);
+            if (room) openShareToChat(room);
+        });
+
+        // typing indicator (Realtime broadcast)
+        function subscribeDmTyping(peer) {
+            if (dmState.typingCh) { try { mySupabase.removeChannel(dmState.typingCh); } catch (_) {} }
+            dmState.typingCh = mySupabase.channel(`typing-${dmPairKey(currentUser.id, peer)}`, { config: { broadcast: { self: false } } })
+                .on('broadcast', { event: 'typing' }, ({ payload }) => {
+                    if (!payload || payload.from !== activeDmFriendId) return;
+                    dmTypingEl.classList.add('on');
+                    dmStatusEl.textContent = 'typing…'; dmStatusEl.classList.add('typing');
+                    if (dmMessages.scrollHeight - dmMessages.scrollTop - dmMessages.clientHeight < 120) dmMessages.scrollTop = dmMessages.scrollHeight;
+                    clearTimeout(dmState.typingHideTimer);
+                    dmState.typingHideTimer = setTimeout(hideTyping, 3500);
+                })
+                .subscribe();
+        }
+        function hideTyping() { dmTypingEl.classList.remove('on'); dmStatusEl.classList.remove('typing'); renderPeerActive(); }
+        function sendTypingPing() {
+            if (!dmState.typingCh || Date.now() - dmState.lastTypingSent < 2500) return;
+            dmState.lastTypingSent = Date.now();
+            try { dmState.typingCh.send({ type: 'broadcast', event: 'typing', payload: { from: currentUser.id } }); } catch (_) {}
+        }
+
+        // "Active now / Active 5m ago"
+        async function refreshPeerActive() {
+            const peer = activeDmFriendId;
+            if (!peer) return;
+            const { data } = await mySupabase.rpc('get_last_active', { p_peer: peer });
+            if (peer !== activeDmFriendId) return;
+            dmState.lastActive = data || null;
+            renderPeerActive();
+        }
+        function renderPeerActive() {
+            if (dmStatusEl.classList.contains('typing')) return;
+            const t = dmState.lastActive ? new Date(dmState.lastActive) : null;
+            if (!t || isNaN(t)) { dmStatusEl.textContent = ''; return; }
+            const s = (Date.now() - t) / 1000;
+            dmStatusEl.textContent = s < 180 ? 'Active now' : s < 7 * 86400 ? `Active ${igShortAgo(t)} ago` : '';
+        }
+        function touchActive() {
+            if (currentUser.id && currentUser.isAuthenticated && !document.hidden) mySupabase.rpc('touch_active').then(() => {}, () => {});
+        }
+        setInterval(touchActive, 60000);
+        document.addEventListener('visibilitychange', touchActive);
+
+        // request bar
+        async function saveChatSetting(peer, fields) {
+            const row = Object.assign({ user_id: currentUser.id, peer_id: peer, updated_at: new Date().toISOString() }, fields);
+            const { data, error } = await mySupabase.from('chat_settings').upsert(row, { onConflict: 'user_id,peer_id' }).select().maybeSingle();
+            if (error) { showToast('Could not save. Please try again.'); return null; }
+            if (peer === activeDmFriendId) dmState.settings = data;
+            return data;
+        }
+        document.getElementById('dmRequestAccept').addEventListener('click', async () => {
+            if (!activeDmFriendId) return;
+            if (await saveChatSetting(activeDmFriendId, { accepted: true, declined: false })) {
+                dmState.isRequest = false; applyDmRequestUI(); markDmRead(activeDmFriendId); renderChatList();
+            }
+        });
+        document.getElementById('dmRequestDelete').addEventListener('click', async () => {
+            if (!activeDmFriendId) return;
+            const peer = activeDmFriendId;
+            if (await saveChatSetting(peer, { declined: true, hidden_before: new Date().toISOString() })) {
+                showToast('Request deleted.', 'success'); closeDmModalBtn.click();
+            }
+        });
+        document.getElementById('dmRequestBlock').addEventListener('click', () => blockPeer(activeDmFriendId, activeDmFriendName));
+
+        // chat details sheet
+        const chatInfoSheet = document.getElementById('chatInfoSheet');
+        chatInfoSheet.addEventListener('click', (e) => { if (e.target === chatInfoSheet) chatInfoSheet.classList.add('hidden'); });
+        function openChatInfo() {
+            if (!activeDmFriendId) return;
+            document.getElementById('chatInfoAvatar').innerHTML = avatarHtml(activeDmFriendName, activeDmFriendAvatar, 'friend-avatar');
+            document.getElementById('chatInfoName').textContent = activeDmFriendName;
+            document.getElementById('chatInfoMuteSwitch').classList.toggle('on', !!(dmState.settings && dmState.settings.muted));
+            document.getElementById('chatInfoBlock').textContent = blockedIds.has(activeDmFriendId) ? 'Unblock' : 'Block';
+            chatInfoSheet.classList.remove('hidden');
+        }
+        document.getElementById('dmInfoBtn').addEventListener('click', openChatInfo);
+        dmHeaderInfo.addEventListener('click', openChatInfo);
+        document.getElementById('chatInfoMute').addEventListener('click', async () => {
+            const muted = !(dmState.settings && dmState.settings.muted);
+            if (await saveChatSetting(activeDmFriendId, { muted })) {
+                document.getElementById('chatInfoMuteSwitch').classList.toggle('on', muted);
+                showToast(muted ? 'Chat muted.' : 'Chat unmuted.', 'success');
+                renderChatList();
+            }
+        });
+        document.getElementById('chatInfoDelete').addEventListener('click', async () => {
+            chatInfoSheet.classList.add('hidden');
+            const ok = await showConfirmAction({ icon: '🗑️', title: 'Delete chat?', message: 'The conversation will be removed for you. The other person still sees it.', confirmText: 'Delete', danger: true });
+            if (!ok) return;
+            if (await saveChatSetting(activeDmFriendId, { hidden_before: new Date().toISOString() })) {
+                showToast('Chat deleted.', 'success'); closeDmModalBtn.click();
+            }
+        });
+        async function blockPeer(peer, name) {
+            if (!peer) return;
+            chatInfoSheet.classList.add('hidden');
+            if (blockedIds.has(peer)) {
+                const { error } = await mySupabase.from('blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', peer);
+                if (error) { showToast('Could not unblock. Please try again.'); return; }
+                blockedIds.delete(peer); showToast(`${name} unblocked.`, 'success'); return;
+            }
+            const ok = await showConfirmAction({ icon: '⛔', title: `Block ${name}?`, message: "They won't be able to message you or see you on the map. They won't be told.", confirmText: 'Block', danger: true });
+            if (!ok) return;
+            const { error } = await mySupabase.from('blocks').insert({ blocker_id: currentUser.id, blocked_id: peer });
+            if (error && !String(error.message).includes('duplicate')) { showToast('Could not block. Please try again.'); return; }
+            blockedIds.add(peer);
+            showToast(`${name} is blocked.`, 'success');
+            closeDmModalBtn.click();
+        }
+        document.getElementById('chatInfoBlock').addEventListener('click', () => blockPeer(activeDmFriendId, activeDmFriendName));
+        document.getElementById('chatInfoReport').addEventListener('click', async () => {
+            chatInfoSheet.classList.add('hidden');
+            const ok = await showConfirmAction({ icon: '🚩', title: `Report ${activeDmFriendName}?`, message: 'We will review this account. They will not be told who reported them.', confirmText: 'Report', danger: true });
+            if (!ok) return;
+            const { error } = await mySupabase.from('user_reports').insert({ reporter_id: currentUser.id, reported_id: activeDmFriendId, reason: 'chat' });
+            showToast(error ? 'Could not send the report. Please try again.' : 'Thanks — we will review it.', error ? undefined : 'success');
+        });
+
+        // ---------- chat list ----------
+        async function getChatPeople() {
+            const [{ data: acceptedRows }, convRes, { data: blocks }] = await Promise.all([
+                mySupabase.from('friendships').select('requester_id, addressee_id').or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`).eq('status', 'accepted'),
+                mySupabase.rpc('dm_conversations'),
+                mySupabase.from('blocks').select('blocked_id').eq('blocker_id', currentUser.id)
+            ]);
+            blockedIds = new Set((blocks || []).map(b => b.blocked_id));
+            dmConvCache = (convRes && !convRes.error && convRes.data) || [];
+            const friendIds = (acceptedRows || []).map(r => r.requester_id === currentUser.id ? r.addressee_id : r.requester_id);
+            const ids = [...new Set(friendIds.concat(dmConvCache.map(c => c.peer_id)))].filter(id => !blockedIds.has(id));
+            const profiles = await fetchProfilesByIds(ids);
+            const convBy = {}; dmConvCache.forEach(c => { convBy[c.peer_id] = c; });
+            return ids.map(id => profiles[id] ? Object.assign({}, profiles[id], { conv: convBy[id] || null, isFriend: friendIds.includes(id) }) : null).filter(Boolean)
+                .sort((a, b) => (b.conv ? new Date(b.conv.last_at) : 0) - (a.conv ? new Date(a.conv.last_at) : 0) || (a.name || '').localeCompare(b.name || ''));
+        }
+
+        let chatListSeq = 0;
+        async function renderChatList() {
+            if (!currentUser.id || !currentUser.isAuthenticated) return;
+            const seq = ++chatListSeq;
+            const people = await getChatPeople();
+            if (seq !== chatListSeq) return;
+            const requests = people.filter(p => p.conv && p.conv.is_request);
+            const main = people.filter(p => !(p.conv && p.conv.is_request));
+            updateDmUnreadFromConvs();
+
+            const reqRow = document.getElementById('chatRequestsRow');
+            reqRow.classList.toggle('hidden', chatsShowingRequests || !requests.length);
+            document.getElementById('chatRequestsCount').textContent = requests.length ? String(requests.length) : '';
+            document.getElementById('chatsMessagesLabel').textContent = chatsShowingRequests ? '← Message requests' : 'Messages';
+            const list = chatsShowingRequests ? requests : main;
+            if (!list.length) {
+                friendsList.innerHTML = `
+                    <div class="feed-empty" style="padding: 36px 10px;">
+                        <div class="feed-empty-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg></div>
+                        <div class="feed-empty-title">${chatsShowingRequests ? 'No message requests' : 'No chats yet'}</div>
+                        <div class="feed-empty-sub">${chatsShowingRequests ? 'Messages from people who aren\'t your friends show up here.' : 'Tap the + icon above to add a friend by email.'}</div>
+                    </div>`;
+                return;
+            }
+            const mutedIcon = '<span class="chat-row-muted" title="Muted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></span>';
+            friendsList.innerHTML = list.map(p => {
+                const c = p.conv;
+                const unread = c && !c.muted ? c.unread : 0;
+                let preview = 'No messages yet';
+                if (c) {
+                    const body = c.last_deleted ? (c.last_from_me ? 'You unsent a message' : 'Message unsent')
+                        : c.last_kind === 'photo' ? (c.last_from_me ? 'You sent a photo' : 'Sent a photo')
+                        : c.last_kind === 'event' ? (c.last_from_me ? 'You shared an event' : 'Shared an event')
+                        : c.last_text;
+                    preview = c.last_from_me && !c.last_deleted && c.last_kind === 'text' ? (c.last_read ? 'Seen' : `You: ${body}`) : body;
+                    if (unread > 1) preview = `${unread} new messages`;
+                }
+                return `
+                    <div class="chat-row friend-row-clickable ${unread ? 'is-unread' : ''}" data-open-dm="${escapeHtml(p.id)}" data-dm-name="${escapeHtml(p.name)}" data-dm-avatar="${escapeHtml(p.avatar_url || '')}">
+                        ${getFriendAvatarHtml(p.name, p.avatar_url)}
+                        <div class="chat-row-body">
+                            <div class="chat-row-top"><span class="chat-row-name">${escapeHtml(p.name)}${c && c.muted ? mutedIcon : ''}</span></div>
+                            <div class="chat-row-bottom"><span class="chat-row-preview">${escapeHtml(preview)}${c ? ` · ${escapeHtml(igShortAgo(c.last_at))}` : ''}</span>${unread ? '<span class="chat-row-dot"></span>' : ''}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+            friendsList.querySelectorAll('[data-open-dm]').forEach(row => row.addEventListener('click', () => {
+                openDmWith(row.dataset.openDm, row.dataset.dmName, '', row.dataset.dmAvatar);
+            }));
+        }
+        document.getElementById('chatRequestsRow').addEventListener('click', () => { chatsShowingRequests = true; renderChatList(); });
+        document.getElementById('chatsMessagesLabel').addEventListener('click', () => { if (chatsShowingRequests) { chatsShowingRequests = false; renderChatList(); } });
+
+        function updateDmUnreadFromConvs() {
+            dmUnreadCount = dmConvCache.filter(c => !c.muted && !c.is_request).reduce((n, c) => n + (c.unread || 0), 0);
+            dmUnreadDot.classList.toggle('hidden', !dmUnreadCount);
+            refreshAppBadge();
+        }
+        async function updateDmUnreadDot() {
+            if (!currentUser.id || !currentUser.isAuthenticated) return;
+            const { data, error } = await mySupabase.rpc('dm_conversations');
+            if (!error && data) { dmConvCache = data; updateDmUnreadFromConvs(); return; }
+            const { count } = await mySupabase.from('direct_messages').select('*', { count: 'exact', head: true }).eq('recipient_id', currentUser.id).eq('is_read', false);
+            dmUnreadCount = count || 0;
+            dmUnreadDot.classList.toggle('hidden', !dmUnreadCount);
+            refreshAppBadge();
+        }
+
+        // ---------- realtime inbox ----------
+        let dmInboxChannel = null;
+        function subscribeToDmInbox() {
+            if (!currentUser.id || !currentUser.isAuthenticated) return;
+            if (dmInboxChannel) mySupabase.removeChannel(dmInboxChannel);
+            updateDmUnreadDot();
+            touchActive();
+            const me = currentUser.id;
+            dmInboxChannel = mySupabase
+                .channel(`dm-inbox-${me}-${Date.now()}`)
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: `recipient_id=eq.${me}` }, (payload) => {
+                    const m = payload.new;
+                    const open = !dmModal.classList.contains('hidden') && m.sender_id === activeDmFriendId;
+                    if (open) {
+                        if (!dmState.messages.some(x => x.id === m.id)) dmState.messages.push(m);
+                        hideTyping();
+                        renderDm();
+                        if (!dmState.isRequest || (dmState.settings && dmState.settings.accepted)) markDmRead(m.sender_id);
+                    } else {
+                        const conv = dmConvCache.find(c => c.peer_id === m.sender_id);
+                        if (!(conv && conv.muted)) playPingSound();
+                        updateDmUnreadDot();
+                    }
+                    if (!friendsModal.classList.contains('hidden')) renderChatList();
+                })
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'direct_messages', filter: `sender_id=eq.${me}` }, (payload) => {
+                    const m = payload.new;
+                    const local = dmState.messages.find(x => x.id === m.id);
+                    if (local) { Object.assign(local, m); renderDm(); }
+                })
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'direct_messages', filter: `recipient_id=eq.${me}` }, (payload) => {
+                    const m = payload.new;
+                    const local = dmState.messages.find(x => x.id === m.id);
+                    if (local) { Object.assign(local, m); if (m.deleted_at) delete dmState.reactions[m.id]; renderDm(); }
+                    if (!friendsModal.classList.contains('hidden')) renderChatList();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'dm_reactions' }, (payload) => {
+                    const r = payload.new && payload.new.message_id ? payload.new : payload.old;
+                    if (!r || !dmState.messages.some(x => x.id === r.message_id)) return;
+                    if (payload.eventType === 'DELETE') { loadDmMessages(); return; }
+                    (dmState.reactions[r.message_id] = dmState.reactions[r.message_id] || {})[r.user_id] = r.emoji;
+                    renderDm();
+                })
+                .subscribe();
+        }
+
+        // ---------- event group chat in the same style ----------
+        let roomReplyTo = null;
+        const roomReplyBar = document.getElementById('roomReplyBar');
+        function setRoomReply(r) {
+            roomReplyTo = r;
+            roomReplyBar.classList.toggle('on', !!r);
+            if (r) document.getElementById('roomReplyText').innerHTML = `Replying to <b>${escapeHtml(r.sender)}</b>: ${escapeHtml(String(r.text || '').slice(0, 80))}`;
+        }
+        document.getElementById('roomReplyCancel').addEventListener('click', () => setRoomReply(null));
+        chatMessages.classList.add('igc-list');
+        wireIgGestures(chatMessages);
+        let lastRoomMessages = [];
+        function renderChat(messages) {
+            lastRoomMessages = messages || [];
+            const items = lastRoomMessages.map((m, i) => ({
+                id: m.id || `legacy-${i}`,
+                mine: m.sender === currentUser.name,
+                sender: m.sender || '',
+                avatarUrl: (roomProfileCache[m.sender] || {}).avatar_url,
+                text: m.text || '', time: m.time, kind: 'text',
+                deleted: !!m.deleted,
+                replyTo: m.reply_to ? { sender: m.reply_to.sender === currentUser.name ? 'you' : m.reply_to.sender, text: m.reply_to.text } : null,
+                reactions: m.reactions || {},
+                actionable: !!m.id
+            }));
+            renderIgMessages(chatMessages, items, {
+                emptyText: 'No messages yet. Start chatting!',
+                showAuthors: true,
+                onMenu: (it) => openMsgActions(it, roomHandlers, (it.reactions || {})[currentUser.name]),
+                onReact: (it, emo, dbl) => roomHandlers.react(it, emo, dbl)
+            });
+        }
+        const roomHandlers = {
+            async react(it, emoji, fromDoubleTap) {
+                const mineNow = (it.reactions || {})[currentUser.name];
+                if (fromDoubleTap && mineNow === emoji) return;
+                const { data, error } = await mySupabase.rpc('room_react', { p_code: currentRoomCode, p_name: currentUser.name, p_msg_id: it.id, p_emoji: emoji });
+                if (error) { showToast(roomActionError(error)); return; }
+                renderChat(data || []);
+            },
+            reply(it) { setRoomReply({ id: it.id, sender: it.mine ? 'yourself' : it.sender, text: it.text }); chatInput.focus(); },
+            async unsend(it) {
+                const { data, error } = await mySupabase.rpc('room_unsend', { p_code: currentRoomCode, p_name: currentUser.name, p_msg_id: it.id });
+                if (error) { showToast(roomActionError(error)); return; }
+                renderChat(data || []);
+            }
+        };
+        // ==================== END CHAT V2 ====================
+
     </script>
 </body>
 </html>
