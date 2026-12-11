@@ -5475,7 +5475,9 @@
             }, { onConflict: 'room_code,user_name' });
 
             if (error) {
-                showToast("Could not send join request: " + error.message);
+                showToast(String(error.message).includes('NOT_ALLOWED')
+                    ? 'This name is already used in this event. Please pick a different nickname.'
+                    : 'Could not send the join request. Please try again.');
                 return;
             }
 
@@ -5970,13 +5972,27 @@
             `;
 
             document.getElementById('sendFriendReqBtn').addEventListener('click', async () => {
+                // Nëse ekziston tashmë një lidhje (në cilindo drejtim), mos krijo dyfish.
+                const { data: existing } = await mySupabase.from('friendships').select('id, requester_id, status')
+                    .or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${data.id}),and(requester_id.eq.${data.id},addressee_id.eq.${currentUser.id})`)
+                    .limit(1).maybeSingle();
+                if (existing) {
+                    if (existing.status === 'accepted') { showToast('You are already friends.', 'info'); return; }
+                    if (existing.status === 'pending' && existing.requester_id === data.id) {
+                        await respondToFriendRequest(existing.id, 'accepted');
+                        friendSearchResult.innerHTML = `<p style="font-size:12px; color:#3fb950;">You are now friends!</p>`;
+                        return;
+                    }
+                    showToast('A friend request already exists between you two.', 'info');
+                    return;
+                }
                 const { error: reqError } = await mySupabase.from('friendships').insert({
                     requester_id: currentUser.id,
                     addressee_id: data.id,
                     status: 'pending'
                 });
                 if (reqError) {
-                    showToast(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send request: ' + reqError.message);
+                    showToast(reqError.code === '23505' ? 'A friend request already exists between you two.' : 'Could not send the request. Please try again.');
                     return;
                 }
                 await mySupabase.from('notifications').insert({
