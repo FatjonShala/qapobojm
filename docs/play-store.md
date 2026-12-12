@@ -6,10 +6,10 @@ Labels below follow Google's help pages; if a label on your screen differs, trus
 Status of prerequisites:
 - [x] Privacy policy: https://qapobojm.com/privacy (live once this PR is merged)
 - [x] Account deletion web page: https://qapobojm.com/delete-account
-- [x] In-app account deletion: Profile → Deactivate account → type DELETE → Permanently Delete My Account
+- [x] In-app account deletion: Profile → Delete account → type DELETE → Permanently Delete My Account
 - [ ] privacy@qapobojm.com must receive mail (Cloudflare Email Routing → forward to your Gmail)
 - [ ] Before launch: uploaded photos must be removed on account deletion (the policy promises "within 30 days"). The database rows are already deleted (cascade); the storage files are not.
-- [ ] Recommended: rename the in-app button "Deactivate account" to "Delete account". Reviewers look for the word "delete".
+- [x] In-app button renamed to "Delete account" (PR #12)
 - [ ] Reviewer test account (see "App access")
 
 ---
