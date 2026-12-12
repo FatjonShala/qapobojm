@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QaPoBojm - Social Edition</title>
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-512.png">
     <meta name="theme-color" content="#100b13">
     <script>
         // Tema zbatohet para se të vizatohet faqja (pa "flash")
@@ -1058,6 +1059,8 @@
             margin-top: 5px;
         }
         /* Leaflet dark-theme overrides */
+        /* Shtresat e Leaflet (z-index 400–1000) mbeten brenda hartës — s'dalin mbi Chats/modalet */
+        .leaflet-container { isolation: isolate; z-index: 0; }
         .leaflet-popup-content-wrapper {
             background: var(--surface);
             color: var(--text-1);
@@ -2214,6 +2217,14 @@
         .story-cta.secondary { background: rgba(var(--ov), .16); color: #fff; backdrop-filter: blur(6px); }
         body.story-open #confirmActionModal { z-index: 125 !important; }
         body.story-open #modalBackdrop { z-index: 120 !important; }
+        body.confirm-over-page #modalBackdrop { z-index: 104 !important; }
+        #offlineBanner { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translate(-50%, -150%); z-index: 2000; background: #3a2a10; color: #ffd58a; border: 1px solid #6b4d1a; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: transform .25s ease; pointer-events: none; max-width: calc(100% - 24px); text-align: center; }
+        #offlineBanner.show { transform: translate(-50%, 0); }
+        .landing-legal { margin: 16px 4px 0; font-size: 12px; line-height: 1.5; color: var(--text-3, #8b8494); text-align: center; }
+        .landing-legal a { color: inherit; text-decoration: underline; }
+        a.profile-item { text-decoration: none; color: var(--text-1); }
+        /* Fjalë shumë të gjata pa hapësira (emra, vende, linke) nuk e prishin më faqen */
+        #roomCard, .event-list-item, .offer-page, .igc-bubble, #modalMembersList, .notif-page, .profile-page, .chat-row, .story-caption { overflow-wrap: anywhere; word-break: break-word; }
         .story-composer { position: fixed; inset: 0; z-index: 115; background: rgba(var(--bg-rgb), .85); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
         .story-composer.hidden { display: none; }
         .story-composer-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px; box-sizing: border-box; }
@@ -2407,6 +2418,8 @@
             <button class="secondary-btn" id="guestJoinBtn" style="width: 100px; margin-bottom: 0;">Join</button>
         </div>
         </details>
+
+        <p class="landing-legal">You must be 16 or older to use QaPoBojm. By continuing you agree to our <a href="https://qapobojm.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     </div>
 
     <!-- 2. Dashboard -->
@@ -2574,7 +2587,11 @@
                 <button type="button" class="profile-item" id="backToLanding"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></span><span class="profile-item-text">Log out</span></button>
             </div>
 
-            <button type="button" id="openDeactivateBtn" class="profile-danger">Deactivate account</button>
+            <div class="profile-group">
+                <a class="profile-item" id="profilePrivacyLink" href="https://qapobojm.com/privacy" target="_blank" rel="noopener"><span class="profile-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg></span><span class="profile-item-text">Privacy Policy</span><span class="profile-item-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></a>
+            </div>
+
+            <button type="button" id="openDeactivateBtn" class="profile-danger">Delete account</button>
             <div class="profile-version">QaPoBojm · version 2.0</div>
         </div>
     </div>
@@ -2786,7 +2803,7 @@
                     <button type="button" class="quick-chip" data-time="21:00">21:00</button>
                     <button type="button" class="quick-chip" data-time="custom">Other</button>
                 </div>
-                <input type="datetime-local" id="eventTime" class="event-time-input">
+                <input type="datetime-local" id="eventTime" aria-label="Event date and time" class="event-time-input">
                 <div id="eventTimeSummary" class="field-hint">No date yet — you can also leave it open.</div>
                 <div class="offer-only">
                     <div id="offerTimeError" class="field-error hidden">Pick when the offer starts.</div>
@@ -2905,7 +2922,7 @@
         <div id="searchFriendsPanel" class="hidden">
             <div class="chat-search-bar">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="text" id="searchOwnFriendsInput" placeholder="Search" autocomplete="off">
+                <input type="text" id="searchOwnFriendsInput" aria-label="Search friends" placeholder="Search" autocomplete="off">
             </div>
         </div>
 
@@ -2961,7 +2978,7 @@
         <div class="discord-input-area" id="dmComposer">
             <button type="button" class="igc-icon-btn" id="dmPhotoBtn" title="Send a photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg></button>
             <button type="button" class="igc-icon-btn" id="dmEmojiBtn" title="Emoji"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.5c1 1.4 2.4 2.1 4 2.1s3-.7 4-2.1"/><circle cx="9" cy="9.8" r=".9" fill="currentColor"/><circle cx="15" cy="9.8" r=".9" fill="currentColor"/></svg></button>
-            <input type="text" id="dmInput" placeholder="Message..." maxlength="2000" autocomplete="off">
+            <input type="text" id="dmInput" aria-label="Message" placeholder="Message..." maxlength="2000" autocomplete="off">
             <button class="send-btn" id="dmSendBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             <input type="file" id="dmPhotoInput" accept="image/*" style="display:none">
         </div>
@@ -3051,7 +3068,7 @@
     <!-- Deactivate Account Modal -->
     <div class="card hidden" id="deactivateModal" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 102; width: 88%; max-width: 340px; text-align: center;">
         <div style="font-size: 34px; margin-bottom: 8px;">⚠️</div>
-        <h3 style="margin: 0 0 8px; font-size: 15px; color: #f85149;">Deactivate Account</h3>
+        <h3 style="margin: 0 0 8px; font-size: 15px; color: #f85149;">Delete Account</h3>
         <p style="font-size: 12px; color: var(--text-2b); margin-bottom: 14px;">This permanently deletes your profile, friends, messages, locations, and every room you created. This cannot be undone.</p>
         <label for="deactivateConfirmInput" style="text-align:left;">Type <b>DELETE</b> to confirm</label>
         <input type="text" id="deactivateConfirmInput" placeholder="DELETE">
@@ -3121,7 +3138,7 @@
         </div>
 
         <div class="members-box" id="openMembersModal">
-            <span class="members-box-left"><span class="members-box-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg></span><span><b id="memberCount">1</b> members</span></span>
+            <span class="members-box-left"><span class="members-box-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg></span><span><b id="memberCount">1</b> <span id="memberCountWord">member</span></span></span>
             <span class="members-box-link">View all ›</span>
         </div>
         <button type="button" class="secondary-btn hidden" id="inviteFriendsBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.3-3.8 4-5.8 7-5.8s5.7 2 7 5.8"/><path d="M19 8v6M16 11h6"/></svg>Invite friends</button>
@@ -3218,7 +3235,7 @@
             <div class="igc-replybar" id="roomReplyBar"><div id="roomReplyText"></div><button type="button" id="roomReplyCancel" aria-label="Cancel reply">✕</button></div>
             <div class="discord-input-area" id="discordInputArea">
                 <button class="emoji-trigger-btn" id="toggleEmojiBtn" title="Open Emojis">😀</button>
-                <input type="text" id="chatInput" placeholder="Message #room..." maxlength="1000">
+                <input type="text" id="chatInput" placeholder="Message the group…" maxlength="1000">
                 <button class="send-btn" id="sendChatBtn" title="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
             </div>
         </div>
@@ -3300,7 +3317,26 @@
         // ==================== DEMO EVENTS ====================
         // Evente/oferta shembull që shfaqen gjithmonë te Home (vetëm për të parë dizajnin).
         // KUJDES: i shohin edhe përdoruesit e vërtetë — ndryshoje në false para publikimit.
-        const SHOW_DEMO_EVENTS = true;
+        const SHOW_DEMO_EVENTS = false; // QA: përdoruesit e vërtetë s'duhet të shohin evente të rreme
+
+        // ==================== OFFLINE ====================
+        const OFFLINE_MSG = "You're offline. Check your connection and try again.";
+        function isNetworkError(e) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+            const m = String(e && (e.message || e) || '');
+            return /Failed to fetch|NetworkError|Load failed|network request failed|ERR_INTERNET/i.test(m);
+        }
+        (function setupOfflineBanner() {
+            const bar = document.createElement('div');
+            bar.id = 'offlineBanner';
+            bar.setAttribute('role', 'status');
+            bar.textContent = "You're offline — some things may be out of date.";
+            const sync = () => bar.classList.toggle('show', navigator.onLine === false);
+            const attach = () => { document.body.appendChild(bar); sync(); };
+            if (document.body) attach(); else document.addEventListener('DOMContentLoaded', attach);
+            window.addEventListener('offline', sync);
+            window.addEventListener('online', sync);
+        })();
 
         function getDemoRooms(category, city) {
             if (!SHOW_DEMO_EVENTS) return [];
@@ -3866,6 +3902,7 @@
 
             if (isSignUp) {
                 const name = adminNameInput.value.trim();
+                if (name.length < 2) { showToast('Please enter your name (at least 2 characters).'); adminNameInput.focus(); return; }
                 const password = passwordInput.value;
                 const problem = await validateNewPassword(password, passwordRepeatInput.value);
                 if (problem) { showToast(problem); return; }
@@ -4009,7 +4046,7 @@
             const data = await fetchRoomByCode(code);
             guestJoinBtn.disabled = false;
             if (!data) {
-                showToast("Room not found! Check the code.");
+                showToast(fetchRoomByCode.offline ? OFFLINE_MSG : "Event not found. Check the code and try again.");
                 return;
             }
 
@@ -4291,6 +4328,11 @@
             if (!roomName) { showToast("Please give a name to the room!"); return; }
             if (selectedVisibility === 'public' && !city) { showToast("Please add a city so people can find this public event!"); return; }
             if (capacityRaw && (isNaN(capacity) || capacity < 1)) { showToast("Max Capacity must be a positive number."); return; }
+            // Eventet s'krijohen në të kaluarën (ofertat që përsëriten kanë rregullat e tyre).
+            if (eventTime && currentPostType !== 'offer' && new Date(eventTime).getTime() < Date.now() - 5 * 60000) {
+                showToast("That time has already passed. Pick a time in the future.");
+                return;
+            }
 
             // Rate limiting: max 4 rooms per user per 24h, to prevent spam.
             const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -4706,8 +4748,12 @@
             return out;
         }
 
+        // Filtri "Offers" vlen vetëm për Home — My Events tregon gjithmonë eventet e tua.
+        function offersFilterActive() {
+            return offersOnly && !(typeof tabMyRooms !== 'undefined' && tabMyRooms.classList.contains('active'));
+        }
         function getVisibleFeed() {
-            return offersOnly ? feedRoomsCache.filter(isOfferRoom) : feedRoomsCache;
+            return offersFilterActive() ? feedRoomsCache.filter(isOfferRoom) : feedRoomsCache;
         }
 
         // ---------- Offers chip (Home) ----------
@@ -5301,13 +5347,27 @@
             [bnHome, bnMyEvents, bnChats, bnProfile].forEach(b => b.classList.remove('active'));
             if (activeBtn) activeBtn.classList.add('active');
         }
+        // Nga brenda eventit: dil nga eventi para se të hapet faqja tjetër (përndryshe eventi mbetet poshtë listës).
+        function leaveRoomForNav() {
+            if (!isRoomOpen()) return;
+            exitRoomView();
+            roomsDashboard.classList.remove('hidden');
+            showBottomNav();
+        }
+        function closeFullPages() {
+            [offerPage, notifSettingsPage].forEach(el => el && el.classList.add('hidden'));
+        }
         bnHome.addEventListener('click', () => {
+            leaveRoomForNav();
+            closeFullPages();
             setBottomNavActive(bnHome);
             closeAllModals();
             homePreselectToday = true;
             tabDiscover.click();
         });
         bnMyEvents.addEventListener('click', () => {
+            leaveRoomForNav();
+            closeFullPages();
             setBottomNavActive(bnMyEvents);
             closeAllModals();
             tabMyRooms.click();
@@ -5359,13 +5419,13 @@
         });
         areaClearBtn.addEventListener('click', () => {
             discoverCityInput.value = '';
-            areaPillBtn.textContent = '📍 All areas ▾';
+            areaPillBtn.textContent = 'All areas ▾';
             areaPopover.classList.add('hidden');
             runDiscoverFetch();
         });
         discoverCityInput.addEventListener('change', () => {
             const city = discoverCityInput.value.trim();
-            areaPillBtn.textContent = city ? `📍 ${city} ▾` : '📍 All areas ▾';
+            areaPillBtn.textContent = city ? `📍 ${city} ▾` : 'All areas ▾';
         });
 
         // Shiriti poshtë shfaqet vetëm pasi je i loguar (jo te landing/login).
@@ -5424,8 +5484,10 @@
         // të tjerët vetëm një pamje paraprake (pa chat, vota, vend të saktë) — mjafton për t'u bashkuar.
         async function fetchRoomByCode(code) {
             const c = String(code || '').trim().toUpperCase();
+            fetchRoomByCode.offline = false;
             if (!c) return null;
             const { data, error } = await mySupabase.rpc('get_room_by_code', { p_code: c });
+            if (error && isNetworkError(error)) { fetchRoomByCode.offline = true; return null; }
             if (!error) return Array.isArray(data) ? (data[0] || null) : (data || null);
             // Rezervë (p.sh. para se funksioni të jetë në server)
             const { data: row } = await mySupabase.from('rooms').select('*').eq('code', c).maybeSingle();
@@ -5456,7 +5518,7 @@
             if (!code) { showToast("Please enter a room code."); return; }
             const data = await fetchRoomByCode(code);
             if (!data) {
-                showToast("Room not found. Please check the code and try again.");
+                showToast(fetchRoomByCode.offline ? OFFLINE_MSG : "Event not found. Please check the code and try again.");
                 return;
             }
             await requestToJoinRoom(data);
@@ -5870,19 +5932,34 @@
                 confirmActionMessage.textContent = message;
                 confirmActionYesBtn.textContent = confirmText;
                 confirmActionYesBtn.style.background = danger ? 'linear-gradient(135deg, #f85149, #b62324)' : '';
-                closeAllModals();
+                // Nëse jemi brenda një faqeje të plotë (chat, lista e chat-eve), pyetja shfaqet SIPËR saj
+                // dhe pas përgjigjes mbetemi aty — nuk kthehemi te Home.
+                confirmKeepOpen = ['dmModal', 'friendsModal', 'deactivateModal'].filter(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+                if (!confirmKeepOpen.length) closeAllModals();
+                document.body.classList.toggle('confirm-over-page', confirmKeepOpen.length > 0);
                 confirmActionModal.classList.remove('hidden');
                 modalBackdrop.classList.remove('hidden');
                 confirmActionResolve = resolve;
             });
         }
+        let confirmKeepOpen = [];
+        function closeConfirmAction() {
+            if (confirmKeepOpen.length) {
+                confirmActionModal.classList.add('hidden');
+                modalBackdrop.classList.add('hidden');
+            } else {
+                closeAllModals();
+            }
+            confirmKeepOpen = [];
+            document.body.classList.remove('confirm-over-page');
+        }
         confirmActionYesBtn.addEventListener('click', () => {
-            closeAllModals();
+            closeConfirmAction();
             if (confirmActionResolve) confirmActionResolve(true);
             confirmActionResolve = null;
         });
         confirmActionNoBtn.addEventListener('click', () => {
-            closeAllModals();
+            closeConfirmAction();
             if (confirmActionResolve) confirmActionResolve(false);
             confirmActionResolve = null;
         });
@@ -5901,6 +5978,7 @@
         sendResetLinkBtn.addEventListener('click', async () => {
             const email = forgotPasswordEmailInput.value.trim();
             if (!email) { showToast('Please enter your email.'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showToast('Please enter a valid email address.'); return; }
             const captcha = captchaOptions('reset');
             if (!captcha) { showToast(AUTH_MSG.captcha); return; }
 
@@ -5951,7 +6029,12 @@
             e.stopPropagation();
             openCreateModalBtn.click();
         });
-        modalBackdrop.addEventListener('click', () => { if (!changePasswordForced) closeAllModals(); });
+        modalBackdrop.addEventListener('click', () => {
+            if (changePasswordForced) return;
+            // pyetja sipër chat-it: prekja jashtë = "Jo", chat-i mbetet hapur
+            if (!confirmActionModal.classList.contains('hidden') && confirmKeepOpen.length) { confirmActionNoBtn.click(); return; }
+            closeAllModals();
+        });
 
         openFriendsModalBtn.addEventListener('click', async () => {
             profileMenuDropdown.classList.add('hidden');
@@ -6211,7 +6294,7 @@
 
         async function respondToFriendRequest(friendshipId, status) {
             const { error } = await mySupabase.from('friendships').update({ status }).eq('id', friendshipId);
-            if (error) { showToast('Could not update request: ' + error.message); return; }
+            if (error) { showToast(isNetworkError(error) ? OFFLINE_MSG : 'Could not update the request. Please try again.'); return; }
             await loadFriendsData();
         }
 
@@ -6862,7 +6945,7 @@
         // ==================== CALENDAR FEED (shirit javor + listë e grupuar sipas ditës) ====================
         let selectedCalendarDate = null;
         let feedRoomsCache = [];
-        let feedDistanceMapCache = {};
+        var feedDistanceMapCache = {}; // var: përdoret para kësaj rreshti gjatë ngarkimit
         let feedClickMode = 'join'; // 'join' (Discover/Friends) | 'open' (My Events)
         let feedTargetGrid = null;
 
@@ -6958,7 +7041,8 @@
             }
             const isFull = room.capacity && (room.members || []).length >= room.capacity;
             const memberCount = (room.members || []).length;
-            const distanceLabel = feedDistanceMapCache[room.code] != null ? formatDistance(feedDistanceMapCache[room.code]) : null;
+            const distCache = feedDistanceMapCache || {};
+            const distanceLabel = distCache[room.code] != null ? formatDistance(distCache[room.code]) : null;
             const capacityText = room.capacity ? `${memberCount}/${room.capacity}` : `${memberCount} joined`;
             const thumbStyle = escapeHtml(cssUrl(room.cover_url) ? `background-image:${cssUrl(room.cover_url)}, ${getCategoryGradient(room.category)};` : `background-image:${getCategoryGradient(room.category)};`);
             const locationText = distanceLabel ? `~${distanceLabel} away` : (room.city || String(room.location || '').replace(/\s*\([^)]*\)\s*$/, '').trim());
@@ -7016,14 +7100,15 @@
             });
 
             grid.innerHTML = '';
-            grid.classList.remove('hidden');
+            // Një përgjigje e vonuar nuk duhet ta shfaqë listën mbi një event të hapur.
+            grid.classList.toggle('hidden', isRoomOpen());
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="feed-empty">
                         <div class="feed-empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg></div>
-                        <div class="feed-empty-title">${offersOnly ? (selectedCalendarDate ? 'No offers this day' : 'No offers nearby yet') : (selectedCalendarDate ? 'Nothing planned this day' : 'No events yet')}</div>
-                        <div class="feed-empty-sub">${offersOnly ? 'Bars and venues in your area will post their deals here.' : (selectedCalendarDate ? 'Pick another day or clear the filter.' : 'Try another area or category, or create your own.')}</div>
+                        <div class="feed-empty-title">${offersFilterActive() ? (selectedCalendarDate ? 'No offers this day' : 'No offers nearby yet') : (selectedCalendarDate ? 'Nothing planned this day' : 'No events yet')}</div>
+                        <div class="feed-empty-sub">${offersFilterActive() ? 'Bars and venues in your area will post their deals here.' : (selectedCalendarDate ? 'Pick another day or clear the filter.' : 'Try another area or category, or create your own.')}</div>
                     </div>`;
                 return;
             }
@@ -7123,6 +7208,7 @@
             categoryDropdownMenu.querySelectorAll('.dropdown-option-btn').forEach(o => o.classList.toggle('active', o.dataset.category === ''));
             categoryDropdownBtn.textContent = 'All ▾';
             discoverCityInput.value = '';
+            areaPillBtn.textContent = 'All areas ▾';
         }
 
         scopePublicBtn.addEventListener('click', () => {
@@ -7245,12 +7331,14 @@
         // Mesazhe të qarta për gabimet nga funksionet e eventit në Supabase
         function roomActionError(error) {
             const m = String(error && (error.message || error) || '');
+            if (isNetworkError(error)) return OFFLINE_MSG;
             if (m.includes('EVENT_FULL')) return "Event is full. You'll be able to join IN as soon as a spot opens up.";
             if (m.includes('NOT_A_MEMBER')) return 'You are no longer a member of this event.';
             if (m.includes('NOT_ALLOWED')) return 'This name belongs to another account. Please log in to continue.';
             if (m.includes('ROOM_NOT_FOUND')) return 'This event no longer exists.';
             if (m.includes('INVALID_OPTION')) return 'That option was removed. Please pick another one.';
-            return 'Something went wrong: ' + m;
+            console.warn('Room action failed:', m);
+            return 'Something went wrong. Please try again.';
         }
 
         changeMethodSelect.addEventListener('change', async () => {
@@ -7299,6 +7387,11 @@
             try { updateAppBadge(0); } catch (_) {}
         }
         function showSignedOutScreen() {
+            try { leaveDm(); } catch (_) {}
+            try { if (!roomCard.classList.contains('hidden') || currentRoomCode) exitRoomView(); } catch (_) {}
+            try { closeStoryViewer(); } catch (_) {}
+            [profileMenuDropdown, notifDropdown, notifSettingsPage, offerPage, peoplePanel, areaPopover, document.getElementById('avatarLightbox')].forEach(el => el && el.classList.add('hidden'));
+            document.body.classList.remove('story-open', 'confirm-over-page');
             closeAllModals();
             hideBottomNav();
             [roomsDashboard, roomsGrid, discoverGrid, roomCard, pendingApprovalCard].forEach(el => el && el.classList.add('hidden'));
@@ -7424,13 +7517,18 @@
             }
         });
 
-        backToPortalBtn.addEventListener('click', () => {
+        // Mbyll faqen e eventit dhe ndal gjithçka që punon në sfond (kanali live, numëruesi).
+        function exitRoomView() {
             roomCard.classList.add('hidden');
             if (timerInterval) clearInterval(timerInterval);
-            if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
+            if (roomChannel) { try { mySupabase.removeChannel(roomChannel); } catch (_) {} roomChannel = null; }
             clearTimeout(spinTimeout);
             enterRoomSeq++;
             currentRoomCode = '';
+        }
+        function isRoomOpen() { return !roomCard.classList.contains('hidden'); }
+        backToPortalBtn.addEventListener('click', () => {
+            exitRoomView();
             returnToDashboardOrLanding();
         });
 
@@ -7439,9 +7537,9 @@
 
             const ok = await showConfirmAction({
                 icon: '🚪',
-                title: 'Leave this room?',
-                message: 'Are you sure you want to leave this room permanently?',
-                confirmText: 'Leave Room',
+                title: 'Leave this event?',
+                message: "You'll be removed from the event and its chat. If you're the last one, the event is deleted.",
+                confirmText: 'Leave event',
                 danger: true
             });
             if (!ok) return;
@@ -7734,6 +7832,9 @@
             roomsGrid.classList.add('hidden');
             pendingApprovalCard.classList.add('hidden');
             if (document.getElementById('discoverGrid')) document.getElementById('discoverGrid').classList.add('hidden');
+            // Chips (Map / Join code) nuk mbeten "aktive" pasi hapet një event
+            peopleToggleBtn.classList.remove('active');
+            joinToggleBtn.classList.remove('active');
             roomCard.classList.remove('hidden');
             if (currentUser.isAuthenticated) showBottomNav(); else hideBottomNav();
 
@@ -7783,6 +7884,7 @@
             loadRoomMoments(room.code, room);
 
             memberCount.textContent = (room.members || []).length;
+            { const w = document.getElementById('memberCountWord'); if (w) w.textContent = (room.members || []).length === 1 ? 'member' : 'members'; }
             renderOptionsList(room.options || [], room);
             await loadRoomProfileCache(room.code);
             if (!stillHere()) return;
@@ -8007,7 +8109,7 @@
                         if (code !== currentRoomCode) return;
                         // Dhoma u fshi (u zbraz plotësisht) -> nxjerr këdo tjetër që ishte brenda saj
                         if (roomChannel) { mySupabase.removeChannel(roomChannel); roomChannel = null; }
-                        showToast("This room has been closed because everyone left.");
+                        showToast("This event was deleted because everyone left.");
                         roomCard.classList.add('hidden');
                         if (timerInterval) clearInterval(timerInterval);
                         currentRoomCode = null;
@@ -9812,6 +9914,55 @@
             }
         };
         // ==================== END CHAT V2 ====================
+
+        // ==================== BACK BUTTON (Android + browser) ====================
+        // Mbajmë një hyrje shtesë në histori; çdo "Back" mbyll shtresën e sipërme
+        // (dialog → fletë → chat → faqe → event → My Events) në vend që ta mbyllë aplikacionin.
+        // Vetëm në Home pa asgjë të hapur, "Back" e lë aplikacionin të dalë.
+        (function setupBackButton() {
+            const isShown = (el) => !!el && !el.classList.contains('hidden');
+            const byId = (id) => document.getElementById(id);
+            function handleBack() {
+                if (isShown(confirmActionModal)) { confirmActionNoBtn.click(); return true; }
+                if (typeof storyViewerState !== 'undefined' && storyViewerState) { closeStoryViewer(); return true; }
+                if (isShown(byId('avatarLightbox'))) { byId('avatarLightbox').classList.add('hidden'); return true; }
+                if (dmEmojiPopup.classList.contains('open')) { dmEmojiPopup.classList.remove('open'); return true; }
+                for (const id of ['msgActionSheet', 'chatInfoSheet', 'shareToChatSheet', 'membersModal', 'appearanceSheet', 'shareInviteMenu', 'addToCalMenu', 'areaPopover', 'storyMenu']) {
+                    const el = byId(id);
+                    if (isShown(el)) { el.classList.add('hidden'); if (id === 'membersModal') modalBackdrop.classList.add('hidden'); return true; }
+                }
+                if (isShown(dmModal)) { closeDmModalBtn.click(); return true; }
+                if (isShown(changePasswordModal) && changePasswordForced) return true; // duhet ndryshuar fjalëkalimi
+                const modals = [createEventModal, friendsModal, inviteFriendsModal, pickRoomModal, changePasswordModal, deactivateModal, photoPermissionModal, forgotPasswordModal];
+                if (modals.some(isShown)) {
+                    const wasChats = isShown(friendsModal);
+                    closeAllModals();
+                    if (wasChats && currentUser.isAuthenticated) setBottomNavActive(isRoomOpen() ? null : bnHome);
+                    return true;
+                }
+                if (isShown(offerPage)) { closeOfferPage(); return true; }
+                if (isShown(notifSettingsPage)) { notifSettingsPage.classList.add('hidden'); return true; }
+                if (isShown(notifDropdown)) { notifDropdown.classList.add('hidden'); setBottomNavActive(bnHome); return true; }
+                if (isShown(profileMenuDropdown)) { profileMenuDropdown.classList.add('hidden'); setBottomNavActive(bnHome); return true; }
+                if (isRoomOpen()) { backToPortalBtn.click(); return true; }
+                if (currentUser.isAuthenticated && !roomsDashboard.classList.contains('hidden')) {
+                    if (peopleToggleBtn.classList.contains('active')) { peopleToggleBtn.click(); return true; }
+                    if (tabMyRooms.classList.contains('active')) { bnHome.click(); return true; }
+                }
+                return false; // Home: lëre aplikacionin të dalë
+            }
+            try { history.replaceState({ qpBase: true }, ''); history.pushState({ qpTop: true }, ''); } catch (_) {}
+            window.addEventListener('popstate', () => {
+                let handled = false;
+                try { handled = handleBack(); } catch (_) { handled = true; }
+                if (handled) {
+                    try { history.pushState({ qpTop: true }, ''); } catch (_) {}
+                } else {
+                    history.back(); // nga hyrja bazë → del nga faqja / mbyll aplikacionin
+                }
+            });
+            window.__qpHandleBack = handleBack; // për teste
+        })();
 
     </script>
 </body>
