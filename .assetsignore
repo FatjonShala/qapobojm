@@ -3,3 +3,5 @@ supabase/
 *.sql
 *.md
 .assetsignore
+store-assets/
+docs/
