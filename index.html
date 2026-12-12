@@ -1058,6 +1058,8 @@
             margin-top: 5px;
         }
         /* Leaflet dark-theme overrides */
+        /* Shtresat e Leaflet (z-index 400–1000) mbeten brenda hartës — s'dalin mbi Chats/modalet */
+        .leaflet-container { isolation: isolate; z-index: 0; }
         .leaflet-popup-content-wrapper {
             background: var(--surface);
             color: var(--text-1);
